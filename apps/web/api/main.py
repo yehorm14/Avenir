@@ -240,7 +240,10 @@ def guide_mode() -> str:
     return "llm_grounded" if config_from_env() else "prepared_demo"
 
 
-@app.get("/api/catalogue")
+CATALOGUE_PATH = "/api/catalogue"
+
+
+@app.get(CATALOGUE_PATH)
 def catalogue() -> list[dict]:
     return catalogue_summaries(ml(), _careers())
 
