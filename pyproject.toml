@@ -22,8 +22,11 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-where = ["packages/ml", "packages/contracts", "packages/decision", "packages/adapters", "packages/etl", "services/api"]
+where = ["packages/ml", "packages/contracts", "packages/decision", "packages/adapters", "packages/etl", "services/api", "prototypes/pathfinder-game/backend"]
 include = ["avenir_*", "pathfinder_ml*"]
+
+[tool.setuptools.package-data]
+avenir_pathfinder = ["data/*.json", "data/pathways/*.json", "data/snapshots/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["packages/ml/tests", "packages/contracts/tests", "packages/decision/tests", "packages/etl/tests", "services/api/tests"]
