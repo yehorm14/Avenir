@@ -26,6 +26,28 @@ def test_experience_api_uses_the_contract_envelope_and_real_sources(client):
     assert body["meta"]["sources"]
 
 
+def test_catalogue_is_registered_once_with_the_production_envelope(client):
+    from api.main import app as standalone
+
+    path = "/api/catalogue"
+    # The legacy registration adds standalone endpoints to the top-level route list.
+    assert not any(
+        getattr(route, "path", None) == path and route.name == "catalogue"
+        for route in client.app.routes
+    )
+    raw = TestClient(standalone).get(path)
+    response = client.get(path)
+    assert raw.status_code == response.status_code == 200
+    body = response.json()
+    assert body["ok"] and body["error"] is None
+    assert body["data"] == raw.json()
+    assert body["meta"]["request_id"] == response.headers["X-Request-ID"]
+    assert body["meta"]["sources"] == client.get("/api/bootstrap").json()["meta"]["sources"]
+    schema = client.get("/openapi.json").json()
+    response_schema = schema["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert "Envelope" in response_schema["$ref"]
+
+
 def test_both_api_layers_share_validation_and_not_found_errors(client):
     for path in ("/api/careers/9999", "/api/v1/careers/9999"):
         response = client.get(path)
