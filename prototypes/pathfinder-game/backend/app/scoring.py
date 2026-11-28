@@ -14,8 +14,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from .data import RIASEC, Occupation, Store
-from .models import (
+from avenir_pathfinder.data import RIASEC, Occupation, Store
+from avenir_pathfinder.models import (
     CareerSummary,
     Component,
     Confidence,
@@ -27,7 +27,7 @@ from .models import (
     StressTest,
     Weights,
 )
-from .path import degree_role_label
+from avenir_pathfinder.path import degree_role_label
 
 FIT_THRESHOLD = 0.5
 KEEP_WITHIN = 5  # a pick "holds" a stress test if it stays in your top 5

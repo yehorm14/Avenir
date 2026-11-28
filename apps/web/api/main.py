@@ -8,32 +8,25 @@ from __future__ import annotations
 
 import copy
 import re
-import sys
 from functools import lru_cache
-from pathlib import Path
 from typing import Annotated, Literal
 
+from avenir_pathfinder.data import get_store
+from avenir_pathfinder.path import build_plan
 from fastapi import FastAPI, HTTPException, Request
 from fastapi import Path as ApiPath
 from fastapi.middleware.cors import CORSMiddleware
+from pathfinder_ml import ML
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-for module_dir in (REPO_ROOT / "packages/ml", REPO_ROOT / "prototypes/pathfinder-game/backend"):
-    sys.path.insert(0, str(module_dir))
-
-from app.data import get_store  # noqa: E402
-from app.path import build_plan  # noqa: E402
-from pathfinder_ml import ML  # noqa: E402
-
-from . import guide_cache, rate_limit  # noqa: E402
-from .catalogue import detail as catalogue_detail  # noqa: E402
-from .catalogue import summaries as catalogue_summaries  # noqa: E402
-from .discovery import DiscoveryRequest, discover  # noqa: E402
-from .evidence_metadata import demand_comparison, evidence_metadata  # noqa: E402
-from .evidence_pack import build_evidence_pack, metric_caveats  # noqa: E402
-from .guide_llm import config_from_env, tool_reply  # noqa: E402
-from .guide_profile import (  # noqa: E402
+from . import guide_cache, rate_limit
+from .catalogue import detail as catalogue_detail
+from .catalogue import summaries as catalogue_summaries
+from .discovery import DiscoveryRequest, discover
+from .evidence_metadata import demand_comparison, evidence_metadata
+from .evidence_pack import build_evidence_pack, metric_caveats
+from .guide_llm import config_from_env, tool_reply
+from .guide_profile import (
     COMPARE_COUNT,
     career_path,
     compact_pack,
@@ -43,10 +36,10 @@ from .guide_profile import (  # noqa: E402
     role_links,
     wants_path,
 )
-from .guide_tools import ToolContext  # noqa: E402
-from .outreach import MESSAGE_MAX, NAME_MAX, build_draft, clean_text, employer_record  # noqa: E402
-from .ranking import rank_careers  # noqa: E402
-from .tts import text_to_speech, tts_status  # noqa: E402
+from .guide_tools import ToolContext
+from .outreach import MESSAGE_MAX, NAME_MAX, build_draft, clean_text, employer_record
+from .ranking import rank_careers
+from .tts import text_to_speech, tts_status
 
 app = FastAPI(title="Avenir app API", version="1.0.0")
 app.add_middleware(

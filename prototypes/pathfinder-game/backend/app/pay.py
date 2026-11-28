@@ -8,8 +8,8 @@ employees) is shown too, because a median hides how wide pay really is.
 
 from __future__ import annotations
 
-from .data import Store
-from .models import Band, CpiPoint, Inflation, PayCareer, PayPoint, PayResponse, PaySummary
+from avenir_pathfinder.data import Store
+from avenir_pathfinder.models import Band, CpiPoint, Inflation, PayCareer, PayPoint, PayResponse, PaySummary
 
 KEPT_PACE = 3.0  # within +/- 3% real change counts as keeping pace
 NOTE_CPI = (
