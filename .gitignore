@@ -36,3 +36,6 @@ test-results/
 .DS_Store
 Thumbs.db
 *.tmp
+
+# dev-team onboarding: private security notes, never commit
+docs/onboarding/SECURITY-PRIVATE.md
