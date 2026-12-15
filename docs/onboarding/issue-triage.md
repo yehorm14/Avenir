@@ -39,6 +39,8 @@ One list across existing issues, proposed issues and private security items. Pri
 
 **Dropped or merged:** P1 merged into #3; P3 merged into P2; P4 merged into P5; P6 dropped (failing fast on a malformed snapshot is intended; at most improve the error message).
 
+**Owner decisions (2026-12-15):** portfolio maintenance, no new features, data snapshots frozen, hosted demo keys-free. P9, P10 and P12 stay parked; P8 is low priority (kept at the owner's request). All 8 proposed issues approved for creation.
+
 **What would change the ranking:** a commitment to refresh data raises P8 and P9 to medium; a real catalogue existing somewhere uncommitted makes P10 viable; if the demo must have paid keys on day one, ranks 6 and 7 move above 4.
 
 ## Proposed new issues (not yet created)

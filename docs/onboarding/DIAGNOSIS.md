@@ -87,11 +87,13 @@ Ranked by the senior advisor; full table in `issue-triage.md`.
 5. **Lock Python dependencies**, Dependabot for pip and npm, declare scipy so skipped tests run, run `pip-audit` and `npm audit`.
 6. Then: the remaining private security items before setting any paid key; data licences; docs drift; #31; documenting the decision weights. Data-pipeline repair waits for the owner's answer on refreshing data.
 
+## Owner answers (2026-12-15)
+- The project is in portfolio maintenance: make sure it works well and looks good; no new features. The data snapshots are frozen, so the data-pipeline findings (Medium 3, Medium 4) stay as known limits rather than work items.
+- The hosted demo ships keys-free (recorded in ADR-005).
+
 ## Open questions for the owner
-- Will the hosted demo ship keys-free (no LLM, TTS or Adzuna keys) until a global budget on paid calls exists? The advisor recommends yes.
 - Do you plan to run the hosted demo with LLM and TTS keys, or keys-free (template guide, browser speech)? This decides how urgent the private items are.
 - Is `services/api` meant to stay a separately runnable product (Docker `api-only` profile), or only a library for the web app?
 - Should the hedge use the user's quiz profile, or is the default profile intended?
-- Is the data pipeline expected to run again (for example the December 2026 Occupations in Demand release), or are the snapshots frozen for the portfolio?
 - Should `prototypes/pathfinder-game/backend/app/` be kept for history or removed?
 - Who owns `packages/ml` style now that ruff excludes it?

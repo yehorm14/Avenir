@@ -2,6 +2,9 @@
 
 A career decision tool for UK school leavers: it compares Computer Science and Finance careers using sourced UK pay, employment and automation data, then builds a plan saved in the browser.
 
+## Project goal
+Portfolio maintenance (owner decision, 2026-12-15): keep the app working well and presentable. No new product features, and the data snapshots are frozen (the offline pipeline will not be rerun). Prefer fixes, tests, docs and polish. The hosted demo runs without LLM, TTS or Adzuna keys (ADR-005).
+
 ## Read first
 - `PROGRESS.md`: where things stand and what is next. Read before doing anything.
 - `docs/architecture.md`: modules, data flow, where things live.

@@ -3,6 +3,7 @@
 ## Current state
 - **As of:** 2026-12-15
 - **Branch status:** `main` = last owner-approved release; `dev` = integration (created by `/dev-team:start-lead` if missing).
+- **Goal:** portfolio maintenance: working, presentable, no new features, data snapshots frozen; hosted demo keys-free (ADR-005).
 - **Health:** `make check` green (761 Python and 78 JS tests, lint, build, secret scan); main risks are hosted-demo safety and an unreproducible data pipeline (see `docs/onboarding/DIAGNOSIS.md`)
 - **Next up:** first sprint (advisor ranks 1 to 5): #33, one private security item, CI on dev and task branches (P5), keys-free hosted demo (#13, #3), dependency lock (P2)
 
