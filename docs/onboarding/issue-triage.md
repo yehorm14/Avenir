@@ -21,18 +21,18 @@ One list across existing issues, proposed issues and private security items. Pri
 |---|---|---|---|---|---|
 | 1 | #33 Keep the sample plan separate from personal data | high | S | sonnet | Privacy bug for minors; confirmed at `App.tsx:264`; blocks #3 |
 | 2 | Private item S2 | medium | S | sonnet | Closes an exposure before any key is added; tiny fix |
-| 3 | P5 CI on `dev` and task branches, format check, gitleaks (merges P4) | medium | S | haiku | Every later task branch needs CI; one file (`check.yml`) |
+| 3 | #35 P5 CI on `dev` and task branches, format check, gitleaks (merges P4) | medium | S | haiku | Every later task branch needs CI; one file (`check.yml`) |
 | 4 | #13 + #3 Keys-free hosted demo: confirm hops, writable guide cache, CSP, verify URL (merges P1) | high | M | sonnet | The portfolio goal; needs the owner on Render |
-| 5 | P2 Lock file, Dependabot for pip and npm, scipy in dev, audits (merges P3) | medium | M | sonnet | Unpinned deploys; skipped tests |
+| 5 | #34 P2 Lock file, Dependabot for pip and npm, scipy in dev, audits (merges P3) | medium | M | sonnet | Unpinned deploys; skipped tests |
 | 6 | Private items S5 + S6 | high if keys are set | M | sonnet, opus review | Gate for setting any paid key on the host |
 | 7 | Private items S7 + S8 | medium | M | opus | Touches the evidence check, the product's core claim |
-| 8 | P11 Verify data licences (include `avenir_pathfinder` data) | medium | S | owner + haiku | Repo is already public |
-| 9 | P15 Docs drift (plus onboarding corrections) | low | S | haiku | Cheap |
+| 8 | #36 P11 Verify data licences (include `avenir_pathfinder` data) | medium | S | owner + haiku | Repo is already public |
+| 9 | #37 P15 Docs drift (plus onboarding corrections) | low | S | haiku | Cheap |
 | 10 | #31 Mobile comparison order | medium | S to M | sonnet | Re-measure first |
-| 11 | P14 Document decision weights (include `ranking.py`) | low | S | haiku | Supports the transparency claim |
-| 12 | P7 Risk confidence | low to medium | S | sonnet | Check reachability first |
-| 13 | P8 Manifest lock check | low | S | sonnet | Only if the pipeline will run again |
-| 14 | P13 Public adapter helpers | low | S | haiku | Filler |
+| 11 | #38 P14 Document decision weights (include `ranking.py`) | low | S | haiku | Supports the transparency claim |
+| 12 | #39 P7 Risk confidence | low to medium | S | sonnet | Check reachability first |
+| 13 | #40 P8 Manifest lock check | low | S | sonnet | Only if the pipeline will run again |
+| 14 | #41 P13 Public adapter helpers | low | S | haiku | Filler |
 | parked | P9, P10, P12 | low now | L | sonnet | Wait for the owner's data-refresh answer (P9, P10) and response models (P12) |
 
 **First sprint (advisor):** ranks 1 to 5.
