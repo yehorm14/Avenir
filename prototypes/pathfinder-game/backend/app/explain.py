@@ -13,8 +13,9 @@ import os
 import re
 import urllib.request
 
-from .data import Store
-from .models import CareerSummary, Evidence, ExplainRequest, ExplainResponse
+from avenir_pathfinder.data import Store
+from avenir_pathfinder.models import CareerSummary, Evidence, ExplainRequest, ExplainResponse
+
 from .scoring import analyse
 
 CITE = re.compile(r"\[(E\d+)\]")

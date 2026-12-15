@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from datetime import date
 
-from .data import Store
-from .models import CareerRef, Digest, FieldInfo, Opportunity, Radar, Trend, TrendChoice
-from .path import doors_for
+from avenir_pathfinder.data import Store
+from avenir_pathfinder.models import CareerRef, Digest, FieldInfo, Opportunity, Radar, Trend, TrendChoice
+from avenir_pathfinder.path import doors_for
 
 STAGES = ("school", "college", "university")
 NATIONS = ("England", "Scotland", "Wales", "Northern Ireland")

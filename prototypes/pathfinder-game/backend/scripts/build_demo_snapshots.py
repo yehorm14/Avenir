@@ -23,7 +23,7 @@ import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAP = ROOT / "data" / "snapshots"
+SNAP = ROOT / "avenir_pathfinder" / "data" / "snapshots"
 
 
 def load(name: str) -> dict:

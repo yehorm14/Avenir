@@ -2,14 +2,8 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
-
-from . import backtest
-from .data import RIASEC, SKILLS, SUBJECTS, get_store
-from .discover import discover, evaluate
-from .explain import explain
-from .models import (
+from avenir_pathfinder.data import RIASEC, SKILLS, SUBJECTS, get_store
+from avenir_pathfinder.models import (
     AnalyseRequest,
     BacktestSummary,
     CareerDetail,
@@ -42,7 +36,13 @@ from .models import (
     Trend,
     TrustReport,
 )
-from .path import build_plan
+from avenir_pathfinder.path import build_plan
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+
+from . import backtest
+from .discover import discover, evaluate
+from .explain import explain
 from .pay import inflation as build_inflation
 from .pay import pay as build_pay
 from .radar import radar as build_radar

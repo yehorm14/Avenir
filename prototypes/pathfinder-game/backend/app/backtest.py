@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import random
 
-from .data import Store
-from .models import (
+from avenir_pathfinder.data import Store
+from avenir_pathfinder.models import (
     BacktestSummary,
     GameCandidate,
     GameReveal,

@@ -49,7 +49,7 @@ def test_committed_blackrock_contact_is_the_verified_official_form():
 
 
 def test_draft_from_template_uses_the_role_and_the_alumni_kit(client):
-    from app.data import get_store
+    from avenir_pathfinder.data import get_store
 
     response = _draft(client)
     assert response.status_code == 200

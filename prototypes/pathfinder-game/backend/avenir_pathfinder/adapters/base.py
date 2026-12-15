@@ -11,7 +11,7 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
-SNAPSHOT_DIR = Path(__file__).resolve().parents[2] / "data" / "snapshots"
+SNAPSHOT_DIR = Path(__file__).resolve().parents[1] / "data" / "snapshots"
 
 
 @dataclass(frozen=True)

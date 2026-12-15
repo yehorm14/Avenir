@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 
-from .data import DATA_DIR
+from avenir_pathfinder.data import DATA_DIR
+from avenir_pathfinder.models import EvalCase, Evidence, TrustReport
+
 from .explain import route_topic, validate
-from .models import EvalCase, Evidence, TrustReport
 
 
 def run_eval() -> TrustReport:

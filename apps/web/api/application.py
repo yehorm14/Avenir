@@ -7,6 +7,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Any
 
+from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
@@ -17,6 +18,7 @@ from avenir_api.envelope import ok
 from avenir_api.routes_read import ERROR_RESPONSES
 from avenir_contracts import Envelope, KeywordSuggester, SnapshotAds, TemplateExplanation
 
+from .main import CATALOGUE_PATH, catalogue
 from .main import app as experience
 from .product_data import product_data
 
@@ -31,13 +33,22 @@ def _experience_endpoint(endpoint, sources):
     return wrapped
 
 
+experience_router = APIRouter(tags=["Experience"], responses=ERROR_RESPONSES)
+
+
+@experience_router.get(CATALOGUE_PATH, response_model=Envelope[list[dict]])
+def production_catalogue(request: Request):
+    return ok(catalogue(), request.app.state.data.statuses)
+
+
 def create_application(web_dir: Path | None = None):
     app = create_app(data=product_data(), ads=SnapshotAds(), writer=TemplateExplanation(), suggester=KeywordSuggester())
     app.title = "Avenir API"
     app.version = "1.1.0"
     app.description = "Career discovery, sourced evidence and deterministic decision comparisons. No API key is required."
+    app.include_router(experience_router)
     for route in experience.routes:
-        if isinstance(route, APIRoute) and route.path.startswith("/api/"):
+        if isinstance(route, APIRoute) and route.path.startswith("/api/") and route.path != CATALOGUE_PATH:
             app.add_api_route(
                 route.path,
                 _experience_endpoint(route.endpoint, app.state.data.statuses),

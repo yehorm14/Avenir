@@ -15,8 +15,8 @@ import re
 from collections import Counter
 from functools import lru_cache
 
-from .data import DATA_DIR, Store, get_store
-from .models import DiscoverEval, DiscoverHit, DiscoverResponse, EvalResult
+from avenir_pathfinder.data import DATA_DIR, Store, get_store
+from avenir_pathfinder.models import DiscoverEval, DiscoverHit, DiscoverResponse, EvalResult
 
 STOP = set(
     "a an and are as at be but by for from has have i i'd i'm in into is it its like love enjoy my me of on or our "

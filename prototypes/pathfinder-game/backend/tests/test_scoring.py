@@ -1,13 +1,13 @@
 import copy
 
 from app import backtest
-from app.data import get_store
 from app.discover import evaluate
 from app.explain import build_evidence, validate
 from app.main import app
-from app.models import MatchRequest, Weights
 from app.scoring import FIT_THRESHOLD, match, normalise_weights, score_all
 from app.trust import run_eval
+from avenir_pathfinder.data import get_store
+from avenir_pathfinder.models import MatchRequest, Weights
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
@@ -162,7 +162,7 @@ def test_api_contract_endpoints():
 
 
 def test_every_career_has_a_complete_path_plan():
-    from app.path import build_plan
+    from avenir_pathfinder.path import build_plan
 
     store = get_store()
     for soc, occ in store.occupations.items():
@@ -178,7 +178,7 @@ def test_every_career_has_a_complete_path_plan():
 
 
 def test_home_nation_universities_come_first_and_routes_are_nation_aware():
-    from app.path import build_plan
+    from avenir_pathfinder.path import build_plan
 
     store = get_store()
     plan = build_plan(store, "2422", "Scotland")
@@ -194,7 +194,7 @@ def test_home_nation_universities_come_first_and_routes_are_nation_aware():
 
 
 def test_degree_role_is_honest_about_regulated_careers():
-    from app.path import build_plan
+    from avenir_pathfinder.path import build_plan
 
     store = get_store()
     for soc in ("2232", "2240", "2313", "2225"):
@@ -306,7 +306,7 @@ def test_every_opportunity_is_well_formed():
 
 
 def test_safe_path_prefers_the_degree_that_keeps_more_doors_open():
-    from app.path import build_plan
+    from avenir_pathfinder.path import build_plan
 
     store = get_store()
     cyber = build_plan(store, "2135")
