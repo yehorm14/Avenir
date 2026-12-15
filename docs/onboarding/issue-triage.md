@@ -43,19 +43,19 @@ One list across existing issues, proposed issues and private security items. Pri
 
 **What would change the ranking:** a commitment to refresh data raises P8 and P9 to medium; a real catalogue existing somewhere uncommitted makes P10 viable; if the demo must have paid keys on day one, ranks 6 and 7 move above 4.
 
-## Proposed new issues (not yet created)
+## Proposed new issues (created 2026-12-15 as #34 to #41; parked ones not created)
 Duplicates checked against #3, #13, #31 and #33 by title words and by file. Effort: S (under half a day), M (a day or two), L (more).
 
 | Rank | Title | Labels | Impact | Effort | Model | Duplicates checked |
 |---|---|---|---|---|---|---|
-| 3 | P5. Run CI on dev and task branches, check Python formatting and run gitleaks | dev-team, type:tech-debt | medium | S | haiku | none |
-| 5 | P2. Lock Python dependencies, turn on Dependabot for pip and npm, and declare scipy so skipped tests run | dev-team, type:tech-debt | medium | M | sonnet | none |
-| 8 | P11. Verify data source licences before the public demo | dev-team, type:docs | medium | S | haiku | related to #3, not a duplicate |
-| 9 | P15. Fix setup, deploy and frontend docs that drifted from the code | dev-team, type:docs | low | S | haiku | none |
-| 11 | P14. Document the decision weights and name the scoring constants | dev-team, type:docs | low | S | haiku | none |
-| 12 | P7. Lower risk confidence when only one side of the risk score is present | dev-team, type:bug | low | S | sonnet | none |
-| 13 | P8. Make the manifest lock detect changed or missing source files | dev-team, type:bug | low | S | sonnet | none |
-| 14 | P13. Replace private avenir_adapters imports in the web API with public helpers | dev-team, type:tech-debt | low | S | haiku | none |
+| 3 | #35 P5. Run CI on dev and task branches, check Python formatting and run gitleaks | dev-team, type:tech-debt | medium | S | haiku | none |
+| 5 | #34 P2. Lock Python dependencies, turn on Dependabot for pip and npm, and declare scipy so skipped tests run | dev-team, type:tech-debt | medium | M | sonnet | none |
+| 8 | #36 P11. Verify data source licences before the public demo | dev-team, type:docs | medium | S | haiku | related to #3, not a duplicate |
+| 9 | #37 P15. Fix setup, deploy and frontend docs that drifted from the code | dev-team, type:docs | low | S | haiku | none |
+| 11 | #38 P14. Document the decision weights and name the scoring constants | dev-team, type:docs | low | S | haiku | none |
+| 12 | #39 P7. Lower risk confidence when only one side of the risk score is present | dev-team, type:bug | low | S | sonnet | none |
+| 13 | #40 P8. Make the manifest lock detect changed or missing source files | dev-team, type:bug | low | S | sonnet | none |
+| 14 | #41 P13. Replace private avenir_adapters imports in the web API with public helpers | dev-team, type:tech-debt | low | S | haiku | none |
 | parked | P9. Align the ASHE and ILO build steps with how their sources are fetched | dev-team, type:bug | low now | L | sonnet | none |
 | parked | P10. Restore the Occupations in Demand parser so careers get a shortage metric | dev-team, type:feature | low now | L | sonnet | none |
 | parked | P12. Generate frontend API types from an OpenAPI schema that includes the experience endpoints | dev-team, type:tech-debt | low now | L | sonnet | none |
@@ -63,7 +63,7 @@ Duplicates checked against #3, #13, #31 and #33 by title words and by file. Effo
 ### Issue bodies
 Each proposed issue, ready to paste (in rank order, parked last).
 
-#### P2. Lock Python dependencies, turn on Dependabot for pip and npm, and declare scipy so skipped tests run
+#### #34 P2. Lock Python dependencies, turn on Dependabot for pip and npm, and declare scipy so skipped tests run
 **What and why**
 `pyproject.toml` has only lower bounds and there is no lock file, so CI, local setup and the Docker image each resolve whatever is newest. A breaking FastAPI, Starlette or pandas release would break CI or the deploy without any change in the repo. Dependabot version updates cover only GitHub Actions.
 
@@ -82,7 +82,7 @@ Each proposed issue, ready to paste (in rank order, parked last).
 
 **Suggested model:** sonnet
 
-#### P5. Run CI on dev and task branches, check Python formatting and run gitleaks
+#### #35 P5. Run CI on dev and task branches, check Python formatting and run gitleaks
 **What and why**
 CI runs only for `main`, `codex/**` and pull requests into `main`, so the dev-team workflow (`dev` and `task/*` branches) gets no CI until a release PR. Gitleaks runs only when installed, and CI never installs it, so history is not scanned. `ruff format` runs only in pre-commit, and the browser test fails on a clean checkout because it needs a built `dist/`.
 
@@ -99,7 +99,7 @@ CI runs only for `main`, `codex/**` and pull requests into `main`, so the dev-te
 
 **Suggested model:** haiku
 
-#### P11. Verify data source licences before the public demo
+#### #36 P11. Verify data source licences before the public demo
 **What and why**
 Every `licence_checked_by` in `data/manifest.yaml` is empty. ESCO is marked "verify", serving stored Adzuna data as an offline fallback may be limited by the API terms, and Gemini-generated training statements and the packaged `avenir_pathfinder` pathway data need a terms check. The repository is already public, so this is live now. A public hosted demo (#3) should not ship with unchecked licences.
 
@@ -113,7 +113,7 @@ Every `licence_checked_by` in `data/manifest.yaml` is empty. ESCO is marked "ver
 
 **Suggested model:** haiku (with the owner checking the terms)
 
-#### P15. Fix setup, deploy and frontend docs that drifted from the code
+#### #37 P15. Fix setup, deploy and frontend docs that drifted from the code
 **What and why**
 Several docs no longer match the code: setup fails when `python3` is older than 3.12 and the README does not mention `AVENIR_SETUP_PYTHON`; `docs/DEPLOY.md` says the app never reads `.env`, but the adapters load it outside Docker; the Vite dev proxy targets port 8015 while `make run` serves 8000; the prototype README names the wrong module.
 
@@ -128,7 +128,7 @@ Several docs no longer match the code: setup fails when `python3` is older than 
 
 **Suggested model:** haiku
 
-#### P14. Document the decision weights and name the scoring constants
+#### #38 P14. Document the decision weights and name the scoring constants
 **What and why**
 The ranking weights and thresholds (expected return 0.5/0.2/0.3, market risk 0.5/0.35/0.15, automation-worry weight 0.2 + 0.6, fit 0.8 + 0.2 head start, eligibility threshold, risk floor) are inline numbers, and the spec referenced by `packages/decision/README.md` is not in the repo. The main journey's own ranker (`apps/web/api/ranking.py`) has its own constants. Users are told the ranking is transparent; the rules should be readable.
 
@@ -142,7 +142,7 @@ The ranking weights and thresholds (expected return 0.5/0.2/0.3, market risk 0.5
 
 **Suggested model:** haiku
 
-#### P7. Lower risk confidence when only one side of the risk score is present
+#### #39 P7. Lower risk confidence when only one side of the risk score is present
 **What and why**
 The risk component combines market risk and disruption risk. When one side is missing, the result keeps the confidence of the side that is present, so a career can show "high" risk confidence from half the inputs. The module docstring says missing inputs lower confidence.
 
@@ -157,7 +157,7 @@ The risk component combines market risk and disruption risk. When one side is mi
 
 **Suggested model:** sonnet
 
-#### P8. Make the manifest lock detect changed or missing source files
+#### #40 P8. Make the manifest lock detect changed or missing source files
 **What and why**
 `data/manifest.lock.json` lists 8 of 18 sources, all empty. `scripts/fetch/check_manifest.py` overwrites the lock from whatever is on disk and never compares, so a changed or partial download is never caught, though the docs and `sync_to_cluster.sh` tell people to compare it.
 
@@ -172,7 +172,7 @@ The risk component combines market risk and disruption risk. When one side is mi
 
 **Suggested model:** sonnet
 
-#### P13. Replace private avenir_adapters imports in the web API with public helpers
+#### #41 P13. Replace private avenir_adapters imports in the web API with public helpers
 **What and why**
 `apps/web/api` imports `_canon` from `avenir_adapters.llm.writer` and the private `_deadline` module. A refactor inside the adapters package can break the web API with no warning.
 
