@@ -10,9 +10,7 @@ def _cs(score):
 
 
 def _comp(risk, fit=50.0):
-    return Components(
-        fit=_cs(fit), expected_return=_cs(50.0), market_risk=_cs(50.0), disruption_risk=_cs(50.0), risk=_cs(risk)
-    )
+    return Components(fit=_cs(fit), expected_return=_cs(50.0), market_risk=_cs(50.0), disruption_risk=_cs(50.0), risk=_cs(risk))
 
 
 def _career(soc):

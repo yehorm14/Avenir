@@ -73,8 +73,7 @@ def rank_careers(
             trend = career["metrics"]["demand_trend"]
             period = trend.get("as_of") or "supplied period"
             reasons.append(
-                f"Need reflects the observed {period} employee-job trend{demand_comparison(trend)}; "
-                "it is not a prediction."
+                f"Need reflects the observed {period} employee-job trend{demand_comparison(trend)}; it is not a prediction."
             )
         results.append(
             {

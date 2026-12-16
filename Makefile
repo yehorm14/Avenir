@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: help run openapi data data-dry data-check data-sync adzuna check lint test web-check secrets
+.PHONY: help run openapi data data-dry data-check data-sync adzuna check lint format-check test web-check secrets
 
 help:
 	@echo "make run         start the API on :8000 with reload"
@@ -41,8 +41,11 @@ data-sync:
 adzuna:
 	$(PY) scripts/fetch/adzuna_snapshot.py
 
-lint:
+lint: format-check
 	ruff check .
+
+format-check:
+	ruff format --check .
 
 test:
 	$(PY) -m pytest
@@ -56,6 +59,12 @@ web-check:
 
 secrets:
 	$(PY) scripts/check_secrets.py
-	@if command -v gitleaks >/dev/null; then gitleaks detect --no-banner --redact; fi
+	@if command -v gitleaks >/dev/null; then \
+		gitleaks git --no-banner --redact .; \
+	elif [ -n "$$CI" ]; then \
+		echo "gitleaks is not installed: CI must install it (see .github/workflows/check.yml)" >&2; exit 1; \
+	else \
+		echo "gitleaks not installed: skipped the git history scan (install it or rely on CI)"; \
+	fi
 
 check: lint test web-check secrets

@@ -26,7 +26,8 @@ _DATE_PREFIX = r"(?:in|for|since|during|from|to|through|until|by|over|as of|as a
 _DATE_BEFORE_NUMBER = re.compile(r"\b" + _DATE_PREFIX + r"\s*$", re.IGNORECASE)
 _THOUSANDS_WORD = re.compile(r"^\s*(?:thousand|k)\b", re.IGNORECASE)
 _SCALE = re.compile(r"^(?:\s*[–-]\s*£?\d[\d.,]*)?\s*(?:scale|point)", re.IGNORECASE)
-_CLAUSE_BREAK = re.compile(r";|:|(?<!\d)\s[–—-]\s|,(?!\s*" + _DATE_PREFIX + r"\s+(?:19|20)\d{2}\b)\s(?=\D)"
+_CLAUSE_BREAK = re.compile(
+    r";|:|(?<!\d)\s[–—-]\s|,(?!\s*" + _DATE_PREFIX + r"\s+(?:19|20)\d{2}\b)\s(?=\D)"
     r"|\b(?:and|but|while|whereas)\b|[.!?](?=\s)",
     re.IGNORECASE,
 )
@@ -187,7 +188,7 @@ def _period(value: Any) -> frozenset[int]:
 def _is_year(match: re.Match[str], text: str) -> bool:
     if match["sign"] or match["frac"] or not _YEAR.fullmatch(match["int"]) or _unit(match, text) != "num":
         return False
-    return not _JOB_COUNT_WORD.match(text[match.end() :]) or bool(_DATE_BEFORE_NUMBER.search(text[:match.start()]))
+    return not _JOB_COUNT_WORD.match(text[match.end() :]) or bool(_DATE_BEFORE_NUMBER.search(text[: match.start()]))
 
 
 def _unit(match: re.Match[str], text: str) -> str:
@@ -202,7 +203,7 @@ def _unit(match: re.Match[str], text: str) -> str:
 
 
 def _canon_token(match: re.Match[str], text: str) -> str:
-    negative = match["sign"] in ("-", "−") or bool(re.search(r"\bnegative\s*$", text[:match.start()], re.IGNORECASE))
+    negative = match["sign"] in ("-", "−") or bool(re.search(r"\bnegative\s*$", text[: match.start()], re.IGNORECASE))
     return _canon(match["int"] + (match["frac"] or ""), negative=negative)
 
 
@@ -325,7 +326,7 @@ class FactBook:
                 continue  # a bare number that names no measure: the plain "appears in the evidence" check covers it
             subject = self._subject(mentions, match.start(), lo, hi)
             if metric == "pay" and not any(lo <= start < hi for start, _, _ in mentions):
-                explicit = _NAMED_PAY_SUBJECT.search(text[lo:match.start()])
+                explicit = _NAMED_PAY_SUBJECT.search(text[lo : match.start()])
                 if explicit:
                     named_role = explicit["subject"] or explicit["possessive"]
                     if named_role.strip().lower() not in _CONTEXTUAL_PAY_SUBJECTS:

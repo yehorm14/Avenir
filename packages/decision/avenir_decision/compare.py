@@ -1,4 +1,5 @@
 """Comparison of a pick against the student's first idea. Pure function, no I/O."""
+
 from __future__ import annotations
 
 from avenir_contracts import Components

@@ -1,4 +1,5 @@
 """The decision engine's single entry point. Pure: no I/O, no network, no LLM in ranking."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -27,9 +28,7 @@ def _candidate_refs(text: str, careers: Sequence[Career]) -> list[tuple[str, str
     return [(c.soc2020, c.title) for c in first_idea_candidates(text, careers)]
 
 
-def recommend(
-    req: RecommendationRequest, data: AvenirData, writer: ExplanationWriter | None = None
-) -> RecommendationOut:
+def recommend(req: RecommendationRequest, data: AvenirData, writer: ExplanationWriter | None = None) -> RecommendationOut:
     if not data.careers:
         raise ValueError("no careers loaded")
     careers = list(data.careers.values())
@@ -67,9 +66,7 @@ def recommend(
     if "first_idea_candidates" in RecommendationOut.model_fields:  # contract v2.1
         from avenir_contracts import CareerRef
 
-        extra["first_idea_candidates"] = [
-            CareerRef(soc2020=s, title=t) for s, t in _candidate_refs(req.first_idea, careers)
-        ]
+        extra["first_idea_candidates"] = [CareerRef(soc2020=s, title=t) for s, t in _candidate_refs(req.first_idea, careers)]
 
     template = TemplateExplanation()
     out = RecommendationOut(
@@ -89,4 +86,3 @@ def recommend(
         except Exception:
             pass  # the template explanation stays
     return out
-

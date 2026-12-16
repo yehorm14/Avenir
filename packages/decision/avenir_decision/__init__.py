@@ -1,4 +1,5 @@
 """Avenir decision engine: pure ranking, comparison and roadmap logic."""
+
 from .components import score_components
 from .first_idea import resolve_first_idea
 from .fit import fit_scores

@@ -11,6 +11,7 @@ unzips each into data/raw/ashe/<edition>/.
 Classification: 2011 revised to 2020 use SOC 2010; 2021 onwards use SOC 2020 (verify in the
 files' notes). Never mix codes without the relationship tables in data/raw/crosswalks/.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,8 +21,10 @@ from html import unescape
 
 from _common import RAW, die, download, session
 
-PAGE = ("https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/"
-        "datasets/occupation4digitsoc2010ashetable14")
+PAGE = (
+    "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/"
+    "datasets/occupation4digitsoc2010ashetable14"
+)
 ZIP_RE = re.compile(r'href="(/file\?uri=[^"]+?\.zip)"', re.I)
 
 

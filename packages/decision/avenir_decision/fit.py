@@ -2,6 +2,7 @@
 
 Pure functions: no I/O, no network, no LLM.
 """
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence

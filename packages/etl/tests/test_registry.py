@@ -1,4 +1,5 @@
 """avenir_adapters.registry: the three live adapters the API imports. No env, no network, no import-time work."""
+
 from __future__ import annotations
 
 import importlib
@@ -22,8 +23,13 @@ from avenir_contracts.ports import (
 
 FIXTURES = Path(__file__).parent / "fixtures"  # holds adzuna/*.json, as snapshots/ does in the repo
 ENV_KEYS = (
-    "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "AVENIR_SNAPSHOT_DIR",
-    "LLM_ENABLED", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL",
+    "ADZUNA_APP_ID",
+    "ADZUNA_APP_KEY",
+    "AVENIR_SNAPSHOT_DIR",
+    "LLM_ENABLED",
+    "LLM_BASE_URL",
+    "LLM_API_KEY",
+    "LLM_MODEL",
 )
 
 
@@ -122,11 +128,7 @@ def test_import_has_no_side_effects(monkeypatch, tmp_path):
 def test_dotenv_fills_missing_keys_and_never_overrides_real_env(monkeypatch, tmp_path):
     env_file = tmp_path / ".env"
     env_file.write_text(
-        "# a comment line\n"
-        "\n"
-        "ADZUNA_APP_ID=abc\n"
-        'ADZUNA_APP_KEY="def"\n'
-        "LLM_MODEL=from-file\n",
+        '# a comment line\n\nADZUNA_APP_ID=abc\nADZUNA_APP_KEY="def"\nLLM_MODEL=from-file\n',
         encoding="utf-8",
     )
     monkeypatch.setattr(registry, "ENV_FILE", env_file)

@@ -31,10 +31,7 @@ def test_catalogue_is_registered_once_with_the_production_envelope(client):
 
     path = "/api/catalogue"
     # The legacy registration adds standalone endpoints to the top-level route list.
-    assert not any(
-        getattr(route, "path", None) == path and route.name == "catalogue"
-        for route in client.app.routes
-    )
+    assert not any(getattr(route, "path", None) == path and route.name == "catalogue" for route in client.app.routes)
     raw = TestClient(standalone).get(path)
     response = client.get(path)
     assert raw.status_code == response.status_code == 200

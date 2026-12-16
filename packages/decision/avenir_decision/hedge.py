@@ -1,4 +1,5 @@
 """Hedge career: a related, safer role for the top pick. Pure function, no I/O."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence

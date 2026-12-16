@@ -1,5 +1,6 @@
 """Metric: every number Avenir shows. Same shape as packages/ml/CONTRACTS.md section 2.1,
 plus `region` (default UK). Unknown fields are ignored so ML minor versions don't break us."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -38,5 +39,6 @@ class Metric(BaseModel):
 
     @classmethod
     def missing(cls, unit: str, source: str, note: str = "Not available yet.", **kw: Any) -> Metric:
-        return cls(value=None, unit=unit, source=source, confidence="low", status="pending",
-                   flags=["pending_source"], note=note, **kw)
+        return cls(
+            value=None, unit=unit, source=source, confidence="low", status="pending", flags=["pending_source"], note=note, **kw
+        )

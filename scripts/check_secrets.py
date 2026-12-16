@@ -64,9 +64,7 @@ def scan_repository(repository: Path) -> list[Finding]:
     findings = []
     for name in sorted(set(os.fsdecode(item) for item in result.stdout.split(b"\0") if item)):
         relative = Path(name)
-        if relative.name != ".env.example" and (
-            relative.name == ".env" or relative.name.startswith(".env.")
-        ):
+        if relative.name != ".env.example" and (relative.name == ".env" or relative.name.startswith(".env.")):
             findings.append(Finding(name, "tracked-env"))
         candidate = root / relative
         try:

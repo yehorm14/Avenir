@@ -2,6 +2,7 @@
 
 Only scripts in scripts/fetch/ and adapters in packages/adapters/ may touch the network.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -20,8 +21,7 @@ USER_AGENT = "Avenir-GUTS-Hackathon/0.1 (student project; data fetch)"
 def session(timeout_retries: int = 3) -> requests.Session:
     s = requests.Session()
     s.headers["User-Agent"] = USER_AGENT
-    retry = Retry(total=timeout_retries, backoff_factor=1.0,
-                  status_forcelist=(429, 500, 502, 503, 504))
+    retry = Retry(total=timeout_retries, backoff_factor=1.0, status_forcelist=(429, 500, 502, 503, 504))
     s.mount("https://", HTTPAdapter(max_retries=retry))
     return s
 

@@ -7,6 +7,7 @@ every notice sentence is copied verbatim, and it avoids the banned phrases and s
 Logs carry only the fallback reason (exception type, HTTP status or the failed check), never the key,
 URL, prompt or response text.
 """
+
 from __future__ import annotations
 
 import json
@@ -33,8 +34,8 @@ TRUTHY = {"1", "true", "yes"}
 
 SYSTEM_PROMPT = (
     "You write a short career explanation for a 17-year-old in the UK. "
-    "Use plain English and fewer than 120 words. Say careers are \"worth exploring\". "
-    "Never use the phrases \"you should\" or \"don't\". "
+    'Use plain English and fewer than 120 words. Say careers are "worth exploring". '
+    'Never use the phrases "you should" or "don\'t". '
     "Use only numbers that appear in the data you are given; never add or round numbers yourself. "
     "Copy each notice sentence word for word."
 )
@@ -112,8 +113,7 @@ def _summary(rec: RecommendationOut) -> dict[str, Any]:
     return out
 
 
-def _post(url: str, headers: dict[str, str], payload: dict[str, Any],
-          timeout: tuple[float, float]) -> tuple[int, Any]:
+def _post(url: str, headers: dict[str, str], payload: dict[str, Any], timeout: tuple[float, float]) -> tuple[int, Any]:
     """Runs in a worker thread: (status code, message content, or None for a non-2xx)."""
     resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
     status = resp.status_code
@@ -123,8 +123,9 @@ def _post(url: str, headers: dict[str, str], payload: dict[str, Any],
 class LlmExplanation:
     """ExplanationWriter over an OpenAI-compatible /chat/completions endpoint."""
 
-    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 3.0,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(
+        self, base_url: str, api_key: str, model: str, timeout: float = 3.0, clock: Callable[[], float] = time.monotonic
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
@@ -166,8 +167,7 @@ class LlmExplanation:
                 break
             retry = False
             try:
-                status, content = call_with_deadline(_post, remaining, url, headers, payload,
-                                                     (remaining, remaining))
+                status, content = call_with_deadline(_post, remaining, url, headers, payload, (remaining, remaining))
             except (DeadlineExceeded, requests.Timeout, requests.ConnectionError) as e:
                 log.warning("LLM call failed: %s", type(e).__name__)
                 retry = trip = True

@@ -1,4 +1,5 @@
 """Write endpoints: profile, recommendations, hedge, and the demo 'pull the plug' switch."""
+
 from __future__ import annotations
 
 import logging

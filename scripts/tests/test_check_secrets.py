@@ -19,6 +19,7 @@ def _symlink_or_skip(link: Path, target: Path, *, target_is_directory: bool = Fa
             pytest.skip(f"cannot create symlinks on this Windows account ({exc}); enable Developer Mode to run")
         raise
 
+
 SCANNER = Path(__file__).resolve().parents[1] / "check_secrets.py"
 
 
@@ -153,9 +154,7 @@ def test_symlinks_outside_repository_are_not_read(repository: Path, tmp_path: Pa
     outside.mkdir()
     (outside / "key.txt").write_text("sk-" + "A" * 48, encoding="utf-8")
     _symlink_or_skip(repository / "external.txt", outside / "key.txt")
-    subprocess.run(
-        ["git", "-C", str(repository), "add", "--", "external.txt"], check=True, capture_output=True
-    )
+    subprocess.run(["git", "-C", str(repository), "add", "--", "external.txt"], check=True, capture_output=True)
 
     result = scan(repository)
 
@@ -188,9 +187,7 @@ def test_importable_scan_returns_only_path_and_rule(repository: Path) -> None:
 
     findings = module.scan_repository(repository)
 
-    assert [(finding.path, finding.rule) for finding in findings] == [
-        ("credential.txt", "aws-access-key-id")
-    ]
+    assert [(finding.path, finding.rule) for finding in findings] == [("credential.txt", "aws-access-key-id")]
 
 
 def test_non_repository_fails_without_dumping_git_error(tmp_path: Path) -> None:

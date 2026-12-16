@@ -3,6 +3,7 @@
 Every row must carry `verified_by`; anything else wrong is reported with its line number
 and SOC so humans can fix the whole file in one pass.
 """
+
 from __future__ import annotations
 
 import csv
@@ -42,9 +43,7 @@ def read_rows(csv_path: Path, required: tuple[str, ...]) -> list[tuple[int, dict
                 if any((c or "").strip() for c in cells):
                     rows.append((reader.line_num, row))
     except UnicodeDecodeError:
-        raise CuratedError(
-            f"{csv_path}: not UTF-8; in Excel use 'Save As > CSV UTF-8 (Comma delimited)'"
-        ) from None
+        raise CuratedError(f"{csv_path}: not UTF-8; in Excel use 'Save As > CSV UTF-8 (Comma delimited)'") from None
     return rows
 
 
@@ -77,11 +76,15 @@ def load_curated(csv_path: Path, demo_socs: set[str]) -> list[CatalogueEntry]:
         if errs:
             problems.extend(f"{where}: {e}" for e in errs)
             continue
-        entries.append(CatalogueEntry(
-            soc2020=soc, title=title, aliases=_split(row.get("aliases")),
-            description=(row.get("description") or "").strip() or None,
-            entry_subjects=subjects,  # type: ignore[arg-type]
-        ))
+        entries.append(
+            CatalogueEntry(
+                soc2020=soc,
+                title=title,
+                aliases=_split(row.get("aliases")),
+                description=(row.get("description") or "").strip() or None,
+                entry_subjects=subjects,  # type: ignore[arg-type]
+            )
+        )
     if not entries and not problems:
         raise CuratedError(f"{csv_path}: no data rows (the catalogue would be empty)")
     if problems:

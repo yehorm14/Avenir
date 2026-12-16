@@ -1,4 +1,5 @@
 """AdzunaAds: live count, 3 s total deadline, snapshot fallback, cache. No network: requests.get is faked."""
+
 from __future__ import annotations
 
 import json
@@ -69,8 +70,9 @@ def career(soc: str = "2134", title: str = "Software developer", ads: Metric | N
 
 
 def catalogue_ads(value: float | None = 77, status: str = "final", source: str = "adzuna") -> Metric:
-    return Metric(value=value, unit="count", as_of="2026-08-01", source=source, granularity="estimate",
-                  confidence="medium", status=status)
+    return Metric(
+        value=value, unit="count", as_of="2026-08-01", source=source, granularity="estimate", confidence="medium", status=status
+    )
 
 
 @pytest.fixture
@@ -102,8 +104,13 @@ def test_live_success(monkeypatch, clock):
     assert status.as_of == metric.as_of
     call = fake.calls[0]
     assert call["url"] == "https://api.adzuna.com/v1/api/jobs/gb/search/1"
-    assert call["params"] == {"app_id": "id", "app_key": "key", "what": "Software developer",
-                              "results_per_page": 1, "content-type": "application/json"}
+    assert call["params"] == {
+        "app_id": "id",
+        "app_key": "key",
+        "what": "Software developer",
+        "results_per_page": 1,
+        "content-type": "application/json",
+    }
     assert max(call["timeout"]) <= 3.0  # (connect, read), both within the budget
 
 
@@ -169,18 +176,21 @@ def test_live_defaults_on_with_keys(clock):
     assert make(clock, keys=("id", None)).live is False
 
 
-@pytest.mark.parametrize("response", [
-    FakeResponse(429, {"count": 5}),
-    FakeResponse(401, {}),
-    FakeResponse(403, {}),
-    FakeResponse(500, {}),
-    FakeResponse(200, ValueError("bad json")),
-    FakeResponse(200, {"mean": 3}),
-    FakeResponse(200, {"count": "many"}),
-    FakeResponse(200, ["not", "a", "dict"]),
-    requests.ConnectionError("down"),
-    RuntimeError("anything"),
-])
+@pytest.mark.parametrize(
+    "response",
+    [
+        FakeResponse(429, {"count": 5}),
+        FakeResponse(401, {}),
+        FakeResponse(403, {}),
+        FakeResponse(500, {}),
+        FakeResponse(200, ValueError("bad json")),
+        FakeResponse(200, {"mean": 3}),
+        FakeResponse(200, {"count": "many"}),
+        FakeResponse(200, ["not", "a", "dict"]),
+        requests.ConnectionError("down"),
+        RuntimeError("anything"),
+    ],
+)
 def test_bad_live_outcomes_fall_back_to_snapshot(monkeypatch, clock, response):
     monkeypatch.setattr(adzuna_source.requests, "get", FakeGet([response], clock))
     metric, status = make(clock).ads_now(career(), "UK")
@@ -238,10 +248,15 @@ def test_unreadable_snapshot_is_absent_not_an_error(no_network, clock, tmp_path)
 def test_file_names_that_are_not_dates_are_ignored(no_network, clock, tmp_path):
     d = tmp_path / "adzuna"
     d.mkdir()
-    (d / "2026-10-05.json").write_text(json.dumps(
-        {"retrieved": "2026-10-05", "occupations": {"2134": {"search": {"count": 5}}}}), encoding="utf-8")
-    (d / "notes.json").write_text(json.dumps(  # sorts after the dated file; would win if not filtered
-        {"retrieved": "2099-01-01", "occupations": {"2134": {"search": {"count": 99999}}}}), encoding="utf-8")
+    (d / "2026-10-05.json").write_text(
+        json.dumps({"retrieved": "2026-10-05", "occupations": {"2134": {"search": {"count": 5}}}}), encoding="utf-8"
+    )
+    (d / "notes.json").write_text(
+        json.dumps(  # sorts after the dated file; would win if not filtered
+            {"retrieved": "2099-01-01", "occupations": {"2134": {"search": {"count": 99999}}}}
+        ),
+        encoding="utf-8",
+    )
     ads = make(clock, snapshots=tmp_path)
     ads.set_live(False)
     metric, _ = ads.ads_now(career("2134"), "UK")
@@ -289,8 +304,7 @@ def test_snapshot_files_are_parsed_once_until_they_change(no_network, clock, tmp
 def test_snapshot_with_wrong_shape_is_absent(no_network, clock, tmp_path):
     d = tmp_path / "adzuna"
     d.mkdir()
-    (d / "2026-10-05.json").write_text(json.dumps({"retrieved": "2026-10-05", "occupations": []}),
-                                       encoding="utf-8")
+    (d / "2026-10-05.json").write_text(json.dumps({"retrieved": "2026-10-05", "occupations": []}), encoding="utf-8")
     ads = make(clock, snapshots=tmp_path)
     ads.set_live(False)
     _, status = ads.ads_now(career("2134"), "UK")
@@ -372,8 +386,16 @@ def test_slow_server_is_cut_off_at_the_deadline_in_real_time(monkeypatch):
     assert (status.status, metric.value) == ("snapshot", 4321)
 
 
-@pytest.mark.parametrize(("failure", "attempts"), [(("timeout", 0.1), 2), (requests.ConnectionError("down"), 2),
-                                     (FakeResponse(401, {}), 1), (FakeResponse(403, {}), 1), (FakeResponse(429, {}), 1)])
+@pytest.mark.parametrize(
+    ("failure", "attempts"),
+    [
+        (("timeout", 0.1), 2),
+        (requests.ConnectionError("down"), 2),
+        (FakeResponse(401, {}), 1),
+        (FakeResponse(403, {}), 1),
+        (FakeResponse(429, {}), 1),
+    ],
+)
 def test_breaker_skips_network_for_60s_then_retries(monkeypatch, clock, failure, attempts):
     fake = FakeGet([failure] * attempts + [FakeResponse(200, {"count": 12})], clock)
     monkeypatch.setattr(adzuna_source.requests, "get", fake)
@@ -458,6 +480,7 @@ def test_plug_pulled_during_a_live_call_returns_the_snapshot(monkeypatch, clock)
     def get_then_unplug(*a, **k):
         holder["ads"].set_live(False)  # the presenter pulls the plug while the request is in flight
         return FakeResponse(200, {"count": 999})
+
     monkeypatch.setattr(adzuna_source.requests, "get", get_then_unplug)
     ads = holder["ads"] = make(clock)
     metric, status = ads.ads_now(career(), "UK")

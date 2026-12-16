@@ -3,6 +3,7 @@
 The API depends only on these Protocols. Defaults never touch the network, so the demo runs
 with no keys. Real implementations come from `avenir_adapters.registry` (Yehor's plan).
 """
+
 from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
@@ -41,6 +42,7 @@ class ExplanationWriter(Protocol):
 
 class KeywordSuggester:
     """ML's deterministic keyword baseline (packages/ml/CONTRACTS.md section 5, match_tags)."""
+
     name = "keyword"
 
     def __init__(self, ml: ML | None = None) -> None:

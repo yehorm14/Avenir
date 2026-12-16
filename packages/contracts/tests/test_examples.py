@@ -1,4 +1,5 @@
 """The frontend handoff pack (docs/frontend/) is generated; these tests keep it honest."""
+
 import json
 import re
 
@@ -48,8 +49,20 @@ def test_generation_is_byte_identical(generated, tmp_path):
 def test_expected_files_exist(generated):
     names = set(_files(generated))
     assert {f"schemas/{m}.json" for m in ex.SCHEMA_MODELS} <= names
-    for f in ("career_2451", "careers", "tags", "history_2451", "hedge_candidates_2451", "routes_2451", "crises",
-              "backtest_years", "sources", "envelope_career_2451", "error_404", "flags"):
+    for f in (
+        "career_2451",
+        "careers",
+        "tags",
+        "history_2451",
+        "hedge_candidates_2451",
+        "routes_2451",
+        "crises",
+        "backtest_years",
+        "sources",
+        "envelope_career_2451",
+        "error_404",
+        "flags",
+    ):
         assert f"examples/{f}.json" in names
     assert any(n.startswith("examples/backtest_2") for n in names)
 
@@ -151,8 +164,8 @@ def test_flags_example_matches_ml(generated):
 
 
 SECRET = re.compile(
-    r'"[^"]*(secret|token|password|api_?key|app_?key|app_?id)[^"]*"\s*:'   # a JSON key that looks like a credential
-    r"|sk-[A-Za-z0-9]{8,}|bearer\s+[A-Za-z0-9._-]{8,}",                    # a value that looks like a key
+    r'"[^"]*(secret|token|password|api_?key|app_?key|app_?id)[^"]*"\s*:'  # a JSON key that looks like a credential
+    r"|sk-[A-Za-z0-9]{8,}|bearer\s+[A-Za-z0-9._-]{8,}",  # a value that looks like a key
     re.I,
 )
 

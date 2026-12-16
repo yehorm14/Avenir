@@ -5,6 +5,7 @@ university course pages, Find an Apprenticeship) and paste the page URL. Every r
 its `nation`, so the roadmap can offer a student only routes in their own nation.
 Same row-error style as curated.py: every bad row is reported with its line number and SOC.
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -17,8 +18,7 @@ from avenir_contracts.vocab import Nation, RouteKind
 
 from .curated import CuratedError, read_rows
 
-REQUIRED_COLUMNS = ("soc2020", "nation", "kind", "name", "provider", "entry_requirements", "url", "source",
-                    "verified_by")
+REQUIRED_COLUMNS = ("soc2020", "nation", "kind", "name", "provider", "entry_requirements", "url", "source", "verified_by")
 NATIONS = get_args(Nation)
 KINDS = get_args(RouteKind)
 NOT_EMPTY = ("name", "entry_requirements", "url", "source")
@@ -50,13 +50,21 @@ def load_routes(csv_path: Path, demo_socs: set[str], *, generated_at: str | None
         if errs:
             problems.extend(f"{where}: {e}" for e in errs)
             continue
-        routes.append(Route(
-            soc2020=row["soc2020"], nation=row["nation"], kind=row["kind"],  # type: ignore[arg-type]
-            name=row["name"], provider=row["provider"] or None,
-            entry_requirements=row["entry_requirements"], url=row["url"], source=row["source"],
-            verified_by=row["verified_by"],
-        ))
+        routes.append(
+            Route(
+                soc2020=row["soc2020"],
+                nation=row["nation"],
+                kind=row["kind"],  # type: ignore[arg-type]
+                name=row["name"],
+                provider=row["provider"] or None,
+                entry_requirements=row["entry_requirements"],
+                url=row["url"],
+                source=row["source"],
+                verified_by=row["verified_by"],
+            )
+        )
     if problems:
         raise CuratedError(f"{csv_path}: {len(problems)} problem(s)\n" + "\n".join(problems))
-    return RoutesFile(generated_at=generated_at or datetime.now(UTC).isoformat(timespec="seconds"),
-                      status="preliminary", routes=routes)
+    return RoutesFile(
+        generated_at=generated_at or datetime.now(UTC).isoformat(timespec="seconds"), status="preliminary", routes=routes
+    )

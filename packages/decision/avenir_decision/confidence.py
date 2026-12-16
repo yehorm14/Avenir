@@ -3,6 +3,7 @@
 Pure functions: no I/O, no network, no LLM. A missing metric (None, or value None) is never
 filled in; it only lowers the confidence of the component that depends on it.
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence

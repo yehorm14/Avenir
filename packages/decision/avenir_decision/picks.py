@@ -6,6 +6,7 @@ where best_fit is the highest fit among non-excluded careers. Picks are distinct
 ambitious = max return; safe = min risk of the rest; balanced = max (return - 50) / max(risk, 10)
 of the rest. Ties: higher fit, then lower SOC string.
 """
+
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping
@@ -28,16 +29,11 @@ def eligible(components: Mapping[str, Components], exclude: Collection[str] = ()
     return sorted(
         s
         for s, c in pool.items()
-        if c.expected_return.score is not None
-        and c.risk.score is not None
-        and c.fit.score is not None
-        and c.fit.score >= gate
+        if c.expected_return.score is not None and c.risk.score is not None and c.fit.score is not None and c.fit.score >= gate
     )
 
 
-def choose_picks(
-    components: Mapping[str, Components], exclude: Collection[str] = ()
-) -> list[tuple[PickTier, str]]:
+def choose_picks(components: Mapping[str, Components], exclude: Collection[str] = ()) -> list[tuple[PickTier, str]]:
     remaining = eligible(components, exclude)
 
     def best(metric: Callable[[Components], float]) -> str:

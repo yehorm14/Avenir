@@ -10,9 +10,7 @@ def cs(score: float | None) -> ComponentScore:
 
 
 def comp(fit: float | None, ret: float | None, risk: float | None) -> Components:
-    return Components(
-        fit=cs(fit), expected_return=cs(ret), market_risk=cs(risk), disruption_risk=cs(risk), risk=cs(risk)
-    )
+    return Components(fit=cs(fit), expected_return=cs(ret), market_risk=cs(risk), disruption_risk=cs(risk), risk=cs(risk))
 
 
 def test_constants() -> None:

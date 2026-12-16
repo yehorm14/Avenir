@@ -1,4 +1,5 @@
 """Build the contract envelope for every response."""
+
 from __future__ import annotations
 
 import math

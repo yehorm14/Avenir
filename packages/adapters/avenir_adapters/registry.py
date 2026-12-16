@@ -5,6 +5,7 @@ reads no environment variables and makes no network call. On the first call, a `
 fills in keys that are not already set (real environment variables win; values are never logged).
 With no keys, every function returns a default that never touches the network, so the demo runs as-is.
 """
+
 from __future__ import annotations
 
 import functools

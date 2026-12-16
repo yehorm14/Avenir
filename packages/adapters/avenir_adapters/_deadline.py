@@ -5,6 +5,7 @@ request far past it. Running the call in a pooled worker thread and waiting with
 bounds the caller's wait exactly. An abandoned call keeps its thread until its own (connect, read) timeout
 ends it, so callers must still pass one to `requests`.
 """
+
 from __future__ import annotations
 
 from collections.abc import Callable

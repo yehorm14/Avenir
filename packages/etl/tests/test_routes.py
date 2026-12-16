@@ -1,4 +1,5 @@
 """Routes ETL: curated routes CSV -> RoutesFile -> snapshots/routes.json."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -186,9 +187,7 @@ def test_cli_without_oid_does_not_warn(tmp_path, capsys):
 def test_cp1252_file_raises_a_clear_error_in_both_loaders(tmp_path):
     hint = "not UTF-8; in Excel use 'Save As > CSV UTF-8 (Comma delimited)'"
     routes = tmp_path / "routes.csv"
-    routes.write_bytes(
-        (HEADER + "2451,scotland,degree,TEST a,,it\u2019s,https://example.org/t,s,test\n").encode("cp1252")
-    )
+    routes.write_bytes((HEADER + "2451,scotland,degree,TEST a,,it\u2019s,https://example.org/t,s,test\n").encode("cp1252"))
     with pytest.raises(CuratedError, match="not UTF-8") as exc:
         load_routes(routes, SOCS)
     assert hint in str(exc.value) and str(routes) in str(exc.value)
