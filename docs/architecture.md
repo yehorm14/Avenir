@@ -83,6 +83,7 @@ flowchart LR
 | OpenAI-compatible or Anthropic LLM | Guide answers and explanation wording (optional; template fallback) | `LLM_ENABLED`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_API_KEY_2`, `LLM_MODEL`, `ANTHROPIC_API_KEY`, `GUIDE_CACHE`, `GUIDE_CACHE_DIR` |
 | Google Gemini TTS | Read-aloud for guide answers (optional) | `TTS_MODEL`, `TTS_CACHE_DIR`, TTS key names in `apps/web/api/tts.py` |
 | Rate limiter (in process) | Per-IP limits for `/api/guide` and `/api/tts` | `GUIDE_RATE_LIMIT`, `TTS_RATE_LIMIT`, `RATE_LIMIT_WINDOW_S`, `TRUSTED_PROXY_HOPS` |
+| Model budget (in process, `apps/web/api/budget.py`) | Global per-minute and per-day caps on paid model calls | `LLM_BUDGET_PER_MINUTE`, `LLM_BUDGET_PER_DAY`, `TTS_BUDGET_PER_MINUTE`, `TTS_BUDGET_PER_DAY` |
 | Snapshots and ML artefacts | Evidence data | `AVENIR_SNAPSHOT_DIR`, `PATHFINDER_ML_DIR` |
 | BGE matcher service (optional, offline-capable) | Semantic matching of free text to careers | `MATCHER_MODEL`, `MATCHER_MIN_SCORE`, `MATCHER_MIN_MARGIN` |
 | Cluster sync (developer only) | rsync raw data and snapshots | `CLUSTER_HOST`, `CLUSTER_PATH` in `.env` |
