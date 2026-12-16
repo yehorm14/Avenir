@@ -1,10 +1,24 @@
 {
   "adzuna": {},
+  "aps_2016_age_bands": {},
   "aps_occupation": {},
+  "ashe_2007_2010": {},
   "ashe_t14": {},
+  "cpih": {},
+  "dfe_ai_annex": {},
   "esco": {},
   "ilo_genai_2025": {},
+  "ncs_job_profiles": {
+    "apps/web/src/careerEvidence.ts": "2924b01bb74bbd032ce6eb6f227ff93de378c9f61e2667db6bf496c8bf2498f7"
+  },
   "oid_2025": {},
+  "onet": {},
+  "ons_job_adverts": {},
+  "routes_curated": {
+    "data/curated/routes.csv": "f5497bf493ac92cf56211f7181db684e55a4426aa2e7cfeafd46d4566fd68053"
+  },
+  "soc2000_soc2010": {},
   "soc2010_isco08": {},
-  "soc2010_soc2020": {}
+  "soc2010_soc2020": {},
+  "soc2020_coding_index": {}
 }
