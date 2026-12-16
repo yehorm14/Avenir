@@ -5,6 +5,7 @@
 # how: script = scripts/fetch/<script>; browser = manual download, then rsync to the cluster;
 # manual = a table people copy by hand from public pages into a committed file (data/curated/)
 # Fill `licence_checked_by` with your initials once you have read the licence on download.
+# The web check of every licence (16 Dec 2026) is recorded in docs/data-sources.md.
 
 sources:
 
@@ -18,7 +19,7 @@ sources:
     path: data/raw/esco/
     expect: [occupations_en.csv, skills_en.csv, occupationSkillRelations_en.csv]  # (verify names)
     coverage: EU, maps to ISCO-08
-    licence: European Commission reuse policy, attribution  # (verify on download)
+    licence: European Commission reuse policy (Decision 2011/833/EU), attribution  # checked 16 Dec 2026, see docs/data-sources.md
     licence_checked_by: ""
     used_by: [M1 matcher, M2 exposure tasks, M3 hedge]
 
@@ -133,7 +134,7 @@ sources:
       the track-record check.
     path: data/raw/oid/
     coverage: UK (some indicators GB)
-    licence: Open Government Licence v3.0  # (verify)
+    licence: Open Government Licence v3.0  # checked 16 Dec 2026: stated in the data guidance and the site footer
     licence_checked_by: ""
     used_by: [shortage flag, market risk]
 
