@@ -115,10 +115,21 @@ Since the hackathon I have maintained this copy, fixed cold-install issues, and 
 
 ## Licence
 
-Code: MIT, see [LICENSE](LICENSE). Data sources keep their own licences and attributions; see Credits.
+Code: MIT, see [LICENSE](LICENSE). The data keeps its own licence; see below.
 
-## Credits
+## Data sources and licences
 
-Data: ONS ASHE and CPIH (Open Government Licence); Skills England / DfE (OGL); ESCO (European Commission); HESA / Discover Uni (CC BY 4.0); ILO Working Paper 140, Gmyrek et al., 2025 (CC BY 4.0). Ads: Jobs by Adzuna. Details: [docs/data-sources.md](docs/data-sources.md).
+Avenir serves committed snapshots, so every source below is open data that may be republished with credit. Terms were checked on 16 December 2026; [docs/data-sources.md](docs/data-sources.md#licence-check-16-december-2026) has the details and links.
+
+| Source | Used for | Licence |
+| --- | --- | --- |
+| ONS: ASHE Table 14, CPIH, APS (Nomis), SOC relationship tables and coding index, online job advert estimates, ad hoc 006998 | Pay, inflation, employment, occupation codes, crisis window | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| Skills England / DfE: Occupations in Demand 2025; DfE, The impact of AI on UK jobs and training (2023) | Demand level, exposure cross-check | Open Government Licence v3.0 |
+| National Careers Service job profiles | Starting salary guides | Open Government Licence v3.0 |
+| ILO Working Paper 140, Gmyrek et al., 2025 | Automation exposure (adapted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © ILO |
+| ESCO v1.2 (European Commission) | Occupation and skill descriptions | Commission reuse policy ([Decision 2011/833/EU](https://eur-lex.europa.eu/eli/dec/2011/833/oj)), attribution |
+| O*NET 31.0 (USDOL/ETA) | Reference check of related careers only | [CC BY 4.0](https://www.onetcenter.org/license_db.html) |
+| Discover Uni (HESA) | Links only; no data reproduced | [CC BY 4.0](https://www.hesa.ac.uk/kisdata) |
+| Adzuna API | Live job ad counts, only when keys are set (not on the hosted demo) | [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service): show "Jobs by Adzuna" and link back |
 
 > This is an adaptation of a copyrighted work of the International Labour Organization (ILO). This adaptation has not been prepared, reviewed or endorsed by the ILO and should not be considered an official ILO adaptation. The ILO disclaims all responsibility for its content and accuracy.

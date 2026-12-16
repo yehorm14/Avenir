@@ -80,3 +80,27 @@ Checked 18 Oct 2026 against the copyright page of the [WP140 PDF](https://www.il
 - National Careers Service: starter-to-experienced salary guides, linked per role. No official two-year salary statistic is claimed. The editable scenario compounds starting pay with assumed annual increases and inflation; the default 5%/2% values are illustrative assumptions.
 - Outlooks: Skills England's 2030 assessment and 2026 sector assessments; CITB's 2026–2030 construction outlook; explicitly labelled NHS and DfE sources. Published dates, horizons and geography remain visible. No forecast is extended to 2031. https://www.gov.uk/government/publications/assessment-of-priority-skills-to-2030/assessment-of-priority-skills-to-2030
 - Pay and employment history: unchanged Arsenii ASHE/CPIH data. Plumber SOC 5315 uses its own metrics and history. Max's mis-coded SOC 5314 plumbing content is not used. The affinity model lacks 5315, so plumbing remains catalogue-only and links to the official training guide.
+
+## Licence check, 16 December 2026
+
+Checked against each publisher's terms page (issue #36). Every source the app serves may be republished with credit. The in-app credits are in `apps/web/src/Attributions.tsx`; the README has the short table.
+
+| Source (manifest id) | Licence | Terms checked | What it requires | Status in Avenir |
+| --- | --- | --- | --- | --- |
+| ONS ASHE, CPIH, SOC tables and coding index, job advert estimates, ad hoc 006998 (`ashe_t14`, `ashe_2007_2010`, `cpih`, `soc2010_soc2020`, `soc2000_soc2010`, `soc2010_isco08`, `soc2020_coding_index`, `ons_job_adverts`, `aps_2016_age_bands`) | Open Government Licence v3.0 | Stated on each ONS page (checked 18 Oct 2026); [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | "Contains public sector information licensed under the Open Government Licence v3.0." | OK, credited |
+| APS via Nomis (`aps_occupation`) | Open Government Licence, Crown copyright | [Nomis copyright page](https://www.nomisweb.co.uk/home/copyright.asp) | Credit "Source: Office for National Statistics" | OK, credited as ONS data |
+| Skills England / DfE Occupations in Demand (`oid_2025`), DfE AI annex (`dfe_ai_annex`) | Open Government Licence v3.0 | Explore Education Statistics and GOV.UK, both published under OGL v3.0 | OGL statement | OK, credited |
+| National Careers Service job profiles (`ncs_job_profiles`) | Open Government Licence v3.0 | Page footer (checked 18 Oct 2026) | OGL statement | OK, credited |
+| ILO WP140 (`ilo_genai_2025`) | CC BY 4.0, © ILO 2025 | WP140 PDF copyright page | Citation, what was changed, the adaptation disclaimer, no ILO logo | OK, see the ILO section above |
+| ESCO v1.2 (`esco`) | European Commission reuse policy, [Decision 2011/833/EU](https://eur-lex.europa.eu/eli/dec/2011/833/oj): reuse allowed with credit and changes indicated; Commission content is CC BY 4.0 unless stated otherwise | [Commission legal notice](https://commission.europa.eu/legal-notice_en). The ESCO download page itself states no licence, only that the data is free of charge | Credit the source; logos and names are not licensed | OK, credited "ESCO classification © European Commission" |
+| O*NET 31.0 (`onet`) | CC BY 4.0 | [O*NET database licence](https://www.onetcenter.org/license_db.html) | Credit USDOL/ETA, licence link, trademark line; say if modified | OK, credited. Used as a reference check only |
+| Discover Uni (HESA) | CC BY 4.0 | [HESA Discover Uni dataset page](https://www.hesa.ac.uk/kisdata) | Credit HESA, licence link, say if changed | Links only, no data reproduced |
+| Adzuna API (`adzuna`) | [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service) | 16 Dec 2026 | An "Adzuna" label linking to adzuna.co.uk on each ad listing; research use must credit Adzuna; stored data must be removed when the agreement ends | Live only when keys are set; the hosted demo has none. No real Adzuna data is committed: `packages/etl/tests/fixtures/adzuna/` holds made-up counts for tests |
+| Curated routes (`routes_curated`) | Per source page (apprenticeships.scot, GOV.UK, university pages) | Not checked page by page | Each route row links to its page | Facts (route names and levels) with a link, no copied text |
+
+Other inputs:
+
+- **Gemini-generated training statements** (`packages/ml/scripts/m1_gen_statements.py`): written by Gemini from public ESCO text for an experiment. They are not committed, and the fine-tuned model they trained was not shipped (see `packages/ml/README.md`, M1).
+- **Pathfinder demo snapshots** (`prototypes/pathfinder-game/backend/avenir_pathfinder/data/snapshots/`): marked `DEMO VALUES` in each file. They hold illustrative numbers, not copies of the named datasets. The web API removes the illustrative graduate earnings before serving a plan (`apps/web/api/main.py`), and the route names (apprenticeship standards, nation frameworks) are public facts.
+
+`licence_checked_by` in `data/manifest.yaml` stays for a person to fill in once they have read each licence on download; this table is the record of the web check.

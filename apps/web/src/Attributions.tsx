@@ -1,6 +1,6 @@
 // Required source attributions. Names and licences follow
-// data/manifest.yaml exactly (licences checked 18 Oct); ESCO's page states no licence,
-// so only its credit line is shown.
+// data/manifest.yaml exactly (licences checked 18 Oct, rechecked 16 Dec 2026; see
+// docs/data-sources.md).
 export function Attributions({ adzuna = false }: { adzuna?: boolean }) {
   return (
     <div className="source-attributions">
@@ -37,7 +37,10 @@ export function Attributions({ adzuna = false }: { adzuna?: boolean }) {
           National Careers Service job profiles: contains public sector
           information licensed under the Open Government Licence v3.0.
         </li>
-        <li>ESCO classification © European Commission.</li>
+        <li>
+          ESCO classification © European Commission, reused under the
+          Commission&apos;s reuse policy (Decision 2011/833/EU).
+        </li>
         <li>
           This product uses the O*NET 31.0 database by the U.S. Department of
           Labor, Employment and Training Administration (USDOL/ETA), under CC BY
