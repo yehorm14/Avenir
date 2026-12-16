@@ -6,9 +6,10 @@
 
 The check fails when a locked file is missing or its checksum changed, when a source has files the lock does not
 list, or when a source that has files lacks a file named in the manifest's `expect` list (a partial download).
-A source with no files on this machine is reported as MISSING but only fails with --strict, because raw data is
-not on every machine. After fetching new data on purpose, run --update and commit data/manifest.lock.json so every
-machine (laptop, cluster) can confirm it has the same files. Never commit data/raw/ itself.
+A source with no files on this machine is only reported as MISSING (or fails with --strict) while the lock lists no
+files for it; once the lock lists files, they are reported missing and the check fails. After fetching new data on
+purpose, run --update and commit data/manifest.lock.json so every machine (laptop, cluster) can confirm it has the
+same files. Never commit data/raw/ itself.
 """
 
 from __future__ import annotations
@@ -27,12 +28,14 @@ MANIFEST = REPO / "data" / "manifest.yaml"
 
 
 def source_files(repo: Path, src: dict) -> list[Path]:
-    """Files on disk for one manifest source (a folder, or a single committed file); partial downloads skipped."""
+    """Files on disk for one manifest source (a folder, or a single committed file).
+
+    Partial downloads (.part) and hidden files (.DS_Store, .gitkeep) are skipped so locks match across machines."""
     base = repo / src["path"]
     files = sorted(p for p in base.rglob("*") if p.is_file()) if base.is_dir() else []
     if base.is_file():  # a single committed file, e.g. data/curated/routes.csv
         files = [base]
-    return [p for p in files if not p.name.endswith(".part")]
+    return [p for p in files if not p.name.endswith(".part") and not p.name.startswith(".")]
 
 
 def current_lock(repo: Path, sources: list[dict]) -> dict[str, dict[str, str]]:
@@ -87,7 +90,7 @@ def main(argv: list[str] | None = None, repo: Path = REPO) -> int:
             print(f"MISSING  {src['id']:18s} -> {src['path']}  ({src['how']})")
 
     if args.update:
-        lock_path.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n")
+        lock_path.write_text(json.dumps(current, indent=2, sort_keys=True) + "\n", newline="\n")
         print(f"\nwrote {lock_path.relative_to(repo)}: commit it so other machines can compare")
         return 0
 
@@ -100,6 +103,7 @@ def main(argv: list[str] | None = None, repo: Path = REPO) -> int:
         print("The files on disk differ from data/manifest.lock.json. If the change is intended, run --update and commit.")
         return 1
     if args.strict and missing:
+        print(f"--strict: {len(missing)} sources have no files on this machine: {', '.join(missing)}")
         return 1
     print("All present files match the lock.")
     return 0

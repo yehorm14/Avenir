@@ -103,3 +103,12 @@ def test_a_lock_missing_a_source_or_with_an_unknown_source_fails(repo, capsys):
     assert _run(repo) == 1
     out = capsys.readouterr().out
     assert "onet: not in the lock (run --update)" in out and "retired: in the lock but not in the manifest" in out
+
+
+def test_hidden_files_such_as_ds_store_are_ignored(repo):
+    _run(repo, "--update")
+    (repo / "data" / "raw" / "ashe" / ".DS_Store").write_text("finder")
+    (repo / "data" / "raw" / "onet").mkdir(parents=True)
+    (repo / "data" / "raw" / "onet" / ".gitkeep").write_text("")
+    assert _run(repo) == 0
+    assert _lock(repo)["onet"] == {}
