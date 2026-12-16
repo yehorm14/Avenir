@@ -1,8 +1,9 @@
 # Pathfinder backend (legacy module)
 
 The earlier Pathfinder prototype's Python backend. `apps/web/api` imports its
-`app.data` and `app.path` modules to build career pathways, so it stays in the
-tree. The prototype's frontend and demo scripts were removed.
+`avenir_pathfinder` package (`avenir_pathfinder.data` and `avenir_pathfinder.path`)
+to build career pathways, so it stays in the tree; the old `app` package is kept
+only for the prototype's own tests. The prototype's frontend and demo scripts were removed.
 
 Tests: `PYTHONPATH=prototypes/pathfinder-game/backend python -m pytest prototypes/pathfinder-game/backend/tests`
 

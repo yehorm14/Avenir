@@ -64,7 +64,11 @@ bash scripts/setup.sh
 node scripts/run-app.mjs --production   # http://127.0.0.1:4175
 ```
 
-Needs Python 3.12+ and Node 20+. No keys required; optional settings are in `.env.example`. Docker and Render: [docs/DEPLOY.md](docs/DEPLOY.md).
+Needs Python 3.12+ and Node 20+. If `python3` is older than 3.12, point setup at a newer one: `AVENIR_SETUP_PYTHON=/path/to/python3.12 bash scripts/setup.sh` (or install one with [uv](https://docs.astral.sh/uv/): `uv python install 3.12`, then pass the path `uv python find 3.12` prints).
+
+Ports: the production launcher serves everything on 4175. Development mode (`node scripts/run-app.mjs` without `--production`, or `npm --prefix apps/web run dev` plus `npm --prefix apps/web run api`) runs Vite on 4175 and the assembled API on 8015, which Vite proxies. `make run` is different: it starts only the standalone `/api/v1` API (`services/api`) on 8000, without the web app or the experience routes.
+
+No keys required; optional settings are in `.env.example`. Docker and Render: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Tests
 
