@@ -35,7 +35,8 @@ if [[ ! -x $venv_python ]]; then
   exit 1
 fi
 "$venv_python" -c 'import sys; assert sys.version_info >= (3, 12), "The existing .venv requires Python 3.12 or newer; see README.md."'
-"$venv_python" -m pip install -e '.[dev]'
+# Locked, hash-checked versions from uv.lock (see "Updating dependencies" in README.md).
+bash scripts/install-python-deps.sh "$venv_python" dev data
 npm --prefix apps/web ci
 npm --prefix apps/web run build
 bash scripts/check-setup.sh

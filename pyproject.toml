@@ -16,6 +16,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6", "pre-commit>=3.7", "jsonschema>=4.21"]
+# Offline data pipeline and ML tests (packages/ml): installed by the dev setup and CI so the backtest tests run.
+data = ["numpy>=1.26", "scipy>=1.11", "pyarrow>=15"]
+# The sentence-transformer matcher (packages/ml/scripts/m1_matcher.py). Heavy; not installed by setup or CI.
+matcher = ["torch>=2.2", "sentence-transformers>=3.0"]
 
 [build-system]
 requires = ["setuptools>=69"]

@@ -1,4 +1,11 @@
 # Build from the repo root: docker build -f services/api/Dockerfile .
+
+# Export the committed lock (uv.lock) to a hashed requirements file; uv does not reach the final image.
+FROM python:3.12-slim AS python-lock
+RUN pip install --no-cache-dir uv==0.11.32
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-emit-project --format requirements-txt --output-file /requirements.lock
+
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
@@ -8,6 +15,8 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+COPY --from=python-lock /requirements.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 COPY pyproject.toml ./
 COPY packages/contracts packages/contracts
 COPY packages/decision packages/decision
@@ -17,7 +26,7 @@ COPY packages/ml packages/ml
 COPY services/api services/api
 
 # Non-editable install. Snapshots are not baked in; compose mounts them read-only.
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir --no-deps .
 
 # pathfinder_ml falls back to <site-packages>/../../snapshots/ml/mock for its mock files
 # when installed; point that location at the mounted snapshots so mock mode still works.
