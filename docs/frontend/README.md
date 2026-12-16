@@ -219,13 +219,13 @@ Examples get regenerated when the data or the contract changes:
 python -m avenir_contracts.examples
 ```
 
-Run it from the repo root with the project installed (`pip install -e ".[dev]"`). It rewrites `schemas/` and `examples/`.
+Run it from the repo root with the project installed (`bash scripts/setup.sh`). It rewrites `schemas/` and `examples/`.
 
 **Run the API** from `main`, from the repo root:
 
 ```
-pip install -e ".[dev]"
-uvicorn avenir_api.app:app --port 8000
+bash scripts/setup.sh
+.venv/bin/uvicorn avenir_api.app:app --port 8000
 ```
 
 CORS allows `http://localhost:5173` and `http://127.0.0.1:5173`. Recommendations take about 10 ms locally, and the ad overlays

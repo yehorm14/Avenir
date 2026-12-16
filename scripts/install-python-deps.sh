@@ -4,7 +4,7 @@
 # uv is used only to export the lock to a hashed requirements file; pip does the install.
 set -euo pipefail
 UV_VERSION="0.11.32"
-python="$1"
+python="${1:?usage: scripts/install-python-deps.sh PYTHON [EXTRA...]}"
 shift
 cd "$(dirname "$0")/.."
 

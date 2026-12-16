@@ -10,8 +10,7 @@ keys or a live language model.
 From the repository root, with Python 3.12+ and Node 20+:
 
 ```sh
-python3.13 -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
+bash scripts/setup.sh
 npm --prefix apps/web ci
 npm --prefix apps/web run api
 ```
