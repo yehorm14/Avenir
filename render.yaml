@@ -9,3 +9,7 @@ services:
     envVars:
       - key: PORT
         value: "10000"
+      # Render's edge sends X-Forwarded-For as "<client>, <Cloudflare edge>", so the
+      # client is the 2nd entry from the right (issue #13). Spoofed entries sit further left.
+      - key: TRUSTED_PROXY_HOPS
+        value: "2"

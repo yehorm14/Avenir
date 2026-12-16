@@ -261,7 +261,7 @@ counted and never uses up the allowance; a TTS request is counted only when it w
 | `TTS_BUDGET_PER_MINUTE` / `TTS_BUDGET_PER_DAY` | 10 / 40 | speech model requests across all visitors (0 turns a cap off). When spent, `/api/tts` answers 503 and the browser voice is used |
 | `TRUSTED_PROXY_HOPS` | 0 | trusted proxies in front of the app. 0 ignores `X-Forwarded-For` and uses the socket peer; N takes the Nth entry from the right (1 is the last entry), falling back to the peer if the header is shorter. `CF-Connecting-IP` and `True-Client-IP` are never trusted |
 
-Behind a reverse proxy, leaving `TRUSTED_PROXY_HOPS` at 0 makes every visitor share one bucket (the proxy's address). Render's edge appends the client address to `X-Forwarded-For`, but the right value must be confirmed for the deployment, for example by temporarily logging the header, before setting it. The store holds at most 10,000 IP keys: expired keys are pruned once per window and the least recently seen are evicted beyond the cap.
+Behind a reverse proxy, leaving `TRUSTED_PROXY_HOPS` at 0 makes every visitor share one bucket (the proxy's address). On Render the header arrives as `<client>, <Cloudflare edge>`, so the hosted demo sets `TRUSTED_PROXY_HOPS=2` (in `render.yaml` and on the service, December 2026, issue #13). Anything a visitor puts in their own `X-Forwarded-For` lands further left and is ignored. If the hosting changes, confirm the value again, for example by temporarily logging the header. The store holds at most 10,000 IP keys: expired keys are pruned once per window and the least recently seen are evicted beyond the cap.
 
 ## Evidence and matching coverage
 
