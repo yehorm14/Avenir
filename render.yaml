@@ -9,3 +9,9 @@ services:
     envVars:
       - key: PORT
         value: "10000"
+      # Checked on the live service (issue #13): with 2, the 2nd entry from the right of
+      # X-Forwarded-For changed on every request (a rotating proxy address), so Render adds
+      # two proxy hops after the client. 3 gives a stable per-client key, and entries a
+      # visitor adds to the header sit further left and are ignored.
+      - key: TRUSTED_PROXY_HOPS
+        value: "3"
