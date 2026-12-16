@@ -4,6 +4,10 @@ Pure functions: no I/O, no network, no LLM. Each component is a weighted mean of
 that are present (weights renormalised). Missing stays missing: it is skipped in the score
 and lowers confidence. Pending metrics (source not loaded yet) are skipped in the score and
 left out of confidence; exposure_uk is a cross-check only.
+
+Risk combines market risk and disruption risk. When only one side has a score, risk uses that side
+and its confidence drops one level (high to medium, medium to low): half the inputs are missing. The
+reason stays visible because the missing side's own component has score None.
 """
 
 from __future__ import annotations
@@ -123,7 +127,10 @@ def score_components(
         else:
             present = [x for x in (market, disruption) if x.score is not None]
             risk_value = _weighted([(1 - w, market.score), (w, disruption.score)])
-            risk = ComponentScore(score=risk_value, confidence=lowest(*(x.confidence for x in present)))
+            level = lowest(*(x.confidence for x in present))
+            if len(present) < 2:
+                level = downgrade(level)  # one side of the risk score is missing
+            risk = ComponentScore(score=risk_value, confidence=level)
 
         out[s] = Components(fit=fit[s], expected_return=ret, market_risk=market, disruption_risk=disruption, risk=risk)
     return out
