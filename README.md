@@ -119,11 +119,12 @@ Code: MIT, see [LICENSE](LICENSE). The data keeps its own licence; see below.
 
 ## Data sources and licences
 
-Avenir serves committed snapshots, so every source below is open data that may be republished with credit. Terms were checked on 16 December 2026; [docs/data-sources.md](docs/data-sources.md#licence-check-16-december-2026) has the details and links.
+Avenir serves committed snapshots. Every source it serves is open data that may be republished with credit; Adzuna is the exception and is only called live, under its API terms, when keys are set. Terms were checked on 16 December 2026; [docs/data-sources.md](docs/data-sources.md#licence-check-16-december-2026) has the details and links.
 
 | Source | Used for | Licence |
 | --- | --- | --- |
-| ONS: ASHE Table 14, CPIH, APS (Nomis), SOC relationship tables and coding index, online job advert estimates, ad hoc 006998 | Pay, inflation, employment, occupation codes, crisis window | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| ONS: ASHE Table 14, CPIH, SOC relationship tables and coding index, online job advert estimates, ad hoc 006998 | Pay, inflation, occupation codes, crisis window | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| ONS Annual Population Survey via [Nomis](https://www.nomisweb.co.uk/home/copyright.asp) | Employment by occupation | Open Government Licence, Crown copyright (Nomis names no version) |
 | Skills England / DfE: Occupations in Demand 2025; DfE, The impact of AI on UK jobs and training (2023) | Demand level, exposure cross-check | Open Government Licence v3.0 |
 | National Careers Service job profiles | Starting salary guides | Open Government Licence v3.0 |
 | ILO Working Paper 140, Gmyrek et al., 2025 | Automation exposure (adapted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © ILO |
