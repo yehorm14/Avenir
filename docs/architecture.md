@@ -94,7 +94,7 @@ flowchart LR
 - **Render:** `render.yaml` builds `apps/web/Dockerfile` as a free web service with `/health`; no secrets required. CI proves the image works with `--network none` (`scripts/smoke-production.sh`). No hosted URL is verified yet.
 
 ## Known limits
-- Rate limits are in memory and per process; behind Render's proxy `TRUSTED_PROXY_HOPS=2` picks the client address (`render.yaml`, issue #13).
+- Rate limits are in memory and per process; behind Render's proxy `TRUSTED_PROXY_HOPS=3` picks the client address (`render.yaml`, issue #13).
 - Startup fails fast on a malformed snapshot file (intended: CI, the smoke test and the health check stop it going live). Missing files fall back to mocks or are reported as missing.
 - In production the catalogue and routes are missing by design (`product_data.py` strips mock data), so `/api/v1` roadmaps have no routes, and with no `shortage` metric market-risk confidence is downgraded for every career.
 - Render's free tier sleeps when idle (slow first request) and has an ephemeral disk, so caches do not survive a restart.
