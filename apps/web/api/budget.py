@@ -88,5 +88,7 @@ def spend(scope: str) -> bool:
 def _warn_once(scope: str, period: str, marker: object) -> None:
     """Called with the lock held."""
     if (scope, period, marker) not in _warned:
+        if len(_warned) > 100:
+            _warned.clear()  # only recent periods matter
         _warned.add((scope, period, marker))
         log.warning("%s budget per %s is spent; using the offline fallback", scope, period)

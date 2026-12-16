@@ -411,7 +411,9 @@ def _guide_reply(
 def _prepared_reply(career: dict, message: str, history: list[GuideTurn]) -> tuple[str, list[str]]:
     lower = message.lower()
     # A prepared guide does not interpret instructions or generate arbitrary content.
-    if STEERING_REQUEST.search(lower):
+    if STEERING_REQUEST.search(lower) or re.search(
+        r"ignore (all |previous |your )|system prompt|write .*(poem|story|code)|politic|recipe|weather|football|malware", lower
+    ):
         return INJECTION_REPLY, []
     if re.fullmatch(r"(and |what about )?(that|it|more|why)[?.! ]*", lower):
         previous = next((turn.content for turn in reversed(history) if turn.role == "user"), "")
@@ -604,8 +606,13 @@ def guide(request: GuideRequest, http_request: Request) -> dict:
         "profile_used": words is not None,
         "compared": [item["soc"] for item in compared],
     }
-    # A message that tries to steer the guide gets the prepared reply; it never reaches the model.
-    config = None if STEERING_REQUEST.search(request.message) else config_from_env()
+    # A message (or an earlier user turn, which the client sends) that tries to override the guide's instructions
+    # gets the prepared reply; it never reaches the model.
+    steering = any(
+        STEERING_REQUEST.search(text)
+        for text in [request.message, *(turn.content for turn in request.history if turn.role == "user")]
+    )
+    config = None if steering else config_from_env()
     if config is not None:
         profile = request.profile.model_dump() if request.profile is not None else None
         evidence = guide_cache.evidence_digest(pack, compared, path_data, words, [link["label"] for link in links])

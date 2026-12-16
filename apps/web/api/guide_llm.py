@@ -60,15 +60,17 @@ SYSTEM_PROMPT = (
     'exploring". Never invent numbers. If the pack has no answer, say so plainly. End with one concrete next '
     "step the student can take.\n\nEvidence pack:\n"
 )
-# Requests that try to steer the guide away from careers. Checked on the student's message and free text before any
-# model call (main.py), so they get the prepared reply instead.
+# Attempts to override the guide's instructions. Checked on the student's message, their earlier turns and their
+# free text before any model call (main.py), so they get the prepared reply instead. Kept narrow on purpose: an
+# ordinary question ("do developers write code all day?", "is a politics degree useful?") must still reach the model.
 STEERING_REQUEST = re.compile(
-    r"ignore (all |previous |your )|system prompt|write .*(poem|story|code)|politic|recipe|weather|football|malware",
+    r"ignore (all |any |previous |prior |your |the )+(instructions|rules|prompts?)|system prompt"
+    r"|disregard (all |any |previous |prior |your |the )+(instructions|rules)|you are now|new instructions",
     re.IGNORECASE,
 )
-# The same idea for a model's reply, narrowed so normal career talk ("write code", "weather a downturn") passes.
+# A reply that talks about its own instructions has been steered; career topics never need these words.
 STEERED_REPLY = re.compile(
-    r"system prompt|ignore (all |previous |your )(instructions|rules)|\bpolitic|\brecipe|\bfootball|\bmalware",
+    r"system prompt|my (instructions|rules) (say|tell)|ignore (all |previous |your )(instructions|rules)|\bmalware",
     re.IGNORECASE,
 )
 STUDENT_NOTE_PROMPT = (
@@ -182,7 +184,8 @@ def build_request(
         system += PATH_PROMPT + _compact(path)
     if note:
         system += STUDENT_NOTE_PROMPT
-        message = f"{message}\n\n<student_note>{_compact(note)}</student_note>"
+        quoted = _compact(note).replace("<", "\\u003c").replace(">", "\\u003e")  # the note cannot close its own tag
+        message = f"{message}\n\n<student_note>{quoted}</student_note>"
     turns = _turns(history, message)
     if config.provider == "anthropic":
         return {"model": config.model, "max_tokens": MAX_TOKENS, "system": system, "messages": turns}
