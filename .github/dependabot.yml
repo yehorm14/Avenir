@@ -19,3 +19,8 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (the native compiler) has no JS API yet, and the unit tests
+      # transpile sources with ts.transpileModule (tests/load-source.mjs).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]

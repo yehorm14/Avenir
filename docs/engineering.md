@@ -29,7 +29,7 @@ A task is done when all of these hold:
 - **API responses:** always the `{ok, data, error, meta}` envelope from `avenir_contracts.envelope` / `avenir_api.envelope`, with source status in `meta`. No tracebacks to clients.
 - **Missing data:** `Metric.value = None` means missing; never invent a value. Each metric has `source`, `as_of`, `status` and `confidence`.
 - **Adapters:** live calls only in `packages/adapters`, each with a deadline, circuit breaker and snapshot or template fallback. Import public names only; do not import `_`-prefixed helpers across packages.
-- **Frontend:** React 18 + TypeScript (strict) + Vite 6, plain CSS files per component, hash routing in `App.tsx`, all API calls through `api()` in `src/store.ts`. Format with Prettier (`npm --prefix apps/web run format`). Unit tests use `node:test` in `apps/web/tests`; browser tests use Playwright in `apps/web/browser`.
+- **Frontend:** React 19 + TypeScript (strict) + Vite 8, plain CSS files per component, hash routing in `App.tsx`, all API calls through `api()` in `src/store.ts`. Format with Prettier (`npm --prefix apps/web run format`). Unit tests use `node:test` in `apps/web/tests`; browser tests use Playwright in `apps/web/browser`.
 - **Commits:** imperative sentence-case subjects describing the outcome (for example "Rate-limit the public guide and text-to-speech endpoints"), one PR per change, squash-merged with the PR number.
 
 ## Security

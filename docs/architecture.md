@@ -42,9 +42,9 @@ flowchart LR
 |---|---|---|---|
 | Backend | Python, FastAPI, Pydantic v2, uvicorn | Python >=3.12 (CI and Docker 3.12); versions locked in `uv.lock` | Hash-checked installs from the lock ([ADR-006](decisions/ADR-006-uv-lock-for-python-dependencies.md)) |
 | Data and ML | pandas, openpyxl, xlrd, requests; numpy, scipy, pyarrow, torch, sentence-transformers for offline builds | pandas >=2.2 | Offline build deps are not declared anywhere |
-| Frontend | React, TypeScript, Vite, plain CSS | React 18.3.1, TS 5.6.3, Vite 6.4.6 | Exact pins and `package-lock.json` |
+| Frontend | React, TypeScript, Vite, plain CSS | React 19.3.1, TS 5.9.3, Vite 8.4.2 | Exact pins and `package-lock.json` |
 | Tests | pytest, httpx TestClient, node:test, Playwright | pytest >=8, Playwright 1.65.1 | 761 Python and 78 JS tests pass; 3 browser cases |
-| Tooling | Ruff, Prettier, pre-commit (ruff, ruff-format, gitleaks), `scripts/check_secrets.py` | ruff v0.6.9 in pre-commit | No type checker for Python, no ESLint |
+| Tooling | Ruff, Prettier, pre-commit (ruff, ruff-format, gitleaks), `scripts/check_secrets.py` | ruff v0.17.7 and gitleaks v8.30.0 in pre-commit (same versions as uv.lock and CI) | No type checker for Python, no ESLint |
 | CI | GitHub Actions `check.yml` (`make check`, browser journey, offline production smoke) | Actions pinned to SHAs | Runs on pushes to `main` and `codex/**` and PRs into those branches |
 | Hosting | Docker (`apps/web/Dockerfile`), Render free web service (`render.yaml`) | node:20-bookworm-slim, python:3.12-slim | No hosted URL verified yet (issue #3) |
 
