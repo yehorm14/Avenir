@@ -69,7 +69,7 @@ Two notes from `docs/contracts.md`:
 | `GET /api/v1/sources` | `{statuses, registry}` | `examples/sources.json` |
 | `POST /api/v1/profile` | `ProfileIn` in, `ProfileOut` out | comes with the API |
 | `POST /api/v1/recommendations` | `{profile, first_idea}` in, `RecommendationOut` out | comes with `recommend()` (Nazar's engine); schema now: `schemas/RecommendationOut.json`. `first_idea_candidates` (`{soc2020, title}[]`) lists careers an ambiguous typed first idea matches equally; `first_idea` is `null` then (see section 7) |
-| `POST /api/v1/demo/live` | `{enabled}` in, `{live}` out | comes with the API |
+| `POST /api/v1/demo/live` | `{enabled}` in, `{live}` out | standalone API only; off in the production app unless `AVENIR_DEMO_CONTROLS=1` |
 
 `first_idea` is a SOC code or free text such as `"architect"` (see `schemas/RecommendationRequest.json`).
 The `examples/` files hold the `data` part only unless the name starts with `envelope_` or `error_`.

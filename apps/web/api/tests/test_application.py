@@ -128,3 +128,19 @@ def test_excluded_sample_inputs_lower_decision_confidence_without_changing_real_
             else:
                 assert career.metrics[key].value == metric["value"]
         assert not any(metric.is_mock for metric in career.metrics.values())
+
+
+def test_production_app_does_not_expose_the_demo_live_switch(client):
+    response = client.post("/api/v1/demo/live", json={"enabled": True})
+    assert response.status_code in (404, 405)
+    assert "/api/v1/demo/live" not in client.get("/openapi.json").json()["paths"]
+
+
+def test_demo_controls_can_be_turned_on_explicitly(monkeypatch, tmp_path):
+    from api.application import create_application
+
+    monkeypatch.setenv("AVENIR_DEMO_CONTROLS", "1")
+    app = create_application(web_dir=tmp_path)
+    response = TestClient(app).post("/api/v1/demo/live", json={"enabled": False})
+    assert response.status_code == 200
+    assert response.json()["data"] == {"live": False}

@@ -26,6 +26,9 @@ from .routes_read import ERROR_RESPONSES, Soc, with_ads_now
 
 log = logging.getLogger("avenir_api")
 router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
+# Process-wide demo switches. Mounted only when the app is built with demo controls
+# (the standalone API and its rehearsal harness), never in the public production app.
+demo_router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
 
 
 class LiveSwitch(BaseModel):
@@ -123,7 +126,7 @@ def hedge(soc: Soc, request: Request):
     return ok(found.model_copy(update={"career": shown}), [*d.statuses, status])
 
 
-@router.post("/demo/live", response_model=Envelope[LiveState])
+@demo_router.post("/demo/live", response_model=Envelope[LiveState])
 def demo_live(body: LiveSwitch, request: Request):
     request.app.state.ads.set_live(body.enabled)
     return ok({"live": body.enabled}, request.app.state.data.statuses)

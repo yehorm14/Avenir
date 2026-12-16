@@ -16,6 +16,8 @@ No hosted URL is verified yet, so the README does not link one. To publish it:
 
 The chatbot calls an LLM only when `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` (or `ANTHROPIC_API_KEY`) are set in the process environment. The app does not read a `.env` file. All names are listed in [.env.example](../.env.example).
 
+`AVENIR_DEMO_CONTROLS=1` mounts the presenter-only `POST /api/v1/demo/live` switch, which changes live-data behaviour for every visitor and has no authentication. Leave it unset on any public deploy.
+
 ## Known limits
 
 - Interest affinities and occupation mappings are preliminary; matcher development labels are synthetic, so no matching accuracy is claimed.
