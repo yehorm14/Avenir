@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Bootstrap, Career, Page, Preferences, Weights } from "./types";
 import { api, initial, usePreferences } from "./store";
+import { normalisePreferences } from "./preferences";
 import { questions, tagsFromAnswers } from "./quiz";
 import { Icon, careerIcon } from "./icons";
 import { SalaryChart, money, percent } from "./Charts";
@@ -14,7 +15,13 @@ import {
 } from "./planDocument";
 import MyPlan from "./MyPlan";
 import GuidedExample from "./GuidedExample";
-import { amiraAnswers, isExampleProfile } from "./exampleProfile";
+import {
+  amiraAnswers,
+  beforeExampleKey,
+  examplePreferences,
+  isExampleProfile,
+  stashForExample,
+} from "./exampleProfile";
 import { metricLabel } from "./metricLabel";
 import Guides from "./Guides";
 import Landing from "./Landing";
@@ -50,6 +57,23 @@ const route = (): Page => {
   return Object.prototype.hasOwnProperty.call(pageNames, p)
     ? (p as Page)
     : "discover";
+};
+// The visitor's own plan, kept aside while the example profile is open.
+const readStash = (): Preferences | null => {
+  try {
+    const raw = localStorage.getItem(beforeExampleKey);
+    return raw ? normalisePreferences(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+};
+const writeStash = (plan: Preferences | null) => {
+  try {
+    if (plan) localStorage.setItem(beforeExampleKey, JSON.stringify(plan));
+    else localStorage.removeItem(beforeExampleKey);
+  } catch {
+    /* Continue without a stash when storage is blocked. */
+  }
 };
 const value = (c: Career, key: string) => {
   const m = c.metrics[key];
@@ -104,9 +128,14 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [amiraBusy, setAmiraBusy] = useState(false);
   const [amiraError, setAmiraError] = useState("");
+  const [hasStash, setHasStash] = useState(() => readStash() !== null);
+  // A pending example request is cancelled once the visitor navigates elsewhere.
+  const amiraRequest = useRef<AbortController | null>(null);
   const [inspect, setInspect] = useState<Career | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const go = (p: Page, detail?: string) => {
+    amiraRequest.current?.abort();
+    amiraRequest.current = null;
     setPage(p);
     setGuideSoc(p === "guides" ? (detail ?? null) : null);
     window.location.hash = `/${p}${detail ? `/${detail}` : ""}`;
@@ -115,6 +144,8 @@ export default function App() {
   };
   useEffect(() => {
     const fn = () => {
+      amiraRequest.current?.abort();
+      amiraRequest.current = null;
       setPage(route());
       setGuideSoc(window.location.hash.split("/")[2] ?? null);
       window.scrollTo(0, 0);
@@ -248,47 +279,55 @@ export default function App() {
   };
   const startAmira = async () => {
     if (amiraBusy) return;
+    const controller = new AbortController();
+    amiraRequest.current = controller;
     setAmiraBusy(true);
     setAmiraError("");
     try {
-      const result = await api<DiscoveryResult>("discovery", {
-        mode: "known",
-        answers: amiraAnswers,
-      });
+      const result = await api<DiscoveryResult>(
+        "discovery",
+        { mode: "known", answers: amiraAnswers },
+        controller.signal,
+      );
+      // The visitor left the landing page while the sample was loading: keep their plan.
+      if (controller.signal.aborted || amiraRequest.current !== controller)
+        return;
+      amiraRequest.current = null;
       const reference = result.reference_soc ?? result.target_soc;
       const socs = [
         ...new Set([reference, ...result.results.map((c) => c.soc)]),
-      ]
-        .filter((soc): soc is string => !!soc)
-        .slice(0, 3);
-      setPrefs((p) => ({
-        ...p,
-        completed: true,
-        answers: {},
-        weights: result.weights,
-        nation: "Scotland",
-        location: "Glasgow",
-        selected: socs,
-        discovery: {
-          mode: "known",
-          answers: amiraAnswers,
-          step: 5,
-          tags: result.tags,
-          targetSoc: result.target_soc,
-          referenceSoc: result.reference_soc,
-          summary: result.profile_summary,
-          notices: result.notices,
-        },
-      }));
+      ].filter((soc): soc is string => !!soc);
+      // Keep the visitor's own plan aside and build the sample from a clean state.
+      const stash = stashForExample(prefs, readStash());
+      writeStash(stash);
+      setHasStash(stash !== null);
+      setPrefs(
+        examplePreferences(initial, {
+          weights: result.weights,
+          selected: socs,
+          discovery: {
+            mode: "known",
+            answers: amiraAnswers,
+            step: 5,
+            tags: result.tags,
+            targetSoc: result.target_soc,
+            referenceSoc: result.reference_soc,
+            summary: result.profile_summary,
+            notices: result.notices,
+          },
+        }),
+      );
       setMatches(result.results);
       go("matches");
     } catch (cause) {
+      if (controller.signal.aborted) return;
       setAmiraError(
         cause instanceof Error
           ? cause.message
           : "We couldn’t compare careers. Try again.",
       );
     } finally {
+      if (amiraRequest.current === controller) amiraRequest.current = null;
       setAmiraBusy(false);
     }
   };
@@ -307,10 +346,26 @@ export default function App() {
     go(destination);
   };
   const resetPlan = () => {
+    writeStash(null);
+    setHasStash(false);
     setPrefs(structuredClone(initial));
     setMatches([]);
     go("discover");
     setToast("Saved plan cleared from this browser.");
+  };
+  // Leaving the example restores the visitor's own plan, or starts fresh if there was none.
+  const leaveExample = () => {
+    const stash = readStash();
+    if (!stash) {
+      resetPlan();
+      return;
+    }
+    writeStash(null);
+    setHasStash(false);
+    setPrefs(stash);
+    setMatches([]);
+    go("overview");
+    setToast("Your own plan is back.");
   };
   const exportPlan = () => {
     if (!primary || !data) return;
@@ -413,7 +468,14 @@ export default function App() {
           isExampleProfile(prefs) &&
           ["matches", "path", "opportunities", "evidence", "overview"].includes(
             page,
-          ) && <GuidedExample page={page} go={go} onFreshSession={resetPlan} />}
+          ) && (
+            <GuidedExample
+              page={page}
+              go={go}
+              onLeave={leaveExample}
+              restoresPlan={hasStash}
+            />
+          )}
         {loadError ? (
           <div className="empty-state" role="alert">
             <Icon name="info" size={36} />

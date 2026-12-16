@@ -1,4 +1,27 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+
+// A visitor's own plan with personal notes, progress and a saved opportunity.
+const ownPlan = {
+  completed: false,
+  selected: ["2134"],
+  saved: ["ncsc-cyber-skills"],
+  checked: ["2134-0"],
+  routes: { 2134: "apprenticeship" },
+  notes: { 2134: "Private note: ask my aunt about her job" },
+  nation: "Wales",
+  location: "Cardiff",
+};
+const seedOwnPlan = async (page) => {
+  await page.goto("/");
+  await page.evaluate(
+    (plan) => localStorage.setItem("avenir.v1", JSON.stringify(plan)),
+    ownPlan,
+  );
+  await page.reload();
+};
+const storedPlan = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("avenir.v1") || "null"));
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -57,11 +80,12 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
   ).toHaveAttribute("aria-current", "step");
   await guide.getByRole("button", { name: "Your plan" }).click();
   await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
-  await guide.getByRole("button", { name: "Start a fresh session" }).click();
+  // Leaving the example brings back the plan the visitor had before it.
+  await guide.getByRole("button", { name: "Back to my own plan" }).click();
   await expect(guide).toHaveCount(0);
-  await resume.click();
+  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "A little discovery comes first." }),
+    page.getByRole("heading", { name: /Software develop/ }),
   ).toBeVisible();
 });
 
@@ -119,4 +143,64 @@ test("missing role data keeps the market available at 320 px", async ({
   await expect(
     page.getByRole("heading", { name: "Jobs", exact: true }).first(),
   ).toBeVisible();
+});
+
+test("the example plan and its download hold none of the visitor's own data, and leaving restores it", async ({
+  page,
+}) => {
+  await seedOwnPlan(page);
+  await page
+    .getByRole("button", { name: /Use Amira.s example profile/ })
+    .click();
+  const guide = page.getByRole("complementary", { name: "Example profile" });
+  await expect(guide).toContainText("Example profile: Amira");
+  const sample = await storedPlan(page);
+  expect(sample.saved).toEqual([]);
+  expect(sample.checked).toEqual([]);
+  expect(sample.notes).toEqual({});
+  expect(sample.routes).toEqual({});
+
+  await guide.getByRole("button", { name: "Your plan" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download plan" }).click();
+  const html = await readFile(await (await download).path(), "utf8");
+  expect(html).not.toContain("Private note");
+  expect(html).not.toContain("Cardiff");
+  expect(html).not.toContain("Saved opportunities");
+
+  await guide.getByRole("button", { name: "Back to my own plan" }).click();
+  await expect(guide).toHaveCount(0);
+  const restored = await storedPlan(page);
+  expect(restored.saved).toEqual(ownPlan.saved);
+  expect(restored.checked).toEqual(ownPlan.checked);
+  expect(restored.notes).toEqual(ownPlan.notes);
+  expect(restored.selected).toEqual(ownPlan.selected);
+  expect(restored.location).toBe("Cardiff");
+});
+
+test("a late example response after leaving the landing page is ignored", async ({
+  page,
+}) => {
+  await seedOwnPlan(page);
+  let release;
+  const released = new Promise((resolve) => (release = resolve));
+  await page.route("**/api/discovery", async (route) => {
+    await released;
+    await route.continue().catch(() => {});
+  });
+  await page
+    .getByRole("button", { name: /Use Amira.s example profile/ })
+    .click();
+  await page.getByRole("button", { name: /Review my plan/ }).click();
+  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
+  release();
+  await page.waitForTimeout(1000);
+  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
+  await expect(
+    page.getByRole("complementary", { name: "Example profile" }),
+  ).toHaveCount(0);
+  const plan = await storedPlan(page);
+  expect(plan.selected).toEqual(ownPlan.selected);
+  expect(plan.saved).toEqual(ownPlan.saved);
+  expect(plan.notes).toEqual(ownPlan.notes);
 });
