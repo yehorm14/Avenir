@@ -204,3 +204,26 @@ test("a late example response after leaving the landing page is ignored", async 
   expect(plan.saved).toEqual(ownPlan.saved);
   expect(plan.notes).toEqual(ownPlan.notes);
 });
+
+test("starting the visitor's own quiz from inside the example brings back their plan without sample choices", async ({
+  page,
+}) => {
+  await seedOwnPlan(page);
+  await page
+    .getByRole("button", { name: /Use Amira.s example profile/ })
+    .click();
+  await expect(
+    page.getByRole("complementary", { name: "Example profile" }),
+  ).toContainText("Example profile: Amira");
+  await page.goto("/#/discover");
+  await page
+    .getByRole("button", { name: "Not sure yet? Find careers" })
+    .click();
+  const plan = await storedPlan(page);
+  expect(plan.selected).toEqual(ownPlan.selected);
+  expect(plan.saved).toEqual(ownPlan.saved);
+  expect(plan.notes).toEqual(ownPlan.notes);
+  expect(
+    await page.evaluate(() => localStorage.getItem("avenir.v1.beforeExample")),
+  ).toBeNull();
+});

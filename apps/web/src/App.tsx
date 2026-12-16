@@ -59,7 +59,7 @@ const route = (): Page => {
     : "discover";
 };
 // The visitor's own plan, kept aside while the example profile is open.
-const readStash = (): Preferences | null => {
+const loadStash = (): Preferences | null => {
   try {
     const raw = localStorage.getItem(beforeExampleKey);
     return raw ? normalisePreferences(JSON.parse(raw)) : null;
@@ -67,7 +67,7 @@ const readStash = (): Preferences | null => {
     return null;
   }
 };
-const writeStash = (plan: Preferences | null) => {
+const saveStash = (plan: Preferences | null) => {
   try {
     if (plan) localStorage.setItem(beforeExampleKey, JSON.stringify(plan));
     else localStorage.removeItem(beforeExampleKey);
@@ -128,7 +128,31 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [amiraBusy, setAmiraBusy] = useState(false);
   const [amiraError, setAmiraError] = useState("");
-  const [hasStash, setHasStash] = useState(() => readStash() !== null);
+  // The stash lives in memory too, so a blocked or full localStorage cannot lose the visitor's plan.
+  const stashRef = useRef<Preferences | null>(null);
+  const [hasStash, setHasStash] = useState(() => {
+    stashRef.current = loadStash();
+    return stashRef.current !== null;
+  });
+  const writeStash = (plan: Preferences | null) => {
+    stashRef.current = plan;
+    saveStash(plan);
+    setHasStash(plan !== null);
+  };
+  // Latest preferences, for handlers that finish after an await.
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  /**
+   * Leaving the example any way other than its banner (own quiz, a dashboard choice):
+   * returns the plan to build on (the stashed own plan, or a clean one) so sample
+   * choices never carry over, or null when the example is not open.
+   */
+  const takeOwnPlan = (): Preferences | null => {
+    if (!isExampleProfile(prefsRef.current)) return null;
+    const own = stashRef.current ?? structuredClone(initial);
+    writeStash(null);
+    return own;
+  };
   // A pending example request is cancelled once the visitor navigates elsewhere.
   const amiraRequest = useRef<AbortController | null>(null);
   const [inspect, setInspect] = useState<Career | null>(null);
@@ -242,8 +266,10 @@ export default function App() {
     setToast(`${c.title} added as choice ${prefs.selected.length + 1}.`);
   };
   const start = (mode: "known" | "explore" = "explore") => {
-    const existing = prefs.discovery;
-    update({
+    const base = takeOwnPlan() ?? prefs;
+    const existing = base.discovery;
+    setPrefs({
+      ...base,
       discovery:
         existing?.mode === mode ? existing : { mode, answers: {}, step: 0 },
     });
@@ -298,9 +324,7 @@ export default function App() {
         ...new Set([reference, ...result.results.map((c) => c.soc)]),
       ].filter((soc): soc is string => !!soc);
       // Keep the visitor's own plan aside and build the sample from a clean state.
-      const stash = stashForExample(prefs, readStash());
-      writeStash(stash);
-      setHasStash(stash !== null);
+      writeStash(stashForExample(prefsRef.current, stashRef.current));
       setPrefs(
         examplePreferences(initial, {
           weights: result.weights,
@@ -334,20 +358,20 @@ export default function App() {
   const showShell = !["discover", "quiz", "conversation"].includes(page);
   const useCareer = (career: Career, destination: Page, weights?: Weights) => {
     // Subject exploration does not imply a completed quiz or a personal match.
-    setPrefs((current) => ({
-      ...current,
+    const own = takeOwnPlan();
+    setPrefs((latest) => ({
+      ...(own ?? latest),
       ...(weights ? { weights } : {}),
       completed: false,
       selected: [
         career.soc,
-        ...current.selected.filter((soc) => soc !== career.soc),
+        ...(own ?? latest).selected.filter((soc) => soc !== career.soc),
       ].slice(0, 3),
     }));
     go(destination);
   };
   const resetPlan = () => {
     writeStash(null);
-    setHasStash(false);
     setPrefs(structuredClone(initial));
     setMatches([]);
     go("discover");
@@ -355,13 +379,12 @@ export default function App() {
   };
   // Leaving the example restores the visitor's own plan, or starts fresh if there was none.
   const leaveExample = () => {
-    const stash = readStash();
+    const stash = stashRef.current;
     if (!stash) {
       resetPlan();
       return;
     }
     writeStash(null);
-    setHasStash(false);
     setPrefs(stash);
     setMatches([]);
     go("overview");
