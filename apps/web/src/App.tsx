@@ -58,6 +58,13 @@ const route = (): Page => {
     ? (p as Page)
     : "discover";
 };
+// Changes that start the visitor's own discovery or quiz, which ends the example profile.
+const ownDiscoveryKeys: (keyof Preferences)[] = [
+  "discovery",
+  "completed",
+  "answers",
+  "step",
+];
 // The visitor's own plan, kept aside while the example profile is open.
 const loadStash = (): Preferences | null => {
   try {
@@ -241,8 +248,13 @@ export default function App() {
     const id = setTimeout(() => setToast(""), 3500);
     return () => clearTimeout(id);
   }, [toast]);
-  const update = (change: Partial<Preferences>) =>
-    setPrefs((p) => ({ ...p, ...change }));
+  const update = (change: Partial<Preferences>) => {
+    // Starting the visitor's own discovery or quiz ends the example: build on their own plan.
+    const own = ownDiscoveryKeys.some((key) => key in change)
+      ? takeOwnPlan()
+      : null;
+    setPrefs((p) => ({ ...(own ?? p), ...change }));
+  };
   const careers = data?.careers ?? [];
   const selected = prefs.selected
     .map(

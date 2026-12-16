@@ -227,3 +227,45 @@ test("starting the visitor's own quiz from inside the example brings back their 
     await page.evaluate(() => localStorage.getItem("avenir.v1.beforeExample")),
   ).toBeNull();
 });
+
+for (const [name, leave] of [
+  [
+    "exploring a career from Jobs",
+    async (page) => {
+      await page.goto("/#/jobs/2134");
+      await page
+        .getByRole("button", { name: /Explore career/ })
+        .first()
+        .click();
+    },
+  ],
+  [
+    "answering the quiz",
+    async (page) => {
+      await page.goto("/#/quiz");
+      await page.getByRole("radio").first().click();
+    },
+  ],
+]) {
+  test(`${name} from inside the example brings back the visitor's plan without sample choices`, async ({
+    page,
+  }) => {
+    await seedOwnPlan(page);
+    await page
+      .getByRole("button", { name: /Use Amira.s example profile/ })
+      .click();
+    await expect(
+      page.getByRole("complementary", { name: "Example profile" }),
+    ).toContainText("Example profile: Amira");
+    await leave(page);
+    const plan = await storedPlan(page);
+    expect(plan.selected).toEqual(ownPlan.selected);
+    expect(plan.saved).toEqual(ownPlan.saved);
+    expect(plan.location).toBe("Cardiff");
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("avenir.v1.beforeExample"),
+      ),
+    ).toBeNull();
+  });
+}
