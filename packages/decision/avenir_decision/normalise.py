@@ -10,6 +10,9 @@ import math
 from bisect import bisect_left, bisect_right
 from collections.abc import Mapping
 
+# With only one value there is nothing to compare against, so it sits at the midpoint.
+SINGLE_VALUE_RANK = 50.0
+
 
 def rank_0_100(values: Mapping[str, float | None], higher_is_better: bool = True) -> dict[str, float | None]:
     """Percentile rank of each value among the non-missing values, 0 (worst) to 100 (best).
@@ -31,7 +34,7 @@ def rank_0_100(values: Mapping[str, float | None], higher_is_better: bool = True
         if key not in present:
             ranks[key] = None
         elif n == 1:
-            ranks[key] = 50.0
+            ranks[key] = SINGLE_VALUE_RANK
         else:
             ranks[key] = round(average_position(present[key]) / (n - 1) * 100, 1)
     return ranks
