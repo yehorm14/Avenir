@@ -26,6 +26,7 @@ from .deps import default_ports
 from .envelope import fail, ok
 from .routes_read import ERROR_RESPONSES
 from .routes_read import router as read_router
+from .routes_write import demo_router
 from .routes_write import router as write_router
 
 log = logging.getLogger("avenir_api")
@@ -42,7 +43,11 @@ def create_app(
     ads: AdsSource | None = None,
     writer: ExplanationWriter | None = None,
     suggester: TagSuggester | None = None,
+    *,
+    demo_controls: bool = True,
 ) -> FastAPI:
+    """Build the API. ``demo_controls`` mounts the process-wide demo switches (``POST /api/v1/demo/live``);
+    the public production app turns them off because they are unauthenticated and affect every visitor."""
     app = FastAPI(title="Avenir API", version="1")
     d_ads, d_writer, d_suggester = default_ports()
     app.state.data = data if data is not None else load_data()
@@ -105,6 +110,8 @@ def create_app(
 
     app.include_router(read_router)
     app.include_router(write_router)
+    if demo_controls:
+        app.include_router(demo_router)
 
     @app.get("/health", response_model=Envelope[HealthOut], responses=ERROR_RESPONSES)
     def health():

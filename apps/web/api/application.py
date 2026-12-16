@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import os
 from functools import wraps
 from pathlib import Path
 from typing import Any
@@ -41,8 +42,19 @@ def production_catalogue(request: Request):
     return ok(catalogue(), request.app.state.data.statuses)
 
 
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes"}
+
+
 def create_application(web_dir: Path | None = None):
-    app = create_app(data=product_data(), ads=SnapshotAds(), writer=TemplateExplanation(), suggester=KeywordSuggester())
+    # The public app never exposes the unauthenticated, process-wide demo switches unless asked to.
+    app = create_app(
+        data=product_data(),
+        ads=SnapshotAds(),
+        writer=TemplateExplanation(),
+        suggester=KeywordSuggester(),
+        demo_controls=_env_flag("AVENIR_DEMO_CONTROLS"),
+    )
     app.title = "Avenir API"
     app.version = "1.1.0"
     app.description = "Career discovery, sourced evidence and deterministic decision comparisons. No API key is required."

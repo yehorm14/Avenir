@@ -37,7 +37,7 @@ A malformed SOC (for example `abc` or `245`) is `VALIDATION_ERROR` 422; a well-f
 | `GET /api/v1/sources` | `{statuses, registry}` |
 | `POST /api/v1/profile` | `ProfileIn` → `ProfileOut {suggested[{tag, score, matched}], tag_source, interests}` |
 | `POST /api/v1/recommendations` | `{profile, first_idea}` → `RecommendationOut` |
-| `POST /api/v1/demo/live` | `{enabled}` → `{live}` (pull the plug on live ads) |
+| `POST /api/v1/demo/live` | `{enabled}` → `{live}` (pull the plug on live ads). Standalone API only: the production app (`apps/web/api/application.py`) does not mount it unless `AVENIR_DEMO_CONTROLS=1` |
 
 ## Key models
 - **Metric** (`metric.py`): ML shape `{value, low, high, unit, as_of, source, granularity, confidence, flags[], status, note, extra}` plus `region` (default UK). `value: null` = missing; the UI says so.
