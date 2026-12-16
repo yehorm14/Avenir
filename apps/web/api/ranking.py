@@ -6,6 +6,17 @@ from math import isfinite
 
 from .evidence_metadata import demand_comparison
 
+# The main journey's ranking. Each component is 0-100; the student's three weights set the mix.
+WEIGHT_KEYS = ("pay", "interest", "need")
+# With no interests selected, interest is a neutral midpoint rather than zero.
+NEUTRAL_FIT = 50.0
+# A single career with a value has no one to rank against, so it sits at the midpoint.
+SINGLE_VALUE_PERCENTILE = 50.0
+# An interest counts as "connected" to a career in the reasons when its affinity is at least this.
+REASON_AFFINITY_THRESHOLD = 0.5
+# How many connected interests the reason names.
+REASON_MAX_TAGS = 3
+
 
 def _value(career: dict, key: str) -> float | None:
     metric = career.get("metrics", {}).get(key, {})
@@ -18,7 +29,7 @@ def _value(career: dict, key: str) -> float | None:
 def _percentiles(values: dict[str, float | None]) -> dict[str, float | None]:
     present = sorted(v for v in values.values() if v is not None)
     if len(present) <= 1:
-        return {soc: 50.0 if value is not None else None for soc, value in values.items()}
+        return {soc: SINGLE_VALUE_PERCENTILE if value is not None else None for soc, value in values.items()}
     return {
         soc: None
         if value is None
@@ -45,7 +56,7 @@ def rank_careers(
     unknown = [tag for tag in selected if tag not in affinity]
     if unknown:
         raise ValueError("Unknown interest tag(s): " + ", ".join(unknown))
-    w = {key: float(weights.get(key, 0)) for key in ("pay", "interest", "need")}
+    w = {key: float(weights.get(key, 0)) for key in WEIGHT_KEYS}
     if any(not isfinite(value) or value < 0 for value in w.values()):
         raise ValueError("Weights must be finite and non-negative")
     if not any(w.values()):
@@ -55,15 +66,15 @@ def rank_careers(
     results = []
     for career in careers:
         soc = career["soc"]
-        fit = round(100 * sum(affinity[t].get(soc, 0.0) for t in selected) / len(selected), 2) if selected else 50.0
+        fit = round(100 * sum(affinity[t].get(soc, 0.0) for t in selected) / len(selected), 2) if selected else NEUTRAL_FIT
         components = {"pay": pay[soc], "interest": fit, "need": need[soc]}
         present = [(w[key], value) for key, value in components.items() if value is not None and w[key] > 0]
         score = (
             round(sum(weight * value for weight, value in present) / sum(weight for weight, _ in present), 2) if present else None
         )
-        matched = [tag.replace("_", " ") for tag in selected if affinity[tag].get(soc, 0) >= 0.5]
+        matched = [tag.replace("_", " ") for tag in selected if affinity[tag].get(soc, 0) >= REASON_AFFINITY_THRESHOLD]
         reasons = (
-            ["Connected to your interest in " + ", ".join(matched[:3]) + "."]
+            ["Connected to your interest in " + ", ".join(matched[:REASON_MAX_TAGS]) + "."]
             if matched
             else ["Compare the work itself with your interests; this is an exploratory suggestion."]
         )

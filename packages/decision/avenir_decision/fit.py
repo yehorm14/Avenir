@@ -13,6 +13,18 @@ _FULL = {"higher", "advanced_higher", "a_level"}
 FULL_LEVELS = _FULL  # shared with roadmap: levels that count as held at Higher or above
 _HALF = {"national5", "gcse"}
 
+# Credit for an entry subject held at Higher, Advanced Higher or A level, and at National 5 or GCSE.
+FULL_CREDIT = 1.0
+HALF_CREDIT = 0.5
+# Fit = affinity x (HEAD_START_BASE + HEAD_START_SHARE x head start): qualifications held can add up to a fifth,
+# but interest decides most of the fit, so a student without the subjects yet is not ruled out.
+HEAD_START_BASE = 0.8
+HEAD_START_SHARE = 0.2
+# With no interests the fit is neutral, at low confidence.
+NEUTRAL_FIT = 50.0
+# Three or more interests give high fit confidence; one or two give medium.
+HIGH_CONFIDENCE_MIN_INTERESTS = 3
+
 
 def head_start(profile: ProfileIn, career: Career) -> float:
     """Share (0..1) of the career's entry subjects held, using the best level per subject.
@@ -24,7 +36,7 @@ def head_start(profile: ProfileIn, career: Career) -> float:
         return 1.0
     best: dict[str, float] = {}
     for q in profile.qualifications:
-        credit = 1.0 if q.level in _FULL else 0.5
+        credit = FULL_CREDIT if q.level in _FULL else HALF_CREDIT
         best[q.subject] = max(best.get(q.subject, 0.0), credit)
     return sum(best.get(s, 0.0) for s in career.entry_subjects) / len(career.entry_subjects)
 
@@ -39,14 +51,14 @@ def fit_scores(
     No interests gives a neutral 50.0 with low confidence. An unknown tag raises ValueError.
     """
     if not profile.interests:
-        return {c.soc2020: ComponentScore(score=50.0, confidence="low") for c in careers}
+        return {c.soc2020: ComponentScore(score=NEUTRAL_FIT, confidence="low") for c in careers}
     unknown = [t for t in profile.interests if t not in affinity]
     if unknown:
         raise ValueError(f"unknown interest tag(s): {', '.join(unknown)}")
-    confidence = "high" if len(profile.interests) >= 3 else "medium"
+    confidence = "high" if len(profile.interests) >= HIGH_CONFIDENCE_MIN_INTERESTS else "medium"
     out: dict[str, ComponentScore] = {}
     for c in careers:
         base = sum(affinity[t].get(c.soc2020, 0.0) for t in profile.interests) / len(profile.interests)
-        score = round(100 * base * (0.8 + 0.2 * head_start(profile, c)), 1)
+        score = round(100 * base * (HEAD_START_BASE + HEAD_START_SHARE * head_start(profile, c)), 1)
         out[c.soc2020] = ComponentScore(score=score, confidence=confidence)
     return out

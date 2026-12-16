@@ -22,8 +22,21 @@ from .fit import fit_scores
 from .normalise import rank_0_100
 
 _RESILIENCE = ("resilience_covid", "resilience_cost_of_living", "resilience_tech_slump", "resilience_2008")
-_WIDE_SPREAD = 0.2
-_UK_DISAGREEMENT = 0.15
+
+# Expected return: typical pay matters most, top-end pay a little, real pay growth over 10 years in between.
+EXPECTED_RETURN_WEIGHTS = {"pay_median": 0.5, "pay_p90": 0.2, "real_pay_change_10y": 0.3}
+# Market risk: the historical demand trend leads, crisis resilience next, the shortage list is a small signal.
+MARKET_RISK_WEIGHTS = {"demand_trend": 0.5, "resilience": 0.35, "shortage": 0.15}
+# A career on the shortage list carries no shortage risk (0); one off the list carries the full 100.
+SHORTAGE_RISK_ON_LIST = 0.0
+SHORTAGE_RISK_OFF_LIST = 100.0
+# Share of risk from disruption: 0.2 for a student with no automation worry, up to 0.8 at full worry.
+DISRUPTION_WEIGHT_BASE = 0.2
+DISRUPTION_WEIGHT_PER_WORRY = 0.6
+# An ILO exposure range wider than this (on a 0-1 scale) is uncertain enough to lower confidence one level.
+EXPOSURE_WIDE_SPREAD = 0.2
+# The UK (DfE) percentile and the ILO percentile disagreeing by more than this lowers confidence one level.
+UK_EXPOSURE_DISAGREEMENT = 0.15
 
 
 def _metric(career: Career, key: str) -> Metric | None:
@@ -64,7 +77,7 @@ def _disruption_confidence(career: Career) -> Confidence:
     level = component_confidence([exposure])
     if exposure is None or exposure.value is None:
         return level
-    if exposure.low is not None and exposure.high is not None and exposure.high - exposure.low > _WIDE_SPREAD:
+    if exposure.low is not None and exposure.high is not None and exposure.high - exposure.low > EXPOSURE_WIDE_SPREAD:
         level = downgrade(level)
     uk = _value(_metric(career, "exposure_uk"))
     # DfE is a percentile, not an ILO task-exposure mean. Use the supplied
@@ -76,7 +89,7 @@ def _disruption_confidence(career: Career) -> Confidence:
         and isinstance(ilo_percentile, (int, float))
         and not isinstance(ilo_percentile, bool)
         and 0 <= ilo_percentile <= 1
-        and abs(uk - ilo_percentile) > _UK_DISAGREEMENT
+        and abs(uk - ilo_percentile) > UK_EXPOSURE_DISAGREEMENT
     ):
         level = downgrade(level)
     return level
@@ -101,21 +114,25 @@ def score_components(
         resilience_means[c.soc2020] = sum(vals) / len(vals) if vals else None
     resilience = rank_0_100(resilience_means, higher_is_better=False)
 
-    w = 0.2 + 0.6 * profile.automation_worry
+    w = DISRUPTION_WEIGHT_BASE + DISRUPTION_WEIGHT_PER_WORRY * profile.automation_worry
+    rw, mw = EXPECTED_RETURN_WEIGHTS, MARKET_RISK_WEIGHTS
     out: dict[str, Components] = {}
     for c in careers:
         s = c.soc2020
         ret = _score(
-            _weighted([(0.5, pay[s]), (0.2, p90[s]), (0.3, growth[s])]),
+            _weighted([(rw["pay_median"], pay[s]), (rw["pay_p90"], p90[s]), (rw["real_pay_change_10y"], growth[s])]),
             component_confidence(_inputs(c, ("pay_median", "pay_p90", "real_pay_change_10y"))),
         )
         shortage = _value(_metric(c, "shortage"))
         market = _score(
             _weighted(
                 [
-                    (0.5, demand[s]),
-                    (0.35, resilience[s]),
-                    (0.15, None if shortage is None else (0.0 if shortage == 1 else 100.0)),
+                    (mw["demand_trend"], demand[s]),
+                    (mw["resilience"], resilience[s]),
+                    (
+                        mw["shortage"],
+                        None if shortage is None else (SHORTAGE_RISK_ON_LIST if shortage == 1 else SHORTAGE_RISK_OFF_LIST),
+                    ),
                 ]
             ),
             component_confidence(_inputs(c, ("demand_trend", *_RESILIENCE, "shortage"))),
