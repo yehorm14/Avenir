@@ -1,4 +1,5 @@
 """Default ports: live adapters when available, else offline contract defaults."""
+
 from __future__ import annotations
 
 from avenir_contracts import (

@@ -1,4 +1,5 @@
 """The one response envelope every endpoint returns (docs/contracts.md)."""
+
 from __future__ import annotations
 
 from enum import StrEnum
@@ -12,11 +13,11 @@ T = TypeVar("T")
 
 
 class ErrorCode(StrEnum):
-    VALIDATION_ERROR = "VALIDATION_ERROR"   # 422
-    NOT_FOUND = "NOT_FOUND"                 # 404
+    VALIDATION_ERROR = "VALIDATION_ERROR"  # 422
+    NOT_FOUND = "NOT_FOUND"  # 404
     UPSTREAM_UNAVAILABLE = "UPSTREAM_UNAVAILABLE"  # 503, live source down and no snapshot
-    INTERNAL = "INTERNAL"                   # 500
-    RATE_LIMITED = "RATE_LIMITED"           # 429, public per-IP rate limit
+    INTERNAL = "INTERNAL"  # 500
+    RATE_LIMITED = "RATE_LIMITED"  # 429, public per-IP rate limit
 
 
 HTTP_STATUS: dict[ErrorCode, int] = {

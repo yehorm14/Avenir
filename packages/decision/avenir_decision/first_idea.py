@@ -7,6 +7,7 @@ matching (SequenceMatcher ratio >= 0.75, best wins). A step that finds two or mo
 equally good is ambiguous: nothing is guessed, resolve_first_idea returns None and
 first_idea_candidates returns the tied careers sorted by SOC.
 """
+
 from __future__ import annotations
 
 import re

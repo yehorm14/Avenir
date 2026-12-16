@@ -9,9 +9,7 @@ def _cs(score):
 
 
 def _comp(fit, ret, mr, dr, risk):
-    return Components(
-        fit=_cs(fit), expected_return=_cs(ret), market_risk=_cs(mr), disruption_risk=_cs(dr), risk=_cs(risk)
-    )
+    return Components(fit=_cs(fit), expected_return=_cs(ret), market_risk=_cs(mr), disruption_risk=_cs(dr), risk=_cs(risk))
 
 
 def test_names():

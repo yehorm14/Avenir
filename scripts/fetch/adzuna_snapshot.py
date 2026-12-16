@@ -8,6 +8,7 @@ per occupation query, keyed by SOC 2020 code. The API adapter serves this file w
     python scripts/fetch/adzuna_snapshot.py
     python scripts/fetch/adzuna_snapshot.py --dry-run
 """
+
 from __future__ import annotations
 
 import argparse
@@ -37,8 +38,10 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if args.where:
-        die("--where is not supported: the Adzuna adapter reads UK-wide snapshots only, "
-            "so a location-filtered file would be served as a UK figure")
+        die(
+            "--where is not supported: the Adzuna adapter reads UK-wide snapshots only, "
+            "so a location-filtered file would be served as a UK figure"
+        )
 
     occ_file = REPO / "data" / "curated" / "occupations.csv"
     occs = list(csv.DictReader(occ_file.open(encoding="utf-8")))
@@ -56,8 +59,7 @@ def main() -> None:
 
     s = session()
     today = dt.date.today().isoformat()
-    out = {"retrieved": today, "where": args.where or "UK", "attribution": "Jobs by Adzuna",
-           "occupations": {}}
+    out = {"retrieved": today, "where": args.where or "UK", "attribution": "Jobs by Adzuna", "occupations": {}}
     for o in occs:
         soc = (o.get("soc2020") or "").strip()
         if not soc:

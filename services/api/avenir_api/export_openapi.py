@@ -1,4 +1,5 @@
 """Write docs/openapi.json for the frontend's client generator: `make openapi`."""
+
 from __future__ import annotations
 
 import json

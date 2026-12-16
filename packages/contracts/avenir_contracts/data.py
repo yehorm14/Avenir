@@ -3,6 +3,7 @@
 The API calls `load_data()` once at start-up. This is the only file access outside adapters.
 Each source reports live/snapshot/mock/missing for the badges.
 """
+
 from __future__ import annotations
 
 import os
@@ -32,7 +33,7 @@ SNAPSHOT_DIR = REPO_ROOT / "snapshots"
 
 @dataclass
 class AvenirData:
-    careers: dict[str, Career] = field(default_factory=dict)          # demo set, keyed by soc2020
+    careers: dict[str, Career] = field(default_factory=dict)  # demo set, keyed by soc2020
     tags: list[Tag] = field(default_factory=list)
     affinity: dict[str, dict[str, float]] = field(default_factory=dict)  # tag -> soc -> 0..1 (fit.json)
     hedges: dict[str, list[HedgeCandidate]] = field(default_factory=dict)

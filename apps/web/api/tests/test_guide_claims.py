@@ -151,15 +151,17 @@ def test_single_year_pay_cannot_support_a_different_period(book, period):
 
 
 def test_tool_metrics_keep_separate_periods_and_require_evidence_for_dated_claims():
-    facts = FactBook("2134").add({
-        "soc": "2134",
-        "title": "Software developer",
-        "median_pay": "£38,100",
-        "pay_as_of": "2025",
-        "trend": "+3% a year",
-        "trend_as_of": "2022–2025",
-        "starting_pay": "£30,000",
-    })
+    facts = FactBook("2134").add(
+        {
+            "soc": "2134",
+            "title": "Software developer",
+            "median_pay": "£38,100",
+            "pay_as_of": "2025",
+            "trend": "+3% a year",
+            "trend_as_of": "2022–2025",
+            "starting_pay": "£30,000",
+        }
+    )
     assert facts.check("Median pay was £38,100 in 2025.")[0] is None
     assert facts.check("Jobs grew 3% over 2022–2025.")[0] is None
     assert facts.check("Median pay was £38,100 over 2022–2025.")[0] is not None
@@ -190,13 +192,17 @@ def test_absolute_and_relative_trends_match_different_measures(book):
 
 
 def test_employer_pay_ranges_do_not_validate_occupational_medians_or_other_levels(book):
-    book.add({
-        "employer": "BlackRock",
-        "career_ladder_uk": {"levels": [
-            {"level": "Analyst", "low": 43000, "high": 66000},
-            {"level": "Associate", "low": 62000, "high": 96000},
-        ]},
-    })
+    book.add(
+        {
+            "employer": "BlackRock",
+            "career_ladder_uk": {
+                "levels": [
+                    {"level": "Analyst", "low": 43000, "high": 66000},
+                    {"level": "Associate", "low": 62000, "high": 96000},
+                ]
+            },
+        }
+    )
     failure, claims = book.check("At BlackRock, base pay for an Analyst ranges from £43,000 to £66,000.")
     assert failure is None and len(claims) == 2
     assert claims[0].occupation == "BlackRock Analyst"

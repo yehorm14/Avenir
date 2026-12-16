@@ -5,6 +5,7 @@ that are present (weights renormalised). Missing stays missing: it is skipped in
 and lowers confidence. Pending metrics (source not loaded yet) are skipped in the score and
 left out of confidence; exposure_uk is a cross-check only.
 """
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -106,11 +107,13 @@ def score_components(
         )
         shortage = _value(_metric(c, "shortage"))
         market = _score(
-            _weighted([
-                (0.5, demand[s]),
-                (0.35, resilience[s]),
-                (0.15, None if shortage is None else (0.0 if shortage == 1 else 100.0)),
-            ]),
+            _weighted(
+                [
+                    (0.5, demand[s]),
+                    (0.35, resilience[s]),
+                    (0.15, None if shortage is None else (0.0 if shortage == 1 else 100.0)),
+                ]
+            ),
             component_confidence(_inputs(c, ("demand_trend", *_RESILIENCE, "shortage"))),
         )
         disruption = _score(exposure[s], _disruption_confidence(c))
@@ -122,7 +125,5 @@ def score_components(
             risk_value = _weighted([(1 - w, market.score), (w, disruption.score)])
             risk = ComponentScore(score=risk_value, confidence=lowest(*(x.confidence for x in present)))
 
-        out[s] = Components(
-            fit=fit[s], expected_return=ret, market_risk=market, disruption_risk=disruption, risk=risk
-        )
+        out[s] = Components(fit=fit[s], expected_return=ret, market_risk=market, disruption_risk=disruption, risk=risk)
     return out

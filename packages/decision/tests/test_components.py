@@ -35,10 +35,16 @@ def _career(soc, **metrics):
 
 def _full(soc, **over):
     base = {
-        "pay_median": _m(30000.0), "pay_p90": _m(50000.0), "real_pay_change_10y": _m(0.1),
-        "demand_trend": _m(0.1), "resilience_covid": _m(0.5), "resilience_cost_of_living": _m(0.5),
-        "resilience_tech_slump": _m(None, "low", "pending"), "resilience_2008": _m(None, "low", "pending"),
-        "shortage": _m(0.0), "exposure": _m(0.5, low=0.4, high=0.6, extra={"ilo_percentile": 0.5}),
+        "pay_median": _m(30000.0),
+        "pay_p90": _m(50000.0),
+        "real_pay_change_10y": _m(0.1),
+        "demand_trend": _m(0.1),
+        "resilience_covid": _m(0.5),
+        "resilience_cost_of_living": _m(0.5),
+        "resilience_tech_slump": _m(None, "low", "pending"),
+        "resilience_2008": _m(None, "low", "pending"),
+        "shortage": _m(0.0),
+        "exposure": _m(0.5, low=0.4, high=0.6, extra={"ilo_percentile": 0.5}),
     }
     base.update(over)
     return _career(soc, **base)
@@ -102,9 +108,7 @@ def test_agreeing_exposure_percentiles_preserve_source_confidence():
 
 
 def test_percentile_disagreement_lowers_confidence_even_when_raw_values_match():
-    career = _full(
-        "1111", exposure=_m(0.6, low=0.55, high=0.65, extra={"ilo_percentile": 0.2}), exposure_uk=_m(0.6)
-    )
+    career = _full("1111", exposure=_m(0.6, low=0.55, high=0.65, extra={"ilo_percentile": 0.2}), exposure_uk=_m(0.6))
 
     result = score_components(ProfileIn(), [career], {})["1111"]
 
@@ -123,7 +127,8 @@ def test_unavailable_or_invalid_ilo_percentile_never_falls_back_to_raw_compariso
 
 def test_percentile_agreement_does_not_upgrade_low_source_confidence():
     career = _full(
-        "1111", exposure=_m(0.1, confidence="low", low=0.05, high=0.15, extra={"ilo_percentile": 0.8}),
+        "1111",
+        exposure=_m(0.1, confidence="low", low=0.05, high=0.15, extra={"ilo_percentile": 0.8}),
         exposure_uk=_m(0.8),
     )
 

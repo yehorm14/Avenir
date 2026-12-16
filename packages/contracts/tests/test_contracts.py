@@ -41,9 +41,15 @@ def test_missing_metric_shape():
     assert m.is_missing and m.status == "pending" and m.confidence == "low"
 
 
-@pytest.mark.parametrize("bad", [
-    {"automation_worry": 1.5}, {"free_text": "x" * 301}, {"unknown_field": 1}, {"interests": ["x"] * 17},
-])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"automation_worry": 1.5},
+        {"free_text": "x" * 301},
+        {"unknown_field": 1},
+        {"interests": ["x"] * 17},
+    ],
+)
 def test_profile_validation(bad):
     with pytest.raises(ValidationError):
         ProfileIn(**bad)

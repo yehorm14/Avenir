@@ -1,4 +1,5 @@
 """Avenir FastAPI app: envelope on every response, no tracebacks, runs without keys."""
+
 from __future__ import annotations
 
 import logging

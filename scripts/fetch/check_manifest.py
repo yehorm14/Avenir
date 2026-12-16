@@ -6,6 +6,7 @@
 Commit data/manifest.lock.json so every machine (laptop, cluster) can confirm it has the
 same files. Never commit data/raw/ itself.
 """
+
 from __future__ import annotations
 
 import argparse

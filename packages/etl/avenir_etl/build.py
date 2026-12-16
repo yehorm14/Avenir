@@ -6,6 +6,7 @@ Also writes snapshots/routes.json from the curated routes CSV. Both inputs are v
 before either file is written. Any metric input that is absent becomes `Metric.missing`
 for that key.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,26 +36,35 @@ def _shortage_missing() -> Metric:
     return Metric.missing(CATALOGUE_METRICS["shortage"], "oid_2025", note="Occupations in Demand file not loaded.")
 
 
-def build_catalogue(curated: list[CatalogueEntry], oid_csv: Path | None = None, *,
-                    generated_at: str | None = None) -> CatalogueFile:
+def build_catalogue(
+    curated: list[CatalogueEntry], oid_csv: Path | None = None, *, generated_at: str | None = None
+) -> CatalogueFile:
     shortage: dict[str, Metric] = {}
     if oid_csv is not None and Path(oid_csv).exists():
         from avenir_adapters.occupations_in_demand.parse import oid_shortage  # lazy: Task 5
+
         shortage = oid_shortage(Path(oid_csv))
     entries = []
     for e in curated:
         metrics = {
             "shortage": shortage.get(e.soc2020) or _shortage_missing(),
-            "wellbeing": Metric.missing(CATALOGUE_METRICS["wellbeing"], "aps_occupation", granularity="major_group",
-                                        note="Wellbeing by job group not loaded."),
-            "stress": Metric.missing(CATALOGUE_METRICS["stress"], "hse_stress", granularity="major_group",
-                                     note="Work stress by job group not loaded."),
-            "ads_now": Metric.missing(CATALOGUE_METRICS["ads_now"], "adzuna",
-                                      note="Live ad count added by the API (Jobs by Adzuna)."),
+            "wellbeing": Metric.missing(
+                CATALOGUE_METRICS["wellbeing"],
+                "aps_occupation",
+                granularity="major_group",
+                note="Wellbeing by job group not loaded.",
+            ),
+            "stress": Metric.missing(
+                CATALOGUE_METRICS["stress"], "hse_stress", granularity="major_group", note="Work stress by job group not loaded."
+            ),
+            "ads_now": Metric.missing(
+                CATALOGUE_METRICS["ads_now"], "adzuna", note="Live ad count added by the API (Jobs by Adzuna)."
+            ),
         }
         entries.append(e.model_copy(update={"metrics": metrics}))
-    return CatalogueFile(generated_at=generated_at or datetime.now(UTC).isoformat(timespec="seconds"),
-                         status="preliminary", entries=entries)
+    return CatalogueFile(
+        generated_at=generated_at or datetime.now(UTC).isoformat(timespec="seconds"), status="preliminary", entries=entries
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -86,8 +96,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     uncovered = sorted(socs - {e.soc2020 for e in curated})
     if uncovered:
-        print(f"warning: curated CSV covers {len(curated)} of {len(socs)} demo SOCs; "
-              f"missing: {', '.join(uncovered)}", file=sys.stderr)
+        print(
+            f"warning: curated CSV covers {len(curated)} of {len(socs)} demo SOCs; missing: {', '.join(uncovered)}",
+            file=sys.stderr,
+        )
     if args.oid is not None and not Path(args.oid).exists():
         print(f"warning: --oid file not found ({args.oid}); shortage will be missing", file=sys.stderr)
     if not routes.routes:

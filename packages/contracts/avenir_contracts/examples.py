@@ -5,6 +5,7 @@
 Everything comes from the models in this package and from `load_data()`; nothing is hand-written.
 The output is deterministic (sorted keys, no clock), so committed files only change when code or data does.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -21,9 +22,28 @@ from .envelope import Envelope, ErrorBody, ErrorCode, Meta
 from .metric import Metric
 
 SCHEMA_MODELS: tuple[str, ...] = (
-    "Metric", "Career", "CareerRef", "Tag", "TagMatch", "ProfileIn", "ProfileOut", "RecommendationRequest",
-    "RecommendationOut", "Pick", "Components", "Hedge", "HedgeCandidate", "Route", "Roadmap",
-    "HistoryPoint", "Crisis", "BacktestOut", "SourceStatus", "Meta", "ErrorBody", "Explanation",
+    "Metric",
+    "Career",
+    "CareerRef",
+    "Tag",
+    "TagMatch",
+    "ProfileIn",
+    "ProfileOut",
+    "RecommendationRequest",
+    "RecommendationOut",
+    "Pick",
+    "Components",
+    "Hedge",
+    "HedgeCandidate",
+    "Route",
+    "Roadmap",
+    "HistoryPoint",
+    "Crisis",
+    "BacktestOut",
+    "SourceStatus",
+    "Meta",
+    "ErrorBody",
+    "Explanation",
 )
 DEFAULT_OUT = REPO_ROOT / "docs" / "frontend"
 EXAMPLE_SOC = "2451"
@@ -77,9 +97,11 @@ def build(data: AvenirData | None = None) -> dict[str, str]:
     ex["sources"] = {"statuses": data.statuses, "registry": data.sources}
     ex["flags"] = {k: {"text": FLAG_TEXT[k], "must_mention": k in MUST_MENTION} for k in sorted(FLAG_TEXT)}
     ex["error_404"] = Envelope[None](
-        ok=False, data=None,
+        ok=False,
+        data=None,
         error=ErrorBody(code=ErrorCode.NOT_FOUND, message="Unknown SOC code 9999"),
-        meta=Meta(as_of=_as_of(data), request_id="example", sources=data.statuses))
+        meta=Meta(as_of=_as_of(data), request_id="example", sources=data.statuses),
+    )
     if soc:
         career = data.careers[soc]
         ex[f"career_{soc}"] = career
@@ -87,12 +109,13 @@ def build(data: AvenirData | None = None) -> dict[str, str]:
         ex[f"hedge_candidates_{soc}"] = data.hedges.get(soc, [])
         ex[f"routes_{soc}"] = data.routes.get(soc, [])
         ex[f"envelope_career_{soc}"] = Envelope[type(career)](
-            ok=True, data=career, error=None,
-            meta=Meta(as_of=_as_of(data), request_id="example", sources=data.statuses))
+            ok=True, data=career, error=None, meta=Meta(as_of=_as_of(data), request_id="example", sources=data.statuses)
+        )
     if data.backtest:
         year = min(data.backtest)
         ex[f"backtest_{year}"] = models.BacktestOut(
-            window=data.backtest[year], caveats=data.backtest_caveats, status=data.backtest_status)
+            window=data.backtest[year], caveats=data.backtest_caveats, status=data.backtest_status
+        )
 
     for name, obj in ex.items():
         files[f"examples/{name}.json"] = _dump(obj)

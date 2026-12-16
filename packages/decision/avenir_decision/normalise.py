@@ -3,6 +3,7 @@
 Pure function: no I/O, no network, no LLM. A missing value (None, NaN or infinite) becomes
 None and is not ranked, so it never shifts the other ranks.
 """
+
 from __future__ import annotations
 
 import math
@@ -16,9 +17,7 @@ def rank_0_100(values: Mapping[str, float | None], higher_is_better: bool = True
     Ties share the average of their rank positions. A single ranked value scores 50.
     Results are rounded to one decimal place and keep the input key order.
     """
-    present = {
-        k: (v if higher_is_better else -v) for k, v in values.items() if v is not None and math.isfinite(v)
-    }
+    present = {k: (v if higher_is_better else -v) for k, v in values.items() if v is not None and math.isfinite(v)}
     ordered = sorted(present.values())
     n = len(ordered)
 

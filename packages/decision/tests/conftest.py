@@ -4,6 +4,7 @@ The data set is the contract mock data, written to a temp dir and loaded through
 loader the API uses, so tests see the real AvenirData shape. ML data is pinned to
 snapshots/ml/mock/ (ML_MOCK), never the real artefacts.
 """
+
 from __future__ import annotations
 
 from pathlib import Path

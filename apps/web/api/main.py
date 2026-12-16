@@ -435,8 +435,7 @@ def _prepared_reply(career: dict, message: str, history: list[GuideTurn]) -> tup
                 "this is not a starting-salary promise."
             )
         text += (
-            " Use the inflation-adjusted chart to compare purchasing power in "
-            + career["evidence_metadata"]["price_label"] + "."
+            " Use the inflation-adjusted chart to compare purchasing power in " + career["evidence_metadata"]["price_label"] + "."
         )
         text += _evidence_note(pay)
         return text, ["ons_ashe_t14", "ons_cpih"]
@@ -471,7 +470,8 @@ def _prepared_reply(career: dict, message: str, history: list[GuideTurn]) -> tup
             f"over {demand.get('as_of') or 'the supplied period'}. This is a historical signal, "
             "not a prediction or a promise of a vacancy. Compare it with your interest "
             "in the day-to-day work and build skills that transfer between roles. "
-            + demand.get("note", "") + _evidence_note(demand),
+            + demand.get("note", "")
+            + _evidence_note(demand),
             ["ons_ashe_t14"],
         )
     if career["soc"] == "5315":
@@ -571,8 +571,7 @@ def _tool_rows() -> list[dict]:
     """Every catalogue role for `search_jobs`, with the app's display titles for the curated careers."""
     titles = {career["soc"]: career["title"] for career in _careers()}
     return [
-        {"soc": o["soc2020"], "title": titles.get(o["soc2020"], o["title"]), "metrics": o["metrics"]}
-        for o in ml().occupations()
+        {"soc": o["soc2020"], "title": titles.get(o["soc2020"], o["title"]), "metrics": o["metrics"]} for o in ml().occupations()
     ]
 
 

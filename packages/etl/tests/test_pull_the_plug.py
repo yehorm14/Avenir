@@ -1,4 +1,5 @@
 """Tests for scripts/demo/pull_the_plug.py: no network, a fake client returns canned envelopes."""
+
 import importlib.util
 import re
 import sys
@@ -40,9 +41,19 @@ def career(soc: str, ads: float | None) -> Career:
 class FakeClient:
     """Mimics Nazar's API. ads_on / ads_off are the adzuna source states with the plug in / out."""
 
-    def __init__(self, ads_on="live", ads_off="snapshot", mock=False, recs=True, toggle=True, bad_envelope=False,
-                 fail_refetch: Exception | None = None, overrides: dict | None = None, missing_socs=(),
-                 status_after_unplug: int | None = None):
+    def __init__(
+        self,
+        ads_on="live",
+        ads_off="snapshot",
+        mock=False,
+        recs=True,
+        toggle=True,
+        bad_envelope=False,
+        fail_refetch: Exception | None = None,
+        overrides: dict | None = None,
+        missing_socs=(),
+        status_after_unplug: int | None = None,
+    ):
         self.status_after_unplug = status_after_unplug  # career card HTTP status once the plug is pulled
         self.overrides = overrides or {}  # (method, path) -> (status, body)
         self.missing_socs = set(missing_socs)  # careers whose ads are missing whatever the plug does
@@ -66,8 +77,7 @@ class FakeClient:
         if path == "/health":
             return 200, env({"status": "ok", "ml_mode": "real", "sources": []}, self.statuses())
         if path == "/api/v1/sources":
-            return 200, env({"statuses": [s.model_dump(mode="json") for s in self.statuses()], "registry": []},
-                            self.statuses())
+            return 200, env({"statuses": [s.model_dump(mode="json") for s in self.statuses()], "registry": []}, self.statuses())
         if path == "/api/v1/careers":
             return 200, env([career(s, None).model_dump(mode="json") for s in SOCS], self.statuses())
         if path.startswith("/api/v1/careers/"):
@@ -78,8 +88,7 @@ class FakeClient:
             soc = path.rsplit("/", 1)[1]
             state = "missing" if soc in self.missing_socs else self.state
             value = {"live": 120.0, "snapshot": 100.0, "mock": 5.0, "missing": None}[state]
-            body = env(career(soc, value).model_dump(mode="json"),
-                       [*self.statuses(), SourceStatus(name="adzuna", status=state)])
+            body = env(career(soc, value).model_dump(mode="json"), [*self.statuses(), SourceStatus(name="adzuna", status=state)])
             if self.bad_envelope:
                 del body["meta"]["request_id"]
             return 200, body
@@ -99,9 +108,12 @@ class FakeClient:
             def pick(tier, soc):
                 return {"tier": tier, "career": career(soc, 1).model_dump(mode="json")}
 
-            data = {"picks": [pick("ambitious", "2451"), pick("safe", "2135"), pick("balanced", "2451")],
-                    "hedge": {"career": career("2135", 1).model_dump(mode="json")},
-                    "notices": ["n1", "n2"], "explanation": {"text": "t", "ai_written": False}}
+            data = {
+                "picks": [pick("ambitious", "2451"), pick("safe", "2135"), pick("balanced", "2451")],
+                "hedge": {"career": career("2135", 1).model_dump(mode="json")},
+                "notices": ["n1", "n2"],
+                "explanation": {"text": "t", "ai_written": False},
+            }
             return 200, env(data, self.statuses())
         if path == "/api/v1/demo/live":
             if not self.toggle:
@@ -149,8 +161,14 @@ def test_full_flow_shows_badges_picks_and_before_after():
     assert has_row(text, "soc", "title", "ads_now", "ads status", "ms")
     assert has_row(text, "2451", "Architect", "120", "live")
     assert has_row(text, "2135", "Software developer", "120", "live")
-    for line in ("  ambitious: Architect", "  safe: Software developer", "  balanced: Architect",
-                 "  hedge: Software developer", "  notices: 2", "  explanation.ai_written: False"):
+    for line in (
+        "  ambitious: Architect",
+        "  safe: Software developer",
+        "  balanced: Architect",
+        "  hedge: Software developer",
+        "  notices: 2",
+        "  explanation.ai_written: False",
+    ):
         assert line in out
     assert has_row(text, "item", "before", "after")
     assert has_row(text, "adzuna (career card)", "live", "snapshot")
@@ -160,8 +178,12 @@ def test_full_flow_shows_badges_picks_and_before_after():
     # interests only include tag ids that exist; the Amira profile is exactly the contract profile
     profile = c.posts("/api/v1/recommendations")[0]
     assert profile["first_idea"] == "architect"
-    assert profile["profile"] == {"interests": ["maths", "art_drawing", "design"], "nation": "scotland",
-                                  "location": "Glasgow", "automation_worry": 0.5}
+    assert profile["profile"] == {
+        "interests": ["maths", "art_drawing", "design"],
+        "nation": "scotland",
+        "location": "Glasgow",
+        "automation_worry": 0.5,
+    }
     assert c.posts("/api/v1/demo/live") == [{"enabled": False}, {"enabled": True}]
     assert c.live is True
 
@@ -217,8 +239,7 @@ def test_no_keys_ads_missing_is_an_honest_warning_not_a_failure():
     c = FakeClient(ads_on="missing", ads_off="missing")
     code, text = run(c)
     assert code == 0
-    assert ("  WARN  no Adzuna snapshot: ads show 'missing' (run scripts/fetch/adzuna_snapshot.py with keys)"
-            in lines_of(text))
+    assert "  WARN  no Adzuna snapshot: ads show 'missing' (run scripts/fetch/adzuna_snapshot.py with keys)" in lines_of(text)
     assert has_row(text, "2451", "Architect", "missing", "missing")
     assert "120" not in text  # nothing invented
 
@@ -239,8 +260,10 @@ def test_ads_still_live_after_unplug_fails():
 def test_invalid_envelope_fails():
     code, text = run(FakeClient(bad_envelope=True))
     assert code == 1
-    assert any(x.startswith("  FAIL  invalid envelope:") and "GET /api/v1/careers/2135: missing meta.request_id" in x
-               for x in lines_of(text))
+    assert any(
+        x.startswith("  FAIL  invalid envelope:") and "GET /api/v1/careers/2135: missing meta.request_id" in x
+        for x in lines_of(text)
+    )
 
 
 @pytest.mark.parametrize("status", [500, 404])
@@ -264,8 +287,12 @@ def test_post_unplug_card_error_is_a_fail_not_a_pass_and_plug_is_restored():
 
 
 def test_recommendations_error_body_that_is_not_a_dict_is_tolerated():
-    bad = {("POST", "/api/v1/recommendations"): (422, {"ok": False, "error": "oops",
-                                                       "meta": {"as_of": "x", "request_id": "r", "sources": []}})}
+    bad = {
+        ("POST", "/api/v1/recommendations"): (
+            422,
+            {"ok": False, "error": "oops", "meta": {"as_of": "x", "request_id": "r", "sources": []}},
+        )
+    }
     code, text = run(FakeClient(overrides=bad))
     assert code == 0
     assert "  WARN  recommendations: HTTP 422" in lines_of(text)
@@ -285,10 +312,13 @@ def test_recommendations_4xx_is_a_warn_with_the_error_message():
     assert "  WARN  recommendations: HTTP 422: Invalid request" in lines_of(text)
 
 
-@pytest.mark.parametrize("override", [
-    {("GET", "/api/v1/careers"): (200, env([]))},
-    {("GET", "/api/v1/careers"): (500, err("INTERNAL", "boom"))},
-])
+@pytest.mark.parametrize(
+    "override",
+    [
+        {("GET", "/api/v1/careers"): (200, env([]))},
+        {("GET", "/api/v1/careers"): (500, err("INTERNAL", "boom"))},
+    ],
+)
 def test_no_careers_is_a_fail(override):
     code, text = run(FakeClient(overrides=override), "--warm-only")
     assert code == 1

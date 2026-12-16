@@ -15,6 +15,7 @@ Defaults: geography=K02000001 (UK, verify that Nomis accepts the GSS code; other
 Nomis id from the geography codelist). Results are paged 25,000 rows at a time and written to
 data/raw/aps/<id>.csv. 4-digit APS counts are small samples: keep the confidence columns.
 """
+
 from __future__ import annotations
 
 import argparse

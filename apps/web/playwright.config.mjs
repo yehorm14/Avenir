@@ -1,4 +1,12 @@
+import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
+
+// The browser journey runs against the production build, so fail early with a clear message on a clean checkout.
+if (!existsSync(new URL("./dist/index.html", import.meta.url))) {
+  throw new Error(
+    "apps/web/dist is missing. Build the frontend first: npm --prefix apps/web run build",
+  );
+}
 
 const baseURL = "http://127.0.0.1:4275";
 

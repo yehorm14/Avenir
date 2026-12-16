@@ -3,6 +3,7 @@
 STRICT models are request/response models we own. LOOSE models mirror ML artefacts and ignore
 unknown keys, because ML minor versions may add fields (CONTRACTS.md section 7).
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -16,6 +17,7 @@ SOC = Field(pattern=r"^\d{4}$")
 
 
 # ---------- careers (ML occupation + catalogue + live ads, joined on soc2020) ----------
+
 
 class IscoShare(BaseModel):
     model_config = LOOSE
@@ -33,11 +35,13 @@ class Career(BaseModel):
     isco08: list[IscoShare] = Field(default_factory=list)
     entry_subjects: list[Subject] = Field(default_factory=list)
     metrics: dict[str, Metric] = Field(
-        description="keys: vocab.ML_METRICS + vocab.CATALOGUE_METRICS; an absent key means missing")
+        description="keys: vocab.ML_METRICS + vocab.CATALOGUE_METRICS; an absent key means missing"
+    )
 
 
 class CareerRef(BaseModel):
     """Light pointer to a career, for 'Did you mean...?' lists."""
+
     model_config = STRICT
     soc2020: str = SOC
     title: str
@@ -45,6 +49,7 @@ class CareerRef(BaseModel):
 
 class Tag(BaseModel):
     """One checklist interest, from ML fit.json."""
+
     model_config = LOOSE
     id: str
     label: str
@@ -93,6 +98,7 @@ class SourceInfo(BaseModel):
 
 # ---------- profile ----------
 
+
 class Qualification(BaseModel):
     model_config = STRICT
     subject: Subject
@@ -119,6 +125,7 @@ class ProfileOut(BaseModel):
 
 # ---------- recommendations ----------
 
+
 class ComponentScore(BaseModel):
     model_config = STRICT
     score: float | None = Field(ge=0, le=100, description="0-100 rank within the demo set; None = missing")
@@ -140,12 +147,14 @@ class Pick(BaseModel):
     career: Career
     components: Components
     vs_first_idea: dict[str, float | None] = Field(
-        description="component -> pick score minus first-idea score; None if either is missing")
+        description="component -> pick score minus first-idea score; None if either is missing"
+    )
     reasons: list[str] = Field(description="template sentences built only from numbers in this response")
 
 
 class HedgeCandidate(BaseModel):
     """One related role from ML hedges.json (CONTRACTS.md 4.3)."""
+
     model_config = LOOSE
     soc2020: str = SOC
     title: str
@@ -213,19 +222,21 @@ class RecommendationOut(BaseModel):
     model_config = STRICT
     first_idea: Career | None
     first_idea_candidates: list[CareerRef] = Field(
-        default_factory=list,
-        description="careers the typed first idea matches equally; first_idea is null then")
+        default_factory=list, description="careers the typed first idea matches equally; first_idea is null then"
+    )
     first_idea_components: Components | None
     picks: list[Pick] = Field(max_length=3, description="0-3; fewer if not enough careers pass the fit gate")
     hedge: Hedge | None
     roadmap: Roadmap | None
     notices: list[str] = Field(
         default_factory=list,
-        description="FLAG_TEXT for every MUST_MENTION flag on a metric in this response; shown and cited by the LLM")
+        description="FLAG_TEXT for every MUST_MENTION flag on a metric in this response; shown and cited by the LLM",
+    )
     explanation: Explanation
 
 
 # ---------- track record (mirrors CONTRACTS.md 4.5) ----------
+
 
 class Range(BaseModel):
     model_config = LOOSE
