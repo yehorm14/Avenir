@@ -4,11 +4,7 @@ import "./decisionReview.css";
 type Confidence = "high" | "medium" | "low";
 type ComponentScore = { score: number | null; confidence: Confidence };
 type ComponentKey =
-  | "fit"
-  | "expected_return"
-  | "risk"
-  | "market_risk"
-  | "disruption_risk";
+  "fit" | "expected_return" | "risk" | "market_risk" | "disruption_risk";
 type Components = Record<ComponentKey, ComponentScore>;
 type EvidenceCareer = {
   soc2020: string;
