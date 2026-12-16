@@ -1,4 +1,5 @@
 """Catalogue ETL: curated CSV -> CatalogueFile -> snapshots/catalogue.json."""
+
 from __future__ import annotations
 
 from pathlib import Path

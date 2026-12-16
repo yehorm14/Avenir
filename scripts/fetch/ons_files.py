@@ -1,9 +1,10 @@
 """Download fixed-URL files listed under `files:` in data/manifest.yaml (ONS crosswalks).
 
-    python scripts/fetch/ons_files.py                 # all sources that have `files`
-    python scripts/fetch/ons_files.py soc2010_isco08  # one source
-    python scripts/fetch/ons_files.py --dry-run
+python scripts/fetch/ons_files.py                 # all sources that have `files`
+python scripts/fetch/ons_files.py soc2010_isco08  # one source
+python scripts/fetch/ons_files.py --dry-run
 """
+
 from __future__ import annotations
 
 import argparse

@@ -153,5 +153,3 @@ def test_assembled_app_keeps_the_429_status(monkeypatch, clock, tmp_path):
     assert blocked.json()["error"]["code"] == "RATE_LIMITED"
     assert "Try again in" in blocked.json()["error"]["message"]
     assert blocked.headers["retry-after"]
-
-

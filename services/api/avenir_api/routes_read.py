@@ -1,4 +1,5 @@
 """Read-only endpoints. Every response is an envelope; unknown ids are 404."""
+
 from __future__ import annotations
 
 import logging

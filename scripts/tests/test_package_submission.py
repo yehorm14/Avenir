@@ -21,6 +21,7 @@ def _symlink_or_skip(link: Path, target: Path, *, target_is_directory: bool = Fa
             pytest.skip(f"cannot create symlinks on this Windows account ({exc}); enable Developer Mode to run")
         raise
 
+
 SCRIPT = Path(__file__).resolve().parents[1] / "package_submission.py"
 
 

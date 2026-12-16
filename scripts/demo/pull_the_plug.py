@@ -9,6 +9,7 @@ Talks to a RUNNING API over HTTP only (no avenir_api import), so it works agains
 It only reads what the API returns; nothing is invented. Exit codes: 0 ok (warnings allowed),
 1 a FAIL line, 2 API unreachable. See scripts/demo/README.md.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -61,6 +62,7 @@ class RequestsClient:
 
 
 # ---------- pure helpers ----------
+
 
 def table(headers: list[str], rows: list[list[str]]) -> list[str]:
     widths = [max(len(str(x)) for x in col) for col in zip(headers, *rows, strict=True)]
@@ -117,6 +119,7 @@ def fmt_value(value: Any) -> str:
 
 
 # ---------- the run ----------
+
 
 class Run:
     def __init__(self, client: Client, out: Callable[[str], Any], freeze: bool = False) -> None:
@@ -192,8 +195,9 @@ class Run:
             if status is not None:  # a network error was already recorded as a FAIL by call()
                 self.fails.append(f"sources: HTTP {status}" if status != 200 else "sources: no statuses returned")
             return {}
-        rows = [[str(s.get("name")), str(s.get("status")), str(s.get("quality") or "-"), str(s.get("as_of") or "-")]
-                for s in statuses]
+        rows = [
+            [str(s.get("name")), str(s.get("status")), str(s.get("quality") or "-"), str(s.get("as_of") or "-")] for s in statuses
+        ]
         self.say(*table(["source", "status", "quality", "as_of"], rows))
         counts: dict[str, int] = {}
         for s in statuses:
@@ -300,8 +304,10 @@ class Run:
                 self.say(f"  career {UNPLUG_SOC}: could not be re-fetched")
                 return
             self.ads_after = after_card[0]
-            rows = [["adzuna (career card)", before_card[0], after_card[0]],
-                    [f"ads_now value, career {UNPLUG_SOC}", fmt_value(before_card[1]), fmt_value(after_card[1])]]
+            rows = [
+                ["adzuna (career card)", before_card[0], after_card[0]],
+                [f"ads_now value, career {UNPLUG_SOC}", fmt_value(before_card[1]), fmt_value(after_card[1])],
+            ]
             for name, now in after_statuses.items():
                 was = before_statuses.get(name)
                 if was is not None and was != now and name != "adzuna":
@@ -316,7 +322,7 @@ class Run:
             restored = ((rbody or {}).get("data") or {}).get("live") if isinstance(rbody, dict) else None
             self.say(f"  plug restored: HTTP {rst}, live={restored}")
             if rst != 200 or restored is not True:
-                self.fails.append(f"could not restore live mode (HTTP {rst}); POST {DEMO_LIVE} {{\"enabled\": true}} by hand")
+                self.fails.append(f'could not restore live mode (HTTP {rst}); POST {DEMO_LIVE} {{"enabled": true}} by hand')
 
     # 6
     def summary(self, toggled: bool) -> int:
@@ -380,8 +386,7 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def main(argv: list[str] | None = None, client: Client | None = None,
-         out: Callable[[str], Any] = print) -> int:
+def main(argv: list[str] | None = None, client: Client | None = None, out: Callable[[str], Any] = print) -> int:
     args = parse(argv)
     return run(client or RequestsClient(args.base_url, args.timeout), args, out)
 

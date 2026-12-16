@@ -40,7 +40,7 @@ flowchart LR
 ## Tech stack
 | Layer | Technology | Version | Notes |
 |---|---|---|---|
-| Backend | Python, FastAPI, Pydantic v2, uvicorn | Python >=3.12 (CI 3.13, Docker 3.12); fastapi >=0.115; pydantic >=2.7 | Floors only in `pyproject.toml`, no lock file |
+| Backend | Python, FastAPI, Pydantic v2, uvicorn | Python >=3.12 (CI and Docker 3.12); versions locked in `uv.lock` | Hash-checked installs from the lock ([ADR-006](decisions/ADR-006-uv-lock-for-python-dependencies.md)) |
 | Data and ML | pandas, openpyxl, xlrd, requests; numpy, scipy, pyarrow, torch, sentence-transformers for offline builds | pandas >=2.2 | Offline build deps are not declared anywhere |
 | Frontend | React, TypeScript, Vite, plain CSS | React 18.3.1, TS 5.6.3, Vite 6.4.6 | Exact pins and `package-lock.json` |
 | Tests | pytest, httpx TestClient, node:test, Playwright | pytest >=8, Playwright 1.65.1 | 761 Python and 78 JS tests pass; 3 browser cases |
@@ -83,6 +83,7 @@ flowchart LR
 | OpenAI-compatible or Anthropic LLM | Guide answers and explanation wording (optional; template fallback) | `LLM_ENABLED`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_API_KEY_2`, `LLM_MODEL`, `ANTHROPIC_API_KEY`, `GUIDE_CACHE`, `GUIDE_CACHE_DIR` |
 | Google Gemini TTS | Read-aloud for guide answers (optional) | `TTS_MODEL`, `TTS_CACHE_DIR`, TTS key names in `apps/web/api/tts.py` |
 | Rate limiter (in process) | Per-IP limits for `/api/guide` and `/api/tts` | `GUIDE_RATE_LIMIT`, `TTS_RATE_LIMIT`, `RATE_LIMIT_WINDOW_S`, `TRUSTED_PROXY_HOPS` |
+| Model budget (in process, `apps/web/api/budget.py`) | Global per-minute and per-day caps on paid model calls | `LLM_BUDGET_PER_MINUTE`, `LLM_BUDGET_PER_DAY`, `TTS_BUDGET_PER_MINUTE`, `TTS_BUDGET_PER_DAY` |
 | Snapshots and ML artefacts | Evidence data | `AVENIR_SNAPSHOT_DIR`, `PATHFINDER_ML_DIR` |
 | BGE matcher service (optional, offline-capable) | Semantic matching of free text to careers | `MATCHER_MODEL`, `MATCHER_MIN_SCORE`, `MATCHER_MIN_MARGIN` |
 | Cluster sync (developer only) | rsync raw data and snapshots | `CLUSTER_HOST`, `CLUSTER_PATH` in `.env` |
@@ -96,8 +97,8 @@ flowchart LR
 - Rate limits are in memory and per process; behind Render's proxy they need the right `TRUSTED_PROXY_HOPS` (issue #13).
 - Startup fails fast on a malformed snapshot file (intended: CI, the smoke test and the health check stop it going live). Missing files fall back to mocks or are reported as missing.
 - In production the catalogue and routes are missing by design (`product_data.py` strips mock data), so `/api/v1` roadmaps have no routes, and with no `shortage` metric market-risk confidence is downgraded for every career.
-- CI tests Python 3.13; the image ships 3.12. Render's free tier sleeps when idle (slow first request) and has an ephemeral disk, so caches do not survive a restart.
-- The offline data pipeline is not reproducible end to end: the manifest lock is empty, the ASHE fetch and parse steps disagree on folder names, the ILO step does not match its documented source, the Occupations in Demand parser is missing (so no career has a `shortage` metric), and offline build dependencies are undeclared. Runtime is deterministic, but the committed snapshots are the only trusted copy.
+- Render's free tier sleeps when idle (slow first request) and has an ephemeral disk, so caches do not survive a restart.
+- The offline data pipeline is not reproducible end to end: the manifest lock (checked by `make data-check`) holds checksums only for the two committed sources because no raw download is kept, the ASHE fetch and parse steps disagree on folder names, the ILO step does not match its documented source, the Occupations in Demand parser is missing (so no career has a `shortage` metric), and offline build dependencies are undeclared. Runtime is deterministic, but the committed snapshots are the only trusted copy.
 - Interest affinities and occupation mappings are preliminary; matcher evaluation uses synthetic labels.
 - The frontend's types are hand-written and drift from the backend; the committed `openapi.json` covers only `/api/v1`, not the `/api/*` endpoints the UI calls.
 - The plan lives only in the browser: no accounts and no cross-device sync.

@@ -24,11 +24,13 @@ def _career(metrics, soc="1111"):
 
 
 def _full():
-    return _career({
-        "pay_median": _m(48629.0),
-        "demand_trend": _m(0.059, unit="ratio"),
-        "exposure": _m(0.52, unit="score", source="ilo_wp140", as_of="2024", confidence="medium"),
-    })
+    return _career(
+        {
+            "pay_median": _m(48629.0),
+            "demand_trend": _m(0.059, unit="ratio"),
+            "exposure": _m(0.52, unit="score", source="ilo_wp140", as_of="2024", confidence="medium"),
+        }
+    )
 
 
 def test_tier_lines():
@@ -66,8 +68,9 @@ def test_mock_data_reasons_use_only_metric_numbers(careers):
                 assert float(m.group(1).replace(",", "")) == round(c.metrics["pay_median"].value)
 
 
-@pytest.mark.parametrize("key,needle", [("pay_median", "Median pay"), ("demand_trend", "Jobs trend"),
-                                        ("exposure", "GenAI exposure")])
+@pytest.mark.parametrize(
+    "key,needle", [("pay_median", "Median pay"), ("demand_trend", "Jobs trend"), ("exposure", "GenAI exposure")]
+)
 def test_missing_metric_skips_sentence(key, needle):
     c = _full()
     del c.metrics[key]
@@ -105,8 +108,7 @@ def test_negative_trend_sign():
 def test_notices_from_flags_unique_first_seen():
     a = _career({"pay_median": _m(1.0, flags=["covid_year", "bridged_soc2010"])}, "1111")
     b = _career({"exposure": _m(0.5, flags=["bridged_soc2010", "employees_only"])}, "2222")
-    assert notices_for([a, b]) == [FLAG_TEXT["covid_year"], FLAG_TEXT["bridged_soc2010"],
-                                   FLAG_TEXT["employees_only"]]
+    assert notices_for([a, b]) == [FLAG_TEXT["covid_year"], FLAG_TEXT["bridged_soc2010"], FLAG_TEXT["employees_only"]]
 
 
 def test_bridged_flag_notice():

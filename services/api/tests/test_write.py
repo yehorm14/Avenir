@@ -145,7 +145,8 @@ def test_suggested_tags_appended(client):
 
 
 @pytest.mark.parametrize(
-    ("tag", "eligible_socs"), [("science_health", ["2254"]), ("helping_people", ["2254", "2313"])],
+    ("tag", "eligible_socs"),
+    [("science_health", ["2254"]), ("helping_people", ["2254", "2313"])],
 )
 def test_narrow_profile_gives_fewer_picks(data, tag, eligible_socs):
     # Embedding affinities need not be narrow. Control the gate inputs to test

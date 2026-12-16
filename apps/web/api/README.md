@@ -10,8 +10,7 @@ keys or a live language model.
 From the repository root, with Python 3.12+ and Node 20+:
 
 ```sh
-python3.13 -m venv .venv
-.venv/bin/python -m pip install -e ".[dev]"
+bash scripts/setup.sh
 npm --prefix apps/web ci
 npm --prefix apps/web run api
 ```
@@ -103,8 +102,8 @@ job loss, graduate salaries and "you should". Configuration uses the LLM
 writer's variables, `LLM_ENABLED`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`
 (OpenAI-compatible chat completions), or `ANTHROPIC_API_KEY` with
 `LLM_BASE_URL` empty for the Anthropic Messages API (`LLM_MODEL` or
-`claude-sonnet-5-5`, 600 output tokens). The repo-root `.env` is loaded at app
-start by the adapter registry without overriding real environment variables.
+`claude-sonnet-5-5`, 600 output tokens). Outside Docker, the repo-root `.env` is loaded on
+the first adapter call by the adapter registry without overriding real environment variables.
 Before a reply is accepted, every number in it must appear in the pack's
 `allowed_numbers`, it must avoid the banned phrases ("you should", "don't",
 "guarantee", "will earn", "probability"), be non-empty and be under 1,200
@@ -145,7 +144,10 @@ prepared reply) and `cached`. Every existing field stays.
 
 Keys and quota: set `LLM_API_KEY` and optionally `LLM_API_KEY_2`. On HTTP 429 or
 403 the same request is retried once with the other key, and the exhausted key is
-skipped for the rest of the process.
+skipped for the rest of the process. Every model request also counts against the global
+budget (`budget.py`). The student's free text is sent as a labelled note in the user turn,
+never in the system prompt, and its numbers never count as evidence. A message or free text
+that tries to steer the guide off careers gets the prepared reply without a model call.
 
 Cache: accepted model replies (text, model, tools used, checks; never links or the
 path, which are rebuilt per request) are stored on disk, keyed by sha256 of every
@@ -255,6 +257,8 @@ counted and never uses up the allowance; a TTS request is counted only when it w
 | `GUIDE_RATE_LIMIT` | 20 | guide requests per window per IP (0 turns it off) |
 | `TTS_RATE_LIMIT` | 5 | uncached TTS requests per window per IP (0 turns it off) |
 | `RATE_LIMIT_WINDOW_S` | 60 | window length in seconds |
+| `LLM_BUDGET_PER_MINUTE` / `LLM_BUDGET_PER_DAY` | 30 / 300 | language model requests across all visitors (each tool round counts; 0 turns a cap off). When spent, the guide uses the prepared reply |
+| `TTS_BUDGET_PER_MINUTE` / `TTS_BUDGET_PER_DAY` | 10 / 40 | speech model requests across all visitors (0 turns a cap off). When spent, `/api/tts` answers 503 and the browser voice is used |
 | `TRUSTED_PROXY_HOPS` | 0 | trusted proxies in front of the app. 0 ignores `X-Forwarded-For` and uses the socket peer; N takes the Nth entry from the right (1 is the last entry), falling back to the peer if the header is shorter. `CF-Connecting-IP` and `True-Client-IP` are never trusted |
 
 Behind a reverse proxy, leaving `TRUSTED_PROXY_HOPS` at 0 makes every visitor share one bucket (the proxy's address). Render's edge appends the client address to `X-Forwarded-For`, but the right value must be confirmed for the deployment, for example by temporarily logging the header, before setting it. The store holds at most 10,000 IP keys: expired keys are pruned once per window and the least recently seen are evicted beyond the cap.

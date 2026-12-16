@@ -4,6 +4,7 @@ import pytest
 
 from avenir_contracts import Career, Metric, ProfileIn
 from avenir_decision.components import score_components
+from avenir_decision.confidence import downgrade, lowest
 
 
 def test_slider_moves_risk_toward_disruption(careers, data):
@@ -35,10 +36,16 @@ def _career(soc, **metrics):
 
 def _full(soc, **over):
     base = {
-        "pay_median": _m(30000.0), "pay_p90": _m(50000.0), "real_pay_change_10y": _m(0.1),
-        "demand_trend": _m(0.1), "resilience_covid": _m(0.5), "resilience_cost_of_living": _m(0.5),
-        "resilience_tech_slump": _m(None, "low", "pending"), "resilience_2008": _m(None, "low", "pending"),
-        "shortage": _m(0.0), "exposure": _m(0.5, low=0.4, high=0.6, extra={"ilo_percentile": 0.5}),
+        "pay_median": _m(30000.0),
+        "pay_p90": _m(50000.0),
+        "real_pay_change_10y": _m(0.1),
+        "demand_trend": _m(0.1),
+        "resilience_covid": _m(0.5),
+        "resilience_cost_of_living": _m(0.5),
+        "resilience_tech_slump": _m(None, "low", "pending"),
+        "resilience_2008": _m(None, "low", "pending"),
+        "shortage": _m(0.0),
+        "exposure": _m(0.5, low=0.4, high=0.6, extra={"ilo_percentile": 0.5}),
     }
     base.update(over)
     return _career(soc, **base)
@@ -102,9 +109,7 @@ def test_agreeing_exposure_percentiles_preserve_source_confidence():
 
 
 def test_percentile_disagreement_lowers_confidence_even_when_raw_values_match():
-    career = _full(
-        "1111", exposure=_m(0.6, low=0.55, high=0.65, extra={"ilo_percentile": 0.2}), exposure_uk=_m(0.6)
-    )
+    career = _full("1111", exposure=_m(0.6, low=0.55, high=0.65, extra={"ilo_percentile": 0.2}), exposure_uk=_m(0.6))
 
     result = score_components(ProfileIn(), [career], {})["1111"]
 
@@ -123,7 +128,8 @@ def test_unavailable_or_invalid_ilo_percentile_never_falls_back_to_raw_compariso
 
 def test_percentile_agreement_does_not_upgrade_low_source_confidence():
     career = _full(
-        "1111", exposure=_m(0.1, confidence="low", low=0.05, high=0.15, extra={"ilo_percentile": 0.8}),
+        "1111",
+        exposure=_m(0.1, confidence="low", low=0.05, high=0.15, extra={"ilo_percentile": 0.8}),
         exposure_uk=_m(0.8),
     )
 
@@ -141,10 +147,43 @@ def test_all_missing_gives_none_low_and_risk_uses_other_side():
     assert c.risk.score is None and c.risk.confidence == "low"
     only = score_components(ProfileIn(), [_full("2222"), _career("5555", exposure=_m(0.5))], {})
     assert only["5555"].risk.score == only["5555"].disruption_risk.score
-    assert only["5555"].risk.confidence == only["5555"].disruption_risk.confidence
+    assert only["5555"].risk.confidence == "medium" and only["5555"].disruption_risk.confidence == "high"
 
 
 def test_shortage_flag_scores_zero_when_in_shortage():
     cs = [_full("1111", shortage=_m(1.0)), _full("2222", shortage=_m(0.0))]
     out = score_components(ProfileIn(), cs, {})
     assert out["1111"].market_risk.score < out["2222"].market_risk.score
+
+
+def _risk_case(career):
+    return score_components(ProfileIn(), [career, _full("9999")], {})[career.soc2020]
+
+
+def test_risk_confidence_drops_one_level_when_only_disruption_is_present():
+    c = _risk_case(_career("5555", exposure=_m(0.5)))
+    assert c.market_risk.score is None
+    assert c.disruption_risk.confidence == "high" and c.risk.confidence == "medium"
+    assert c.risk.score == c.disruption_risk.score
+
+
+def test_risk_confidence_drops_one_level_when_only_market_is_present():
+    full = _full("5555")
+    market_only = full.model_copy(
+        update={"metrics": {k: v for k, v in full.metrics.items() if k not in ("exposure", "exposure_uk")}}
+    )
+    c = _risk_case(market_only)
+    assert c.disruption_risk.score is None and c.market_risk.score is not None
+    assert c.risk.confidence == downgrade(c.market_risk.confidence)
+    assert c.risk.score == c.market_risk.score
+
+
+def test_low_confidence_side_stays_low_when_alone():
+    c = _risk_case(_career("5555", exposure=_m(0.5, confidence="low")))
+    assert c.risk.confidence == "low"
+
+
+def test_both_sides_present_keep_the_weaker_confidence_unchanged():
+    c = _risk_case(_full("5555"))
+    assert c.market_risk.score is not None and c.disruption_risk.score is not None
+    assert c.risk.confidence == lowest(c.market_risk.confidence, c.disruption_risk.confidence)

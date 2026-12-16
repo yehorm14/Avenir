@@ -2,6 +2,7 @@
 
 Files: snapshots/catalogue.json and snapshots/routes.json, falling back to snapshots/mock/.
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field

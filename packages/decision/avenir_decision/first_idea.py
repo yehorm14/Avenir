@@ -7,6 +7,7 @@ matching (SequenceMatcher ratio >= 0.75, best wins). A step that finds two or mo
 equally good is ambiguous: nothing is guessed, resolve_first_idea returns None and
 first_idea_candidates returns the tied careers sorted by SOC.
 """
+
 from __future__ import annotations
 
 import re
@@ -15,7 +16,10 @@ from difflib import SequenceMatcher
 
 from avenir_contracts import Career
 
+# Fuzzy matches below this SequenceMatcher ratio are too loose to name a career.
 _CUTOFF = 0.75
+# A typed fragment must have at least this many characters to match the start of a word in a career name.
+MIN_PREFIX_CHARS = 3
 
 
 def _names(career: Career) -> set[str]:
@@ -42,7 +46,7 @@ def _name_in_text(q: str, n: str) -> bool:
 
 def _text_starts_name_word(q: str, n: str) -> bool:
     """The typed text (3+ chars) starts a word in the name."""
-    return len(q) >= 3 and bool(re.search(r"\b" + re.escape(q), n))
+    return len(q) >= MIN_PREFIX_CHARS and bool(re.search(r"\b" + re.escape(q), n))
 
 
 def _match(text: str, careers: Sequence[Career]) -> list[Career]:

@@ -6,6 +6,7 @@ where best_fit is the highest fit among non-excluded careers. Picks are distinct
 ambitious = max return; safe = min risk of the rest; balanced = max (return - 50) / max(risk, 10)
 of the rest. Ties: higher fit, then lower SOC string.
 """
+
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping
@@ -13,9 +14,12 @@ from collections.abc import Callable, Collection, Mapping
 from avenir_contracts import Components
 from avenir_contracts.vocab import PickTier
 
+# The fit gate: a pick needs at least half the best fit, and never less than 5, so picks stay relevant.
 FIT_RELATIVE = 0.5
 FIT_FLOOR = 5.0
-_RISK_FLOOR = 10.0
+# Balanced divides return above the midpoint by risk; the floor stops a near-zero risk from dominating.
+RISK_FLOOR = 10.0
+BALANCED_RETURN_MIDPOINT = 50.0
 
 
 def eligible(components: Mapping[str, Components], exclude: Collection[str] = ()) -> list[str]:
@@ -28,16 +32,11 @@ def eligible(components: Mapping[str, Components], exclude: Collection[str] = ()
     return sorted(
         s
         for s, c in pool.items()
-        if c.expected_return.score is not None
-        and c.risk.score is not None
-        and c.fit.score is not None
-        and c.fit.score >= gate
+        if c.expected_return.score is not None and c.risk.score is not None and c.fit.score is not None and c.fit.score >= gate
     )
 
 
-def choose_picks(
-    components: Mapping[str, Components], exclude: Collection[str] = ()
-) -> list[tuple[PickTier, str]]:
+def choose_picks(components: Mapping[str, Components], exclude: Collection[str] = ()) -> list[tuple[PickTier, str]]:
     remaining = eligible(components, exclude)
 
     def best(metric: Callable[[Components], float]) -> str:
@@ -47,7 +46,10 @@ def choose_picks(
     rules: list[tuple[PickTier, Callable[[Components], float]]] = [
         ("ambitious", lambda c: c.expected_return.score or 0.0),
         ("safe", lambda c: -(c.risk.score or 0.0)),
-        ("balanced", lambda c: ((c.expected_return.score or 0.0) - 50) / max(c.risk.score or 0.0, _RISK_FLOOR)),
+        (
+            "balanced",
+            lambda c: ((c.expected_return.score or 0.0) - BALANCED_RETURN_MIDPOINT) / max(c.risk.score or 0.0, RISK_FLOOR),
+        ),
     ]
     picks: list[tuple[PickTier, str]] = []
     for tier, metric in rules:

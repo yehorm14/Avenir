@@ -360,4 +360,3 @@ def get_market(region: str = "UK-wide") -> Market:
 @app.get("/api/sources", response_model=list[SourceOut])
 def get_sources() -> list[SourceOut]:
     return _sources()
-

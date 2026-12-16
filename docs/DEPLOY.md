@@ -14,7 +14,9 @@ No hosted URL is verified yet, so the README does not link one. To publish it:
 
 ## Optional environment variables
 
-The chatbot calls an LLM only when `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` (or `ANTHROPIC_API_KEY`) are set in the process environment. The app does not read a `.env` file. All names are listed in [.env.example](../.env.example).
+The chatbot calls an LLM only when `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` (or `ANTHROPIC_API_KEY`) are set in the process environment. Inside Docker (the Render image and `docker compose`) the app reads only the process environment: `.env` is excluded from the image by `.dockerignore`. Outside Docker, the live adapters (`packages/adapters/avenir_adapters/registry.py`) also load a `.env` file at the repo root, without overriding variables already set. All names are listed in [.env.example](../.env.example).
+
+`AVENIR_DEMO_CONTROLS=1` mounts the presenter-only `POST /api/v1/demo/live` switch, which changes live-data behaviour for every visitor and has no authentication. Leave it unset on any public deploy.
 
 ## Known limits
 

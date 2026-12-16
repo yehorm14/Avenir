@@ -149,8 +149,12 @@ def get_role_stats(ctx: ToolContext, args: dict) -> tuple[dict, str]:
         for h in pack.get("hedges", [])
     ]
     crises = [
-        {"name": c.get("name"), "period": c.get("period"), "result": (c.get("result") or {}).get("display"),
-         "excluded_from_recommendations": c.get("excluded_from_recommendations")}
+        {
+            "name": c.get("name"),
+            "period": c.get("period"),
+            "result": (c.get("result") or {}).get("display"),
+            "excluded_from_recommendations": c.get("excluded_from_recommendations"),
+        }
         for c in pack.get("crises", [])
     ]
     demand = demand_rating(soc)

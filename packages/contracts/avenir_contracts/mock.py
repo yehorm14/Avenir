@@ -5,6 +5,7 @@
 ML artefacts have their own mocks in snapshots/ml/mock/ (Arsenii). Everything here has
 status "mock", so the UI shows "sample data" and the freeze test fails if it is still served.
 """
+
 from __future__ import annotations
 
 import random
@@ -48,9 +49,17 @@ RANGES = {"shortage": (0, 1), "wellbeing": (6.8, 7.8), "stress": (900, 2600), "a
 def _metric(rng: random.Random, key: str) -> Metric:
     lo, hi = RANGES[key]
     v = float(rng.random() < 0.3) if key == "shortage" else round(rng.uniform(lo, hi), 1)
-    return Metric(value=v, unit=CATALOGUE_METRICS[key], as_of="2025", source=MOCK_SOURCE,
-                  granularity="major_group" if key in ("wellbeing", "stress") else "occupation",
-                  confidence="low", flags=["mock"], status="mock", note="Sample data, not a real figure.")
+    return Metric(
+        value=v,
+        unit=CATALOGUE_METRICS[key],
+        as_of="2025",
+        source=MOCK_SOURCE,
+        granularity="major_group" if key in ("wellbeing", "stress") else "occupation",
+        confidence="low",
+        flags=["mock"],
+        status="mock",
+        note="Sample data, not a real figure.",
+    )
 
 
 def build(seed: int = 7, ml: ML | None = None) -> tuple[CatalogueFile, RoutesFile]:
@@ -60,19 +69,34 @@ def build(seed: int = 7, ml: ML | None = None) -> tuple[CatalogueFile, RoutesFil
     entries, routes = [], []
     for o in occs:
         aliases, subjects = CATALOGUE_HINTS.get(o["soc2020"], ([], []))
-        entries.append(CatalogueEntry(
-            soc2020=o["soc2020"], title=o.get("short_title") or o["title"], aliases=aliases,
-            description=f"MOCK description of {o.get('short_title') or o['title']}.",
-            entry_subjects=subjects,  # type: ignore[arg-type]
-            metrics={k: _metric(rng, k) for k in CATALOGUE_METRICS}))
+        entries.append(
+            CatalogueEntry(
+                soc2020=o["soc2020"],
+                title=o.get("short_title") or o["title"],
+                aliases=aliases,
+                description=f"MOCK description of {o.get('short_title') or o['title']}.",
+                entry_subjects=subjects,  # type: ignore[arg-type]
+                metrics={k: _metric(rng, k) for k in CATALOGUE_METRICS},
+            )
+        )
         for kind in ("degree", "graduate_apprenticeship"):
-            routes.append(Route(
-                soc2020=o["soc2020"], nation="scotland", kind=kind,
-                name=f"MOCK {kind.replace('_', ' ')} for {o.get('short_title') or o['title']}",
-                provider="MOCK", entry_requirements="MOCK: e.g. 4 Highers including Maths",
-                url="https://example.org/mock", source=MOCK_SOURCE, verified_by="MOCK"))
-    return (CatalogueFile(generated_at=now, status="mock", entries=entries),
-            RoutesFile(generated_at=now, status="mock", routes=routes))
+            routes.append(
+                Route(
+                    soc2020=o["soc2020"],
+                    nation="scotland",
+                    kind=kind,
+                    name=f"MOCK {kind.replace('_', ' ')} for {o.get('short_title') or o['title']}",
+                    provider="MOCK",
+                    entry_requirements="MOCK: e.g. 4 Highers including Maths",
+                    url="https://example.org/mock",
+                    source=MOCK_SOURCE,
+                    verified_by="MOCK",
+                )
+            )
+    return (
+        CatalogueFile(generated_at=now, status="mock", entries=entries),
+        RoutesFile(generated_at=now, status="mock", routes=routes),
+    )
 
 
 def write(out: Path | None = None) -> Path:

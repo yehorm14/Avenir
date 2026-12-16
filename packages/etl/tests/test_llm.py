@@ -1,4 +1,5 @@
 """LLM explanation adapter: number/notice/wording checks, fallback, env factory. No network."""
+
 from __future__ import annotations
 
 import logging
@@ -24,10 +25,7 @@ from avenir_contracts.models import (
 from avenir_contracts.ports import TemplateExplanation
 
 NOTICE = FLAG_TEXT["covid_year"]
-GOOD = (
-    "Architects are worth exploring. Median pay is £56,914 a year. "
-    f"{NOTICE}"
-)
+GOOD = f"Architects are worth exploring. Median pay is £56,914 a year. {NOTICE}"
 
 
 def _cs(score: float) -> ComponentScore:
@@ -36,16 +34,20 @@ def _cs(score: float) -> ComponentScore:
 
 def _rec(notices: list[str] | None = None) -> RecommendationOut:
     pay = Metric(value=56914.3, unit="gbp_per_year", as_of="2025", source="ashe", confidence="high")
-    career = Career(soc2020="2451", title="Architect", official_title="Architects",
-                    metrics={"pay_median": pay})
-    comps = Components(fit=_cs(80), expected_return=_cs(70), market_risk=_cs(30),
-                       disruption_risk=_cs(20), risk=_cs(25))
-    pick = Pick(tier="ambitious", career=career, components=comps, vs_first_idea={},
-                reasons=["Median pay £56,914 a year (ASHE 2025)."])
+    career = Career(soc2020="2451", title="Architect", official_title="Architects", metrics={"pay_median": pay})
+    comps = Components(fit=_cs(80), expected_return=_cs(70), market_risk=_cs(30), disruption_risk=_cs(20), risk=_cs(25))
+    pick = Pick(
+        tier="ambitious", career=career, components=comps, vs_first_idea={}, reasons=["Median pay £56,914 a year (ASHE 2025)."]
+    )
     return RecommendationOut(
-        first_idea=None, first_idea_components=None, picks=[pick], hedge=None, roadmap=None,
+        first_idea=None,
+        first_idea_components=None,
+        picks=[pick],
+        hedge=None,
+        roadmap=None,
         notices=[NOTICE] if notices is None else notices,
-        explanation=Explanation(text="template", ai_written=False))
+        explanation=Explanation(text="template", ai_written=False),
+    )
 
 
 class _Resp:
@@ -66,6 +68,7 @@ def _patch_post(monkeypatch, content: str | None, calls: list | None = None, sta
         if calls is not None:
             calls.append({"url": url, "headers": headers, "json": json, "timeout": timeout})
         return _Resp(content, status)
+
     monkeypatch.setattr(requests, "post", fake)
 
 
@@ -75,16 +78,20 @@ def _is_template(exp: Explanation, rec: RecommendationOut) -> bool:
 
 # ---------- normalisation ----------
 
-@pytest.mark.parametrize("text,expected", [
-    ("£56,914", {"56914"}),
-    ("56914.0", {"56914"}),
-    ("0.350", {"0.35"}),
-    ("+1.2%", {"1.2"}),
-    ("-3.5%", {"-3.5"}),
-    ("in 2025 about 12", {"2025", "12"}),
-    ("2020-21", {"2020", "21"}),
-    ("ends £56,914.", {"56914"}),
-])
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("£56,914", {"56914"}),
+        ("56914.0", {"56914"}),
+        ("0.350", {"0.35"}),
+        ("+1.2%", {"1.2"}),
+        ("-3.5%", {"-3.5"}),
+        ("in 2025 about 12", {"2025", "12"}),
+        ("2020-21", {"2020", "21"}),
+        ("ends £56,914.", {"56914"}),
+    ],
+)
 def test_numbers_in_normalises(text, expected):
     assert numbers_in(text) == expected
 
@@ -105,13 +112,13 @@ def test_allowed_numbers_percent_for_small_values():
 
 def test_allowed_numbers_ignores_bool():
     rec = _rec()
-    rec.picks[0].career.metrics["x"] = Metric(value=1.0, unit="count", source="s", confidence="low",
-                                              extra={"flag": True})
+    rec.picks[0].career.metrics["x"] = Metric(value=1.0, unit="count", source="s", confidence="low", extra={"flag": True})
     assert "True" not in allowed_numbers(rec)
     assert "True" not in numbers_in("True")
 
 
 # ---------- explain ----------
+
 
 def test_good_text_is_accepted(monkeypatch):
     calls: list = []
@@ -160,6 +167,7 @@ def test_bad_json_falls_back(monkeypatch):
 
         def json(self):
             raise ValueError("no json")
+
     monkeypatch.setattr(requests, "post", lambda *a, **k: Bad())
     rec = _rec()
     assert _is_template(_writer().explain(rec), rec)
@@ -171,6 +179,7 @@ def test_timeout_falls_back_within_budget(monkeypatch):
     def fake(url, headers=None, json=None, timeout=None):
         timeouts.append(timeout)
         raise requests.Timeout("slow")
+
     monkeypatch.setattr(requests, "post", fake)
     rec = _rec()
     assert _is_template(_writer(timeout=3.0).explain(rec), rec)
@@ -194,6 +203,7 @@ def test_no_retry_when_budget_spent(monkeypatch):
         calls.append(timeout)
         clock.now += 2.9
         raise requests.ConnectionError("down")
+
     monkeypatch.setattr(requests, "post", fake)
     rec = _rec()
     assert _is_template(_writer(timeout=3.0, clock=clock).explain(rec), rec)
@@ -208,11 +218,13 @@ def test_retry_after_transient_error(monkeypatch):
         if isinstance(r, Exception):
             raise r
         return r
+
     monkeypatch.setattr(requests, "post", fake)
     assert _writer().explain(_rec()).ai_written is True
 
 
 # ---------- env factory ----------
+
 
 def _never_called(*a, **k):
     raise AssertionError("network must not be called")
@@ -251,12 +263,14 @@ def test_env_reads_os_environ(monkeypatch):
 
 # ---------- hard deadline, breaker, logging ----------
 
+
 def test_slow_server_is_cut_off_at_the_deadline_in_real_time(monkeypatch):
     release = threading.Event()
 
     def blocking(*a, **k):  # a server that drips forever and ignores the requests timeout
         release.wait(5)
         return _Resp(GOOD)
+
     monkeypatch.setattr(requests, "post", blocking)
     rec = _rec()
     try:
@@ -269,13 +283,16 @@ def test_slow_server_is_cut_off_at_the_deadline_in_real_time(monkeypatch):
     assert _is_template(exp, rec)
 
 
-@pytest.mark.parametrize(("failure", "attempts"), [
-    (requests.Timeout("slow"), 2),
-    (requests.ConnectionError("down"), 2),
-    (_Resp(GOOD, 401), 1),
-    (_Resp(GOOD, 403), 1),
-    (_Resp(GOOD, 429), 1),
-])
+@pytest.mark.parametrize(
+    ("failure", "attempts"),
+    [
+        (requests.Timeout("slow"), 2),
+        (requests.ConnectionError("down"), 2),
+        (_Resp(GOOD, 401), 1),
+        (_Resp(GOOD, 403), 1),
+        (_Resp(GOOD, 429), 1),
+    ],
+)
 def test_breaker_skips_network_for_60s_then_retries(monkeypatch, failure, attempts):
     clock = _Clock()
     seq = [failure] * attempts + [_Resp(GOOD)]
@@ -287,6 +304,7 @@ def test_breaker_skips_network_for_60s_then_retries(monkeypatch, failure, attemp
         if isinstance(r, Exception):
             raise r
         return r
+
     monkeypatch.setattr(requests, "post", fake)
     w = _writer(clock=clock)
     rec = _rec()
@@ -311,6 +329,7 @@ def test_timeout_then_5xx_still_opens_breaker(monkeypatch):
         if isinstance(r, Exception):
             raise r
         return r
+
     monkeypatch.setattr(requests, "post", fake)
     w = _writer(clock=clock)
     w.explain(_rec())
@@ -326,6 +345,7 @@ def test_5xx_alone_retries_but_does_not_open_breaker(monkeypatch):
     def fake(url, headers=None, json=None, timeout=None):
         calls.append(timeout)
         return _Resp(GOOD, 503)
+
     monkeypatch.setattr(requests, "post", fake)
     w = _writer(clock=clock)
     w.explain(_rec())
@@ -340,6 +360,7 @@ def test_no_retry_on_401(monkeypatch):
     def fake(url, headers=None, json=None, timeout=None):
         calls.append(timeout)
         return _Resp(GOOD, 401)
+
     monkeypatch.setattr(requests, "post", fake)
     rec = _rec()
     assert _is_template(_writer().explain(rec), rec)
@@ -359,11 +380,14 @@ def test_logs_never_contain_secrets_or_text(monkeypatch, caplog):
         assert forbidden not in caplog.text
 
 
-@pytest.mark.parametrize(("content", "reason"), [
-    (GOOD.replace("£56,914", "£57,000"), "number check"),
-    ("Architects are worth exploring. Median pay is £56,914 a year.", "notice check"),
-    (GOOD + " You should wait.", "wording check"),
-])
+@pytest.mark.parametrize(
+    ("content", "reason"),
+    [
+        (GOOD.replace("£56,914", "£57,000"), "number check"),
+        ("Architects are worth exploring. Median pay is £56,914 a year.", "notice check"),
+        (GOOD + " You should wait.", "wording check"),
+    ],
+)
 def test_check_failures_are_logged_by_reason_only(monkeypatch, caplog, content, reason):
     _patch_post(monkeypatch, content)
     with caplog.at_level(logging.INFO, logger=llm_writer.log.name):
@@ -374,17 +398,21 @@ def test_check_failures_are_logged_by_reason_only(monkeypatch, caplog, content, 
 
 # ---------- numbers written as words ----------
 
-@pytest.mark.parametrize("phrase", [
-    "about fifty-seven thousand pounds a year",
-    "pay could double by twenty thirty",
-    "Pay could Double soon",
-    "roughly half of roles",
-    "a hundred openings",
-    "twice the average",
-    "three openings",
-    "about a dozen employers",
-    "Nineteen employers",
-])
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "about fifty-seven thousand pounds a year",
+        "pay could double by twenty thirty",
+        "Pay could Double soon",
+        "roughly half of roles",
+        "a hundred openings",
+        "twice the average",
+        "three openings",
+        "about a dozen employers",
+        "Nineteen employers",
+    ],
+)
 def test_numbers_in_words_fall_back(monkeypatch, phrase):
     _patch_post(monkeypatch, GOOD + f" {phrase}.")
     rec = _rec()

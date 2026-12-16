@@ -60,9 +60,7 @@ def summaries(evidence: ML, curated: list[dict]) -> list[dict]:
         {
             "soc": occupation["soc2020"],
             "title": context.get(occupation["soc2020"], {}).get("title", occupation["title"]),
-            "sector": context.get(occupation["soc2020"], {}).get(
-                "sector", SOC_SECTORS[occupation["soc2020"][0]]
-            ),
+            "sector": context.get(occupation["soc2020"], {}).get("sector", SOC_SECTORS[occupation["soc2020"][0]]),
             "pay": occupation["metrics"]["pay_median"],
             "jobs": jobs_observation(evidence, occupation),
             "match_supported": occupation["in_demo_set"],

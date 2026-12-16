@@ -1,4 +1,5 @@
 """Reasons and notices: template sentences built only from numbers in the data. Pure, no I/O."""
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -45,9 +46,7 @@ def pick_reasons(tier: PickTier, career: Career, comps: Components) -> list[str]
 
     exp = _usable(career, "exposure")
     if exp is not None:
-        out.append(
-            f"GenAI exposure (research estimate): {exp.value:.2f} on a 0 to 1 scale, {exp.confidence} confidence."
-        )
+        out.append(f"GenAI exposure (research estimate): {exp.value:.2f} on a 0 to 1 scale, {exp.confidence} confidence.")
     return out
 
 

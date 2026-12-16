@@ -64,7 +64,23 @@ bash scripts/setup.sh
 node scripts/run-app.mjs --production   # http://127.0.0.1:4175
 ```
 
-Needs Python 3.12+ and Node 20+. No keys required; optional settings are in `.env.example`. Docker and Render: [docs/DEPLOY.md](docs/DEPLOY.md).
+Needs Python 3.12+ and Node 20+. If `python3` is older than 3.12, point setup at a newer one: `AVENIR_SETUP_PYTHON=/path/to/python3.12 bash scripts/setup.sh` (or install one with [uv](https://docs.astral.sh/uv/): `uv python install 3.12`, then pass the path `uv python find 3.12` prints).
+
+Ports: the production launcher serves everything on 4175. Development mode (`node scripts/run-app.mjs` without `--production`, or `npm --prefix apps/web run dev` plus `npm --prefix apps/web run api`) runs Vite on 4175 and the assembled API on 8015, which Vite proxies. `make run` is different: it starts only the standalone `/api/v1` API (`services/api`) on 8000, without the web app or the experience routes.
+
+No keys required; optional settings are in `.env.example`. Docker and Render: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Updating dependencies
+
+Python versions are locked in `uv.lock` (with hashes) and installed with pip by `scripts/install-python-deps.sh`, which setup, CI and both Dockerfiles use ([ADR-006](docs/decisions/ADR-006-uv-lock-for-python-dependencies.md)). With [uv](https://docs.astral.sh/uv/) 0.11.32 installed:
+
+```sh
+uv lock --upgrade-package fastapi   # update one package (or: uv lock --upgrade)
+uv lock                              # after editing pyproject.toml
+bash scripts/install-python-deps.sh .venv/bin/python dev data
+```
+
+Commit `uv.lock`. CI fails if it does not match `pyproject.toml`. Dependabot opens weekly PRs for `uv.lock` and `apps/web/package-lock.json`. The heavy ML matcher dependencies are an optional extra: `bash scripts/install-python-deps.sh .venv/bin/python dev data matcher`.
 
 ## Tests
 

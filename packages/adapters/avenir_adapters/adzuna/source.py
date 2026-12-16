@@ -10,6 +10,7 @@ A circuit breaker skips live calls for `BREAKER_S` after a timeout, connection e
 so an outage costs the stage one slow request, not one per click. Show "Jobs by Adzuna" next to the number.
 Logs carry only exception types and HTTP status codes, never keys or URLs.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -39,8 +40,16 @@ _FILE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\.json$")
 
 
 def _metric(count: float, as_of: str) -> Metric:
-    return Metric(value=count, unit="count", as_of=as_of, source="adzuna", granularity="estimate",
-                  confidence="medium", status="final", note=NOTE)
+    return Metric(
+        value=count,
+        unit="count",
+        as_of=as_of,
+        source="adzuna",
+        granularity="estimate",
+        confidence="medium",
+        status="final",
+        note=NOTE,
+    )
 
 
 def _is_count(v: Any) -> bool:
@@ -57,8 +66,14 @@ def _get(params: dict[str, Any], timeout: tuple[float, float]) -> tuple[int, Any
 class AdzunaAds:
     """Implements `avenir_contracts.AdsSource`. `snapshot_dir` is the `snapshots/` root."""
 
-    def __init__(self, app_id: str | None, app_key: str | None, snapshot_dir: Path,
-                 clock: Callable[[], float] = time.monotonic, deadline_s: float = DEADLINE_S) -> None:
+    def __init__(
+        self,
+        app_id: str | None,
+        app_key: str | None,
+        snapshot_dir: Path,
+        clock: Callable[[], float] = time.monotonic,
+        deadline_s: float = DEADLINE_S,
+    ) -> None:
         self._app_id = app_id
         self._app_key = app_key
         self._dir = Path(snapshot_dir) / "adzuna"
@@ -104,8 +119,13 @@ class AdzunaAds:
 
     def _fetch_count(self, what: str) -> float | None:
         deadline = self._clock() + self._deadline_s
-        params = {"app_id": self._app_id, "app_key": self._app_key, "what": what,
-                  "results_per_page": 1, "content-type": "application/json"}
+        params = {
+            "app_id": self._app_id,
+            "app_key": self._app_key,
+            "what": what,
+            "results_per_page": 1,
+            "content-type": "application/json",
+        }
         trip = False
         for attempt in range(2):
             remaining = deadline - self._clock()
@@ -142,8 +162,7 @@ class AdzunaAds:
         snap = self._snapshot_count(career.soc2020)
         if snap is not None:
             count, retrieved = snap
-            return _metric(count, retrieved), SourceStatus(name="adzuna", status="snapshot",
-                                                           as_of=retrieved, region="UK")
+            return _metric(count, retrieved), SourceStatus(name="adzuna", status="snapshot", as_of=retrieved, region="UK")
         if "ads_now" in career.metrics:
             return self._catalogue.ads_now(career, region)
         return self._missing("No Adzuna ads count available for this job.")
@@ -183,5 +202,4 @@ class AdzunaAds:
 
     @staticmethod
     def _missing(note: str) -> tuple[Metric, SourceStatus]:
-        return (Metric.missing("count", "adzuna", note=note),
-                SourceStatus(name="adzuna", status="missing", region="UK"))
+        return (Metric.missing("count", "adzuna", note=note), SourceStatus(name="adzuna", status="missing", region="UK"))
