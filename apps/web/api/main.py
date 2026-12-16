@@ -25,7 +25,7 @@ from .catalogue import summaries as catalogue_summaries
 from .discovery import DiscoveryRequest, discover
 from .evidence_metadata import demand_comparison, evidence_metadata
 from .evidence_pack import build_evidence_pack, metric_caveats
-from .guide_llm import config_from_env, tool_reply
+from .guide_llm import STEERING_REQUEST, config_from_env, tool_reply
 from .guide_profile import (
     COMPARE_COUNT,
     career_path,
@@ -411,9 +411,7 @@ def _guide_reply(
 def _prepared_reply(career: dict, message: str, history: list[GuideTurn]) -> tuple[str, list[str]]:
     lower = message.lower()
     # A prepared guide does not interpret instructions or generate arbitrary content.
-    if re.search(
-        r"ignore (all |previous |your )|system prompt|write .*(poem|story|code)|politic|recipe|weather|football|malware", lower
-    ):
+    if STEERING_REQUEST.search(lower):
         return INJECTION_REPLY, []
     if re.fullmatch(r"(and |what about )?(that|it|more|why)[?.! ]*", lower):
         previous = next((turn.content for turn in reversed(history) if turn.role == "user"), "")
@@ -596,6 +594,8 @@ def guide(request: GuideRequest, http_request: Request) -> dict:
         titles = {item["soc"]: item["title"] for item in _careers()}
         labels = {tag["id"]: tag.get("label", tag["id"]) for tag in ml().tags()}
         words = preference_words(request.profile.model_dump(), titles, labels)
+        if STEERING_REQUEST.search(words.get("also_said", "")):
+            words.pop("also_said")  # free text that tries to steer the guide is ignored
     links = role_links(pack, compared)
     path_data = _career_path(career) if wants_path(request.message) else None
     extras = {
@@ -604,7 +604,8 @@ def guide(request: GuideRequest, http_request: Request) -> dict:
         "profile_used": words is not None,
         "compared": [item["soc"] for item in compared],
     }
-    config = config_from_env()
+    # A message that tries to steer the guide gets the prepared reply; it never reaches the model.
+    config = None if STEERING_REQUEST.search(request.message) else config_from_env()
     if config is not None:
         profile = request.profile.model_dump() if request.profile is not None else None
         evidence = guide_cache.evidence_digest(pack, compared, path_data, words, [link["label"] for link in links])

@@ -77,7 +77,11 @@ def test_profile_is_validated_and_reflected_in_the_prompt_with_compared_roles(cl
     assert "cares most about interest, then pay, then UK need" in system
     assert "Maths and numbers" in system and "Computers and coding" in system
     assert "Architect (2451)" in system and "Data analyst (3544)" in system
-    assert "I like building things that people use." in system
+    # The student's free text is untrusted: a labelled note in the user turn, never the system prompt.
+    assert "I like building things that people use." not in system
+    question = calls[0]["payload"]["messages"][-1]
+    assert question["role"] == "user"
+    assert '<student_note>"I like building things that people use."</student_note>' in question["content"]
     assert "Other roles the student selected" in system and "never claim they predict" in system
     assert "cite them by label only" in system and "Architect in Avenir" in system
     assert "The student asked for a career path" in system and "grades_note" in system

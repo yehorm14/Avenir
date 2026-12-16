@@ -7,9 +7,10 @@ route in the `{ok, data, error, meta}` envelope, so raw bytes would not survive 
 Keys: `GEMINI_API_KEY`, then `GEMINI_API_KEY_2`, then `LLM_API_KEY` when `LLM_BASE_URL` points at
 generativelanguage.googleapis.com. The key is sent in the `x-goog-api-key` header (never in the URL) and is
 never logged or returned; logs name only the environment variable. A key that hits a quota (429) or is
-rejected (401/403) is skipped for the rest of the process (a per-minute limit for 60 s), and the next key is
-tried. Model: `TTS_MODEL` (default `gemini-3.8-flash-tts`), falling back once to `gemini-2.5-flash-preview-tts`
-on 404, 5xx or when every key is out of quota for the first model. 20 s total deadline.
+rejected (401/403) is skipped for an hour (a per-minute limit for 60 s), and the next key is tried. Speech
+model calls also count against a global budget (`budget.py`, `TTS_BUDGET_PER_MINUTE` / `TTS_BUDGET_PER_DAY`).
+Model: `TTS_MODEL` (default `gemini-3.8-flash-tts`), falling back once to `gemini-2.5-flash-preview-tts` on 404,
+5xx or when every key is out of quota for the first model. 20 s total deadline.
 
 Audio is cached in memory (LRU, 64 entries) and on disk (`TTS_CACHE_DIR`, default `data/cache/tts/`, which
 writes its own `.gitignore`), keyed by sha256 of (model, voice, cleaned text), so rehearsed answers replay with
@@ -37,7 +38,7 @@ from pydantic import BaseModel, Field
 
 from avenir_adapters._deadline import DeadlineExceeded, call_with_deadline
 
-from . import rate_limit
+from . import budget, rate_limit
 
 log = logging.getLogger(__name__)
 
@@ -49,6 +50,9 @@ MAX_TEXT = 1500
 DEADLINE_S = 20.0
 MEMORY_ENTRIES = 64
 MINUTE_COOLDOWN_S = 60.0
+# A daily quota or a rejected key is retried after an hour, not never: quotas reset once a day and a key can be
+# fixed without a restart, so read-aloud comes back on its own. At most ~24 wasted calls per key per day.
+DAILY_COOLDOWN_S = 3600.0
 PCM_RATE = 24000
 KEY_VARS = ("GEMINI_API_KEY", "GEMINI_API_KEY_2")
 QUOTA_NOTE = "Gemini TTS free tier: 10 requests/day per key; cached replays are free"
@@ -285,6 +289,8 @@ def synthesise(text: str, voice: str = "Kore", before_synthesis=None) -> tuple[b
                 raise Unavailable("timeout")
             if _is_blocked(name, model, time.monotonic()):
                 continue
+            if not budget.spend("tts"):
+                raise Unavailable("budget_used")
             try:
                 status, body, text_body = call_with_deadline(_post, remaining, url, key, payload, remaining)
             except (DeadlineExceeded, requests.Timeout):
@@ -305,12 +311,12 @@ def synthesise(text: str, voice: str = "Kore", before_synthesis=None) -> tuple[b
                 return audio, model, False
             if status == 429:
                 daily = "perday" in text_body.lower().replace(" ", "").replace("_", "")
-                _block(name, model, float("inf") if daily else MINUTE_COOLDOWN_S)
+                _block(name, model, DAILY_COOLDOWN_S if daily else MINUTE_COOLDOWN_S)
                 log.warning("tts: %s rate limited for %s (%s)", name, model, "daily quota" if daily else "per minute")
                 reason = "daily_quota_used" if daily else "rate_limited"
                 continue
             if status in (401, 403):
-                _block(name, "*", float("inf"))
+                _block(name, "*", DAILY_COOLDOWN_S)
                 log.warning("tts: %s rejected (HTTP %s)", name, status)
                 reason = "key_rejected"
                 continue
