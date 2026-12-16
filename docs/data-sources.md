@@ -15,7 +15,7 @@
 | Occupations in Demand 2025 | Script: `scripts/fetch/oid_demand.py` | Explore Education Statistics | Covers the UK, not just England (see below) |
 | Adzuna | Script on a laptop, keys in `.env` | `make adzuna` | Not needed on the cluster |
 
-Then `make data-check` on both machines and compare `data/manifest.lock.json`.
+Then run `make data-check` on each machine: it compares the files on disk with the checksums committed in `data/manifest.lock.json` and fails on a changed, missing, unlisted or partially downloaded file (a source with no files is only reported, or fails with `--strict`, while the lock lists none for it; once the lock lists files, a machine without them fails). After fetching new data on purpose, run `make data-lock` on the machine with the complete download and commit the updated lock.
 
 ## What changed from the spec after checking
 
