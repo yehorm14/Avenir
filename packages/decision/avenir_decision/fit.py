@@ -24,6 +24,8 @@ HEAD_START_SHARE = 0.2
 NEUTRAL_FIT = 50.0
 # Three or more interests give high fit confidence; one or two give medium.
 HIGH_CONFIDENCE_MIN_INTERESTS = 3
+# A career with no listed entry subjects asks for nothing, so every student has the full head start.
+NO_SUBJECTS_HEAD_START = 1.0
 
 
 def head_start(profile: ProfileIn, career: Career) -> float:
@@ -33,7 +35,7 @@ def head_start(profile: ProfileIn, career: Career) -> float:
     No entry subjects gives 1.0.
     """
     if not career.entry_subjects:
-        return 1.0
+        return NO_SUBJECTS_HEAD_START
     best: dict[str, float] = {}
     for q in profile.qualifications:
         credit = FULL_CREDIT if q.level in _FULL else HALF_CREDIT
