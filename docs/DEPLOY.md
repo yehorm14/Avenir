@@ -6,7 +6,7 @@
 
 ## Publishing the public demo
 
-No hosted URL is verified yet, so the README does not link one. To publish it:
+The public demo runs at https://avenir-zm41.onrender.com (Render free plan, deployed from `render.yaml` on 16 Dec 2026 and checked with the steps below). To publish another copy:
 
 1. Deploy the Render blueprint ([render.yaml](../render.yaml)); no secrets or API keys are needed. The free plan sleeps when idle, so the first request can take a minute.
 2. Check the deployed URL with `curl -fsS "$DEMO_URL/health"`, then open it signed out in a private window and complete the example: **Use Amira’s example profile**, then the matches, the evidence comparison and **My plan**, then **Start a fresh session**. Set `DEMO_URL` to your own service URL; do not commit placeholders as if they were live.
