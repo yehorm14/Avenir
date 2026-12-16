@@ -103,8 +103,8 @@ job loss, graduate salaries and "you should". Configuration uses the LLM
 writer's variables, `LLM_ENABLED`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`
 (OpenAI-compatible chat completions), or `ANTHROPIC_API_KEY` with
 `LLM_BASE_URL` empty for the Anthropic Messages API (`LLM_MODEL` or
-`claude-sonnet-5-5`, 600 output tokens). The repo-root `.env` is loaded at app
-start by the adapter registry without overriding real environment variables.
+`claude-sonnet-5-5`, 600 output tokens). Outside Docker, the repo-root `.env` is loaded on
+the first adapter call by the adapter registry without overriding real environment variables.
 Before a reply is accepted, every number in it must appear in the pack's
 `allowed_numbers`, it must avoid the banned phrases ("you should", "don't",
 "guarantee", "will earn", "probability"), be non-empty and be under 1,200

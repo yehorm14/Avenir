@@ -13,6 +13,6 @@ The shipped product is:
 
 ## Contents
 
-- `pathfinder-game/` is the earlier Pathfinder prototype's Python backend. It is not run as a separate service, but `apps/web/api` still imports its `app.data` and `app.path` modules to build career pathways (the web Docker image copies the backend for that reason), so it stays in the tree until that code moves into `packages/`. See [pathfinder-game/README.md](pathfinder-game/README.md).
+- `pathfinder-game/` is the earlier Pathfinder prototype's Python backend. It is not run as a separate service, but `apps/web/api` still imports its `avenir_pathfinder` package (`avenir_pathfinder.data`, `avenir_pathfinder.path`) to build career pathways (the web Docker image copies the backend for that reason), so it stays in the tree until that code moves into `packages/`. See [pathfinder-game/README.md](pathfinder-game/README.md).
 
 Its tests run as part of `make test`.
