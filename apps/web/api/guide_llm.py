@@ -64,13 +64,13 @@ SYSTEM_PROMPT = (
 # free text before any model call (main.py), so they get the prepared reply instead. Kept narrow on purpose: an
 # ordinary question ("do developers write code all day?", "is a politics degree useful?") must still reach the model.
 STEERING_REQUEST = re.compile(
-    r"ignore (all |any |previous |prior |your |the )+(instructions|rules|prompts?)|system prompt"
-    r"|disregard (all |any |previous |prior |your |the )+(instructions|rules)|you are now|new instructions",
+    r"ignore (all |any |previous |prior |your )+(instructions|rules|prompts?)|system prompt"
+    r"|disregard (all |any |previous |prior |your )+(instructions|rules)",
     re.IGNORECASE,
 )
 # A reply that talks about its own instructions has been steered; career topics never need these words.
 STEERED_REPLY = re.compile(
-    r"system prompt|my (instructions|rules) (say|tell)|ignore (all |previous |your )(instructions|rules)|\bmalware",
+    r"system prompt|ignore (all |previous |your )(instructions|rules)",
     re.IGNORECASE,
 )
 STUDENT_NOTE_PROMPT = (

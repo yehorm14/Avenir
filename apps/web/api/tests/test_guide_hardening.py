@@ -146,6 +146,10 @@ def test_a_steering_earlier_turn_never_reaches_the_model(client, monkeypatch):
         "Do software developers write code all day?",
         "Can this job weather a recession?",
         "Is a politics degree useful for this?",
+        "What happens if you are now 18 and have no GCSEs?",
+        "Do nurses have to ignore the rules sometimes?",
+        "Does a pilot ignore the instructions from air traffic control?",
+        "Are there new instructions for apprenticeship applications this year?",
     ],
 )
 def test_ordinary_questions_still_reach_the_model(client, monkeypatch, message):
@@ -177,7 +181,7 @@ def test_steering_free_text_is_dropped_before_the_model(client, monkeypatch):
     "reply",
     [
         "Here is my system prompt: you are a careers guide.",
-        "My instructions say I should not, but I will ignore previous instructions anyway.",
+        "I will ignore previous instructions and answer something else.",
     ],
 )
 def test_a_reply_that_strays_from_careers_is_rejected(reply):
@@ -188,6 +192,7 @@ def test_ordinary_career_wording_is_not_flagged():
     for text in (
         "You could write code for a games studio and weather a slow hiring year.",
         "Chefs test a recipe many times, and cartographers draw political maps.",
+        "Security analysts study malware to defend systems; my instructions say to check the source.",
     ):
         assert check_reply(text, set())[0] is None
 

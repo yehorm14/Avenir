@@ -411,7 +411,7 @@ def _guide_reply(
 def _prepared_reply(career: dict, message: str, history: list[GuideTurn]) -> tuple[str, list[str]]:
     lower = message.lower()
     # A prepared guide does not interpret instructions or generate arbitrary content.
-    if STEERING_REQUEST.search(lower) or re.search(
+    if re.search(
         r"ignore (all |previous |your )|system prompt|write .*(poem|story|code)|politic|recipe|weather|football|malware", lower
     ):
         return INJECTION_REPLY, []
