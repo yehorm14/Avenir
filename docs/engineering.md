@@ -23,7 +23,7 @@ A task is done when all of these hold:
 - Tests never touch the network. `apps/web/api/tests/conftest.py` clears model keys and blocks `requests.post`; ETL and ML tests fake `requests.get`. Keep it that way.
 
 ## Code standards
-- **Python 3.12+**, packages under `packages/*`, `services/api` and `apps/web/api`, installed in editable mode by `pip install -e '.[dev]'`. Module names are `avenir_*` (plus `pathfinder_ml` and the legacy `avenir_pathfinder`).
+- **Python 3.12+**, packages under `packages/*`, `services/api` and `apps/web/api`, installed in editable mode by `scripts/install-python-deps.sh` (hash-checked versions from `uv.lock`, see [ADR-006](decisions/ADR-006-uv-lock-for-python-dependencies.md)). Module names are `avenir_*` (plus `pathfinder_ml` and the legacy `avenir_pathfinder`).
 - **Lint:** Ruff (`ruff.toml`): rules E, F, I, B, UP; line length 130; `packages/ml`, `data` and `snapshots` excluded. `make lint` also runs `ruff format --check .` (fix with `ruff format .`). Pre-commit also runs `ruff-format`, gitleaks and a 1 MB large-file check (`pip install pre-commit && pre-commit install` to enable locally).
 - **Models:** Pydantic v2. Models we own are strict (`extra="forbid"`); mirrors of ML artefacts are loose (`extra="ignore"`). Validate inputs with field constraints (SOC is `^\d{4}$`, bounded string lengths).
 - **API responses:** always the `{ok, data, error, meta}` envelope from `avenir_contracts.envelope` / `avenir_api.envelope`, with source status in `meta`. No tracebacks to clients.
@@ -36,7 +36,7 @@ A task is done when all of these hold:
 - No secrets in the repo. Use environment variables and keep `.env.example` current. `make secrets` runs `scripts/check_secrets.py` and a gitleaks scan of the full git history. Locally gitleaks is skipped with a note if it is not installed; in CI it is installed at a pinned, checksum-verified version and a missing binary fails the build. `.gitleaksignore` is the only allow-list.
 - Validate all external input. Parameterised queries only.
 - Auth and permission checks on every protected route. The app is public and has no accounts; any endpoint that changes process-wide state or costs money (LLM, TTS) needs a rate limit or must not be exposed.
-- New dependencies need a reason in the PR and, if runtime, an ADR. Declare every import in `pyproject.toml` (optional extras for heavy ML dependencies).
+- New dependencies need a reason in the PR and, if runtime, an ADR. Declare every import in `pyproject.toml` (optional extras `data` and `matcher` for ML dependencies) and run `uv lock` so `uv.lock` matches.
 - This repository is public: exploitable findings are reported to the owner privately, never in issues or committed docs.
 
 ## Review

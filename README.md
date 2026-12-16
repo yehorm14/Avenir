@@ -70,6 +70,18 @@ Ports: the production launcher serves everything on 4175. Development mode (`nod
 
 No keys required; optional settings are in `.env.example`. Docker and Render: [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Updating dependencies
+
+Python versions are locked in `uv.lock` (with hashes) and installed with pip by `scripts/install-python-deps.sh`, which setup, CI and both Dockerfiles use ([ADR-006](docs/decisions/ADR-006-uv-lock-for-python-dependencies.md)). With [uv](https://docs.astral.sh/uv/) 0.11.32 installed:
+
+```sh
+uv lock --upgrade-package fastapi   # update one package (or: uv lock --upgrade)
+uv lock                              # after editing pyproject.toml
+bash scripts/install-python-deps.sh .venv/bin/python dev data
+```
+
+Commit `uv.lock`. CI fails if it does not match `pyproject.toml`. Dependabot opens weekly PRs for `uv.lock` and `apps/web/package-lock.json`. The heavy ML matcher dependencies are an optional extra: `bash scripts/install-python-deps.sh .venv/bin/python dev data matcher`.
+
 ## Tests
 
 Run `make check` for Python and Node tests, lint, the production build and the secret scan. CI also runs the signed-out career journey in Chromium. After local setup and a production build, run it with:

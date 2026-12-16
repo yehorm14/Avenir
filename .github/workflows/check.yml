@@ -31,12 +31,17 @@ jobs:
           echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: "3.13"
+          python-version: "3.12" # same minor version as the Docker images (python:3.12-slim)
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
           package-manager-cache: false
-      - run: python -m pip install -e ".[dev]"
+      - name: Install locked Python dependencies (uv.lock, hash-checked)
+        run: bash scripts/install-python-deps.sh python dev data
+      - name: Check uv.lock matches pyproject.toml
+        run: |
+          python -m pip install -q uv==0.11.32
+          python -m uv lock --check
       - run: npm --prefix apps/web ci
       - run: make check
       - name: Install Chromium for browser tests
