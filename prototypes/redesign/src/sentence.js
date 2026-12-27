@@ -180,7 +180,7 @@ const pages = {
       <div class="toc"><ul></ul><div class="acts">${j.intro ? `<button class="act" data-plan="${j.id}">Plan this career</button>` : ""}<button class="act quiet" data-pick="${j.id}">Compare</button></div></div>
       <div>${parts.join("")}</div></article>`;
     const heads = $$(".q h2");
-    $(".toc ul").innerHTML = heads.map((h, i) => `<li><button data-to="${i}">${h.textContent}</button></li>`).join("");
+    $(".toc ul").innerHTML = heads.map((h, i) => `<li><button data-to="${i}">${esc(h.textContent)}</button></li>`).join("");
     $$("[data-to]").forEach((b) =>
       b.addEventListener("click", () => {
         heads[b.dataset.to].scrollIntoView();
