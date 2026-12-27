@@ -1,0 +1,182 @@
+:root {
+  --ground: #0a5752;
+  --dot: #b9e2d5;
+  --one: #ff8b6a;
+  --two: #ffd97a;
+  --three: #fff;
+  --ink: #06302d;
+  --soft: #47635f;
+  --line: #cfdedb;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: #fff;
+  font: 17px/1.5 Figtree, system-ui, sans-serif;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 640; line-height: 1.12; text-wrap: balance; }
+button, input { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--one); outline-offset: 2px; }
+main:focus { outline: 0; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 9; background: #fff; color: var(--ink); padding: 8px 12px; }
+
+header {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: 72px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 44px;
+}
+header a { text-decoration: none; }
+.brand { font-size: 26px; font-weight: 720; }
+nav { display: flex; gap: 4px; }
+nav a { padding: 10px 14px; border-radius: 99px; }
+nav a:hover { background: #ffffff1f; }
+nav a[aria-current] { background: #fff; color: var(--ink); }
+
+/* The chart keeps its place. Pages open beside it. */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel, 0px); height: 100svh; }
+.field { position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro { position: absolute; z-index: 2; right: 40px; top: 96px; width: min(500px, 40vw); }
+.intro h1 { font-size: clamp(44px, 5vw, 76px); line-height: 1; margin-bottom: 18px; }
+.intro p { font-size: 20px; line-height: 1.4; margin-bottom: 24px; max-width: 24em; }
+.axis { position: absolute; z-index: 2; left: 28px; top: 88px; display: flex; gap: 4px; }
+.axis button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ffffff70;
+  border-radius: 99px;
+  background: none;
+  cursor: pointer;
+}
+.axis button:hover { background: #ffffff1f; }
+.axis button[aria-pressed="true"] { background: var(--dot); border-color: var(--dot); color: var(--ink); }
+.tip {
+  position: absolute;
+  z-index: 4;
+  max-width: 260px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.tip b { display: block; }
+
+.finder { position: relative; display: block; color: var(--ink); }
+.finder input { width: 100%; height: 52px; padding: 0 18px; border: 1px solid var(--soft); border-radius: 10px; background: #fff; }
+.finder input::placeholder { color: var(--soft); opacity: 1; }
+.finder ul {
+  position: absolute;
+  z-index: 8;
+  inset: 56px 0 auto;
+  max-height: 320px;
+  overflow: auto;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 40px #06302d55;
+  list-style: none;
+}
+.finder li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 18px; cursor: pointer; line-height: 1.3; }
+.finder li span + span { flex: none; }
+.finder li:hover, .finder li[aria-selected="true"] { background: var(--dot); }
+
+main { display: none; background: #fff; color: var(--ink); overflow: auto; padding: 40px 44px 56px; }
+.open { --panel: clamp(420px, 40vw, 620px); }
+.open.wide { --panel: clamp(420px, 54vw, 900px); }
+.open main { display: block; }
+.open .intro { display: none; }
+main h1 { font-size: clamp(32px, 3vw, 44px); margin-bottom: 14px; }
+main h2 { font-size: 24px; margin: 44px 0 14px; }
+main p + p { margin-top: 10px; }
+.src { color: var(--soft); font-size: 14px; line-height: 1.45; }
+.big { font-size: clamp(52px, 5vw, 76px); font-weight: 640; line-height: 1; margin: 26px 0 8px; font-variant-numeric: tabular-nums; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.act {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  background: none;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.act:hover { background: #e6f2ee; }
+.act.main { background: var(--ink); color: #fff; }
+.act.main:hover { background: var(--ground); }
+.facts { margin-top: 36px; border-top: 1px solid var(--line); }
+.facts > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.facts dt { font-weight: 600; }
+.facts dd { font-size: 26px; font-weight: 640; line-height: 1.1; text-align: right; }
+.facts .src { grid-column: 1 / -1; }
+.show { text-align: left; padding: 0; border: 0; background: none; font-weight: 400; font-size: 15px; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; display: block; min-height: 28px; }
+main ul, main ol { padding-left: 1.2em; }
+main li + li { margin-top: 8px; }
+.links { list-style: none; padding: 0 !important; }
+.links a { font-weight: 600; }
+.line-box { height: 240px; margin-bottom: 10px; }
+svg text { font-size: 14px; fill: var(--soft); }
+.grid { stroke: var(--line); }
+.line { fill: none; stroke-width: 3; stroke-linejoin: round; }
+.old { stroke-dasharray: 3 5; }
+.l0 { stroke: #e0562f; } .l1 { stroke: #b98300; } .l2 { stroke: var(--ink); }
+.end { stroke: none; }
+.end.l0 { fill: #e0562f; } .end.l1 { fill: #b98300; } .end.l2 { fill: var(--ink); }
+
+.rows { width: 100%; border-collapse: collapse; margin-top: 20px; }
+.rows th, .rows td { text-align: right; padding: 13px 0 13px 14px; border-bottom: 1px solid var(--line); font-weight: 400; font-variant-numeric: tabular-nums; vertical-align: top; }
+.rows th:first-child { text-align: left; padding-left: 0; }
+.rows thead th { font-size: 15px; color: var(--soft); }
+.rows thead button { padding: 6px 0; border: 0; background: none; cursor: pointer; color: inherit; }
+.rows thead [aria-sort] button { color: var(--ink); font-weight: 640; }
+.rows tbody a { font-weight: 600; text-decoration: none; }
+.rows tbody a:hover { text-decoration: underline; }
+.versus td { font-size: 21px; font-weight: 640; }
+.versus thead th { color: var(--ink); font-size: 17px; font-weight: 640; line-height: 1.25; vertical-align: bottom; }
+.versus tbody th { min-width: 130px; }
+.key { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); margin-right: 6px; vertical-align: -1px; }
+.key.k0 { background: var(--one); } .key.k1 { background: var(--two); } .key.k2 { background: #fff; }
+.off { display: block; margin-left: auto; font-size: 14px; font-weight: 400; }
+
+.opts { display: grid; gap: 10px; margin-top: 24px; }
+.opts button { text-align: left; padding: 16px 20px; border: 1px solid var(--soft); border-radius: 12px; background: none; cursor: pointer; line-height: 1.35; }
+.opts button:hover { background: #e6f2ee; }
+.opts button[aria-pressed="true"] { background: var(--dot); border-color: var(--ink); }
+.opts b { display: block; font-size: 19px; }
+.steps { list-style: none; padding: 0 !important; }
+.steps label { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.steps input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ground); }
+.steps :checked + span { color: var(--soft); text-decoration: line-through; }
+
+@media (max-width: 860px) {
+  header { position: static; height: auto; padding: 14px 16px 6px; display: block; }
+  nav { margin: 6px -16px 0; padding: 0 8px; overflow-x: auto; }
+  nav a { flex: none; padding: 10px 11px; }
+  .stage { display: block; height: auto; }
+  .intro { position: static; width: auto; padding: 18px 16px 4px; }
+  .intro h1 { font-size: clamp(40px, 12vw, 56px); margin-bottom: 10px; }
+  .intro p { font-size: 18px; margin-bottom: 16px; }
+  .axis { position: static; padding: 14px 16px 0; }
+  .axis button { padding: 0 14px; }
+  canvas { position: static; display: block; height: 58svh; min-height: 380px; }
+  .open canvas { height: 38svh; min-height: 270px; }
+  main { padding: 28px 16px 48px; overflow: visible; }
+  .rows th, .rows td { padding-left: 8px; }
+  .rows { font-size: 15px; }
+  .versus td { font-size: 17px; }
+  .versus thead th { font-size: 14px; }
+  .versus tbody th { min-width: 84px; }
+}
