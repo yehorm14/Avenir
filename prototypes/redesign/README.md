@@ -18,7 +18,13 @@ Head to head (`versus.html`) was liked best, so three more were built on it:
 | `type.html` | The two job names are the chart. The one ahead gets wider, heavier letters. |
 | `solid.html` | Two crowds of 3D pieces, one per 1,000 workers, rearrange for each figure. |
 
-`solid.html?settled` skips the movement and `?flat` shows the version without WebGL.
+The final mock-up joins `solid.html` and `glass.html`, as asked on 2026-12-28:
+
+| File | What it does |
+|---|---|
+| `final.html` | A block of clear glass slides over four small crowds. The big crowds rearrange to match. |
+
+On `solid.html` and `final.html`, `?settled` skips the movement and `?flat` shows the version without WebGL.
 
 Each has a home page, job list, page for all 412 jobs, comparison, quiz and saved plan. The figures are Avenir's own snapshot. The chatbot, guided conversation, BlackRock page and example profile are not included.
 

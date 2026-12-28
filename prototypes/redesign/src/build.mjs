@@ -11,6 +11,7 @@ const previews = {
   glass: ["Onest", "onest", "100 900"],
   type: ["Anybody", "anybody", "100 900;font-stretch:50% 150%"],
   solid: ["Schibsted Grotesk", "schibsted-grotesk", "400 900"],
+  final: ["Schibsted Grotesk", "schibsted-grotesk", "400 900"],
 };
 const wanted = process.argv.slice(2);
 for (const [name, [family, font, weight]] of Object.entries(previews)) {
