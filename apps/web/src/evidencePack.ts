@@ -105,10 +105,7 @@ function hedgeView(raw: EvidencePackHedge, index: number): HedgeView | null {
         ? `${shown((raw as Record<string, unknown>).pay)} median pay`
         : null),
     trend:
-      text(raw.trend_display) ??
-      (shown((raw as Record<string, unknown>).trend)
-        ? `${shown((raw as Record<string, unknown>).trend)} a year`
-        : null),
+      text(raw.trend_display) ?? shown((raw as Record<string, unknown>).trend),
     evidence: text((raw as Record<string, unknown>).why) ?? text(raw.evidence),
   };
 }

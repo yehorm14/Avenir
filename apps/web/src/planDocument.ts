@@ -135,7 +135,7 @@ export function buildPlanDocument(plan: PlanDocumentInput): string {
               : "";
           const relative =
             key === "demand_trend" && isRelativeDemand(m)
-              ? " Change relative to the typical occupation; not absolute job growth."
+              ? " Change compared with the typical job, not absolute job growth."
               : "";
           const source = m ? plan.sources[m.source] : undefined;
           return `<li><strong>${escape(label)}: ${escape(number)}</strong>${m ? `<br><small>${link(source?.name ?? m.source, source?.url)} · ${escape(m.as_of)} · ${escape(m.status)}${m.confidence ? ` · ${escape(m.confidence)} confidence` : ""}${range}<br>${escape(m.note)}${escape(relative)} ${escape(metricCaveats(m))}</small>` : ""}</li>`;

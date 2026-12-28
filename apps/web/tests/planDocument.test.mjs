@@ -86,7 +86,7 @@ test('export keeps relative demand distinct from absolute growth and carries its
     note: 'Yearly job change relative to the typical occupation.',
   };
   const html = buildPlanDocument(plan);
-  for (const text of ['Employment trend vs typical', '2022-2025', '-2.0% / year', 'relative to the typical occupation', '-5.0% / year', '1.0% / year', 'indicative, not accurate estimates']) {
+  for (const text of ['Employment trend vs typical', '2022-2025', '-2.0% / year', 'compared with the typical job', '-5.0% / year', '1.0% / year', 'indicative, not accurate estimates']) {
     assert.ok(html.includes(text), text);
   }
 });

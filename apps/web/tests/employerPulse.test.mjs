@@ -116,11 +116,11 @@ test("the headline formats real API figures with source, year and status", () =>
   assert.equal(model.status, "ready");
   assert.equal(model.headline.pay, "£56,914");
   assert.equal(model.headline.payLabel, "ONS ASHE · 2025 · provisional");
-  assert.equal(model.headline.trend, "+2.6% / year");
-  assert.equal(model.headline.trendLabel, "Employment trend vs typical");
+  assert.equal(model.headline.trend, "+2.6% a year");
+  assert.equal(model.headline.trendLabel, "Employment trend against the typical job");
   assert.equal(model.headline.priceLabel, "2024/25 prices");
   assert.equal(model.headline.history.length, 2);
-  assert.equal(formatTrend(-0.1468), "-14.7% / year");
+  assert.equal(formatTrend(-0.1468), "-14.7% a year");
   assert.equal(formatTrend(null), null);
   assert.equal(payLabel(metric(1, { flags: [] })), "ONS ASHE · 2025");
 });
@@ -134,7 +134,7 @@ test("the roles list links every role to its job page and names the source of bo
   assert.equal(model.roles[0].href, "#/jobs/2134");
   assert.equal(model.roles[1].href, "#/jobs/2422");
   assert.equal(model.roles[2].pay, "£38,572");
-  assert.equal(model.roles[3].trend, "+23.3% / year");
+  assert.equal(model.roles[3].trend, "+23.3% a year");
   assert.equal(model.roles[3].href, "#/jobs/2433");
   assert.equal(model.roles[3].payLabel, "ONS ASHE · 2025 · provisional");
   assert.equal(

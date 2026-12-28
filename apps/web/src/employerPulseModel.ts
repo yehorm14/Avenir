@@ -301,11 +301,11 @@ export function formatIsoDate(iso: string): string {
   return month ? `${Number(match[3])} ${month} ${match[1]}` : iso;
 }
 
-/** "+2.6% / year" for a fraction-per-year trend. */
+/** "+2.6% a year" for a fraction-per-year trend. */
 export function formatTrend(value: number | null | undefined): string | null {
   return value == null
     ? null
-    : `${value > 0 ? "+" : ""}${(value * 100).toFixed(1)}% / year`;
+    : `${value > 0 ? "+" : ""}${(value * 100).toFixed(1)}% a year`;
 }
 
 /* ---------- Employer view ---------- */
@@ -735,7 +735,7 @@ function trendOf(career: Career) {
     trend: formatTrend(value),
     trendSource: payLabel(trend),
     trendLabel: isRelativeTrend(trend)
-      ? "Employment trend vs typical"
+      ? "Employment trend against the typical job"
       : "Employment trend",
   };
 }

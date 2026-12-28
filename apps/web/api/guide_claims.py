@@ -19,7 +19,7 @@ from avenir_adapters.llm.writer import _canon
 _TOKEN = re.compile(r"(?<![\w.,])(?P<sign>[-+−])?(?P<cur>£)?(?P<int>\d{1,3}(?:,\d{3})+|\d+)(?P<frac>\.\d+)?(?P<pct>%)?")
 _YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
 _PCT_WORD = re.compile(r"^\s*(?:per ?cent|percent)\b", re.IGNORECASE)
-_RELATIVE_TREND = re.compile(r"\b(?:relative to|vs\.?|compared (?:with|to)) (?:the )?typical occupation\b", re.IGNORECASE)
+_RELATIVE_TREND = re.compile(r"\b(?:relative to|vs\.?|compared (?:with|to)) (?:the )?typical (?:occupation|job)\b", re.IGNORECASE)
 _GBP_WORD = re.compile(r"^\s*(?:pounds?|GBP|quid)\b", re.IGNORECASE)
 _JOB_COUNT_WORD = re.compile(r"^\s*(?:full[- ]time\s+)?(?:employee\s+)?(?:jobs|workers|employed|people\s+work)\b", re.IGNORECASE)
 _DATE_PREFIX = r"(?:in|for|since|during|from|to|through|until|by|over|as of|as at|ending)"
@@ -96,7 +96,7 @@ METRIC_LABEL = {
     "employer_pay": "self-reported UK base pay range endpoint",
     "jobs": "employee jobs",
     "trend": "employment trend (a year)",
-    "relative_trend": "employment trend (a year relative to the typical occupation)",
+    "relative_trend": "employment trend (a year compared with the typical job)",
     "exposure": "automation exposure (0-1 research index)",
     "similarity": "skills similarity",
 }
@@ -282,7 +282,7 @@ class FactBook:
             if isinstance(node, str):
                 if metric == "trend" and _RELATIVE_TREND.search(node):
                     metric = "relative_trend"
-                shown = node.split(" (typical occupation", 1)[0]
+                shown = node.split(" (typical job", 1)[0]
                 if metric == "pay" and "; the middle half earn " in shown:
                     shown, pay_band = shown.split("; the middle half earn ", 1)
                     self._walk(pay_band, soc, "pay_band", years or _period(shown))
