@@ -54,22 +54,36 @@ export function PageHeading({
     </header>
   );
 }
+/** A page with nothing to show yet: what is missing and what to do about it. */
+export function Notice({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="notice">
+      <h1>{title}</h1>
+      <p className="intro">{text}</p>
+      <div className="acts">{children}</div>
+    </section>
+  );
+}
 export function NeedChoices({ go }: { go: (p: Page) => void }) {
   return (
-    <div className="empty-state">
-      <h2>Choose a career to plan</h2>
-      <p>Open a dashboard, then select “Build my plan”.</p>
-      <div className="decision-buttons">
-        <button
-          className="button primary"
-          onClick={() => go("computer-science")}
-        >
-          Computer Science
-        </button>
-        <button className="button secondary" onClick={() => go("finance")}>
-          Finance
-        </button>
-      </div>
-    </div>
+    <Notice
+      title="No plan yet"
+      text="Open a subject, then press “Build my plan” on a job."
+    >
+      <button className="act" onClick={() => go("computer-science")}>
+        Computer Science
+      </button>
+      <button className="act quiet" onClick={() => go("finance")}>
+        Finance
+      </button>
+    </Notice>
   );
 }

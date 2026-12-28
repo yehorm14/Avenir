@@ -1,10 +1,10 @@
 .decision-review {
   margin-top: 28px;
   padding: 26px;
-  border: 1px solid #303540;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: #111216;
-  color: #dae0e7;
+  background: var(--canvas);
+  color: var(--foreground);
 }
 
 .decision-review__heading {
@@ -19,13 +19,13 @@
 .decision-review p {
   font-size: 14px;
   line-height: 1.65;
-  color: #acb6c3;
+  color: var(--muted);
 }
 
 .decision-review__table-wrap {
   overflow-x: auto;
-  border-block: 1px solid #303540;
-  scrollbar-color: #647082 #111216;
+  border-block: 1px solid var(--line);
+  scrollbar-color: var(--line) var(--canvas);
 }
 
 .decision-review__table {
@@ -40,7 +40,7 @@
 .decision-review__table td {
   padding: 14px 12px;
   vertical-align: top;
-  border-bottom: 1px solid #292e37;
+  border-bottom: 1px solid var(--line);
 }
 
 .decision-review__table tr > :first-child {
@@ -55,27 +55,27 @@
   width: 20%;
   padding-top: 18px;
   padding-bottom: 18px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .decision-review__table thead th:first-child {
   width: 19%;
-  color: #acb6c3;
+  color: var(--muted);
 }
 
 .decision-review__tier {
   display: block;
   margin-bottom: 8px;
-  color: #acb6c3;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   font-weight: 400;
 }
 
 .decision-review__table button {
   padding: 0;
   text-align: left;
-  color: #9fc1ff;
+  color: var(--foreground);
   font-weight: 550;
   font-size: 14px;
   line-height: 1.5;
@@ -87,19 +87,18 @@
 }
 
 .decision-review__table tbody th {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .decision-review__reference {
-  background: #dae0e705;
+  background: #17181b05;
 }
 
 .decision-review__score {
   display: block;
   font-size: 18px;
   font-weight: 550;
-  font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 
@@ -107,8 +106,8 @@
 .decision-review__confidence,
 .decision-review__direction,
 .decision-review__delta {
-  color: #acb6c3;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -121,7 +120,7 @@
 }
 
 .decision-review__delta {
-  color: #c4cdda;
+  color: var(--foreground);
 }
 
 .decision-review__state {
@@ -132,9 +131,9 @@
   min-height: 40px;
   margin-top: 12px;
   padding: 8px 15px;
-  border: 1px solid #647082;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  color: #dae0e7;
+  color: var(--foreground);
 }
 
 .decision-review__shortfall {
@@ -142,7 +141,7 @@
 }
 
 .decision-review :is(button, [tabindex]):focus-visible {
-  outline: 2px solid #6da2f8;
+  outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }
 

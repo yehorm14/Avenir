@@ -27,7 +27,7 @@ The focused hackathon entry now opens `#/computer-science` or `#/finance` direct
 
 `api/main.py` contains the internal experience endpoints; `api/application.py` assembles the served production application and wraps them in the canonical envelope. Low-level API tests preserve the original payload checks; assembled application tests exercise the real served envelope, both API layers, validation, no-key decisions and static UI. `api/product_data.py` excludes unreviewed sample catalogue inputs from ranking and lowers confidence for that absence. It preserves genuine ML observations.
 
-The UI follows the user-selected QuantSoc direction in [docs/design.md](../../docs/design.md): local Inter, charcoal and silver, blue evidence accents and a restrained desktop layout. No external fonts, copied assets, decorative quotations or cursive typefaces are used.
+The UI follows [docs/design.md](../../docs/design.md): a pale floor, large plain headings and one self-hosted font, Schibsted Grotesk. No external fonts are loaded.
 
 ```sh
 npm --prefix apps/web test

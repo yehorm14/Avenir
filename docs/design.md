@@ -1,14 +1,52 @@
 # Avenir visual direction
 
-Reference: https://www.quant-soc.com, inspected 17 October 2026 across its homepage, skill-tree and leaderboard sections, footer, welcome flow and contact styles. The user explicitly chose this direction after the earlier Apple/green prototype.
+"Crowds under glass", approved by the owner on 2026-12-28 (issue 78). It replaces the dark charcoal direction. The design source is `prototypes/redesign/final.html` on the branch `claude/avenir-redesigns`. Pages move to it one at a time; until a page is rebuilt it keeps its old layout in the new colours and type.
 
-- Inter Variable throughout. Silver `#dae0e7` type, muted `#acb6c3`, charcoal `#0a0a0a`, fine `#303540` borders, blue `#6da2f8` for selection and data.
-- Floating pill navigation, pale silver primary buttons, transparent outlined secondary buttons. Cards have 16–24px corners, subtle inset highlights and restrained shadows.
-- The public hero uses a navy/indigo atmosphere, an oversized tracked wordmark and original gold signal paths. Other screens stay quieter so career evidence is easy to read.
-- Desktop content is centered at 1280px. Page headings are 36px; section headings 24–32px; body copy 14–16px. Supporting source notes stay readable.
-- The public entry is one screen: Avenir name and mission, followed immediately by two options. “Explore career” opens the known-career conversation; “Find careers” opens discovery. Remove the top-left logo and generic slogans. Keep visible action labels to two words where possible. Preserve conversation → three matches → ranked choices → pathway. No reference-site logos, copy, illustrations or proprietary assets are reused.
-- Respect reduced motion and keyboard focus. This pass prioritizes desktop, as requested.
+## The idea
 
-- Primary navigation: Home, Quiz, Jobs, My plan, Chatbot. No account/profile menu, lock or privacy slogan. Jobs browses careers; Chatbot can be used without completing discovery. Computer Science and Finance remain accessible from Home rather than separate top-level tabs.
+Two jobs are two crowds of solid pieces, orange and blue, on one pale floor. A piece of clear glass picks the question (people, pay, growth, AI) and the crowds rearrange to answer it. Everything around them stays quiet: large plain headings, thin rules, short sentences.
 
-- Jobs uses a searchable, sortable text directory with thin rules and directly selectable career names. No decorative career icons, generic tagline or Details buttons. Apple’s model comparison (https://www.apple.com/mac/compare/), IBM’s product directory (https://www.ibm.com/products) and Porsche’s model overview (https://www.porsche.com/uk/models/) inform the information hierarchy. Keep the established charcoal palette.
+## Rules
+
+- No cards inside cards, no icons as decoration, no small capitals, no pills.
+- Orange is the first job and blue is the second, everywhere. They never colour text or mean good and bad.
+- Every figure has its source, year and status next to it. A missing value says it is not published.
+- Controls are at least 44 px tall. Nothing scrolls sideways from 320 px up.
+- Focus is a 3 px ink outline. Movement stops with reduced motion.
+
+## Colours, type and spacing
+
+Defined once, at the top of `apps/web/src/look.css`.
+
+| Name | Value | Use |
+|---|---|---|
+| `--a` | `#f4622a` | First job |
+| `--b` | `#5a9fe6` | Second job |
+| `--ink` | `#17181b` | Text, filled buttons, lines that matter |
+| `--floor` | `#ececea` | The page |
+| `--soft` | `#4a4b50` | Sources and notes |
+| `--rule` | `#cfcfcb` | Thin rules |
+| `--good`, `--warn`, `--bad` | dark green, brown, red | Status words only |
+| `--edge` | 16 to 64 px | Space at the sides of every page |
+| `--head` | 64, 56 or 88 px | Height of the header; 88 px below 375 px wide, where the menu has its own line |
+
+The font is Schibsted Grotesk (OFL), served by the app itself from `@fontsource-variable/schibsted-grotesk`. Body text is 18 px (17 px on phones), sources 15 px (14 px on phones). Headings are bold with tight spacing.
+
+## Shared parts
+
+`look.css` is loaded last, so it wins over the older page styles. It styles plain elements first (headings, links, fields, selects, checkboxes, ranges, details, tables, dialog). A new page then needs only these classes:
+
+| Class or component | What it is |
+|---|---|
+| `.act`, `.act.quiet`, `.acts` | Filled button, outlined button, a row of them |
+| `.push` | A button that reads as a link |
+| `.opts` | Radio choices as full-width rows: `label > input + b + text` |
+| `.steps` | Checkbox list |
+| `.num`, `.cap`, `.src`, `.intro` | Large figure, its caption, a source line, a lead paragraph |
+| `.all` | A list of jobs with thin rules |
+| `.beside`, `.read`, `.rest`, `.two` | Words next to the floor, the words, full-width sections below, two columns |
+| `Finder` | Search box over the 412 jobs |
+| `SourceLine` | Source, year, status and meaning of one figure |
+| `Notice` | A page with nothing to show yet, or an error |
+
+The menu is Compare, Jobs, Quiz, My plan, Chatbot. The wordmark goes home. Pages and menu sections are listed in `routes.ts`. `paddedPages` in `App.tsx` lists the old pages that still need side padding from the frame; take a page out of it when you rebuild it.

@@ -56,7 +56,7 @@
 .evidence-guide-careers nav {
   max-height: min(570px, 60vh);
   overflow-y: auto;
-  scrollbar-color: #697487 transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 .evidence-guide-careers nav button {
@@ -72,13 +72,13 @@
 }
 
 .evidence-guide-careers nav button:hover {
-  background: #dae0e708;
+  background: #17181b08;
 }
 
 .evidence-guide-careers nav button[aria-pressed="true"] {
-  background: #6da2f814;
-  border-left-color: #6da2f8;
-  color: #c2d7fb;
+  background: #17181b14;
+  border-left-color: var(--foreground);
+  color: var(--foreground);
 }
 
 .evidence-guide-careers strong,
@@ -94,7 +94,7 @@
 
 .evidence-guide-careers small {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -103,7 +103,7 @@
   margin: 18px 20px 0;
   padding-top: 16px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -124,13 +124,13 @@
 
 .evidence-guide-header p {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .evidence-guide-header .subtle-badge {
-  color: #d3b575;
-  border-color: #d3b5754d;
-  font-size: 12px;
+  color: var(--muted);
+  border-color: #17181b4d;
+  font-size: 14px;
 }
 
 .evidence-guide-transcript {
@@ -140,7 +140,7 @@
   height: clamp(300px, 43vh, 510px);
   padding: 24px;
   overflow-y: auto;
-  scrollbar-color: #697487 transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 .evidence-guide-message {
@@ -171,14 +171,14 @@
   width: auto;
   max-width: 90%;
   padding: 15px 18px;
-  background: #6da2f812;
-  border: 1px solid #6da2f830;
+  background: #17181b12;
+  border: 1px solid #17181b30;
   border-radius: 12px;
 }
 
 .evidence-guide-message > .evidence-guide-note {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--muted);
 }
@@ -190,7 +190,7 @@
 }
 
 .evidence-guide-sources h4 {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--muted);
@@ -209,11 +209,11 @@
   align-items: center;
   gap: 7px;
   min-height: 24px;
-  color: #a9c8fc;
-  font-size: 13px;
+  color: var(--foreground);
+  font-size: 14px;
   line-height: 1.6;
   text-decoration: underline;
-  text-decoration-color: #a9c8fc66;
+  text-decoration-color: #17181b66;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
@@ -222,7 +222,7 @@
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -233,7 +233,7 @@
   flex-shrink: 0;
   min-height: 36px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .evidence-guide-suggestions {
@@ -250,17 +250,17 @@
   gap: 12px;
   min-height: 48px;
   padding: 12px 14px;
-  border: 1px solid #697487;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  color: #bac4d0;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 14px;
   text-align: left;
 }
 
 .evidence-guide-suggestions button:hover {
-  color: #c2d7fb;
-  background: #6da2f80c;
-  border-color: #6da2f8;
+  color: var(--foreground);
+  background: #17181b0c;
+  border-color: var(--foreground);
 }
 
 .evidence-guide-error {
@@ -271,21 +271,21 @@
   gap: 16px;
   margin: 0 24px 20px;
   padding: 16px;
-  border: 1px solid #e5b89b66;
+  border: 1px solid #17181b66;
   border-radius: 10px;
-  background: #de9c710d;
+  background: #17181b0d;
 }
 
 .evidence-guide-error p {
   max-width: 55ch;
-  color: #e5b89b;
-  font-size: 13px;
+  color: var(--bad);
+  font-size: 14px;
 }
 
 .evidence-guide-error .button {
   min-height: 42px;
   padding: 10px 14px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .evidence-guide-composer {
@@ -296,7 +296,7 @@
 .evidence-guide-composer label {
   display: block;
   margin-bottom: 10px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -313,7 +313,7 @@
   max-height: 200px;
   padding: 13px 15px;
   resize: vertical;
-  border: 1px solid #697487;
+  border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--foreground);
   background: var(--canvas);
@@ -329,14 +329,14 @@
   gap: 8px;
   min-height: 46px;
   padding: 12px 17px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .evidence-guide button:focus-visible,
 .evidence-guide a:focus-visible,
 .evidence-guide textarea:focus-visible,
 .evidence-guide [tabindex="0"]:focus-visible {
-  outline: 3px solid #9fc1ff;
+  outline: 3px solid var(--foreground);
   outline-offset: 3px;
 }
 
@@ -431,6 +431,6 @@
 }
 .evidence-guide-chat--embedded
   :is(button, a, textarea, [tabindex="0"]):focus-visible {
-  outline: 2px solid #6da2f8;
+  outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }

@@ -1,10 +1,10 @@
 .dashboard-next-steps {
   min-width: 0;
   padding: 24px 0 0;
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   background: transparent;
   border: 0;
-  border-top: 1px solid var(--line, #303540);
+  border-top: 1px solid var(--line);
   border-radius: 0;
 }
 
@@ -26,7 +26,7 @@
 
 .dashboard-next-steps section {
   padding: 24px 0;
-  border-bottom: 1px solid var(--line, #303540);
+  border-bottom: 1px solid var(--line);
 }
 
 .dashboard-starter-task > p {
@@ -39,9 +39,9 @@
   min-height: 46px;
   margin-top: 20px;
   padding: 12px 18px;
-  color: #111216;
-  background: #dae0e7;
-  border: 1px solid #dae0e7;
+  color: var(--canvas);
+  background: var(--foreground);
+  border: 1px solid var(--foreground);
   border-radius: 999px;
   font-size: 14px;
   font-weight: 550;
@@ -49,13 +49,13 @@
 }
 
 .dashboard-plan-button:hover {
-  background: #edf0f4;
-  border-color: #edf0f4;
+  background: var(--foreground);
+  border-color: var(--foreground);
 }
 
 .dashboard-starter-task .dashboard-plan-detail {
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
   text-align: center;
 }
@@ -72,7 +72,7 @@
 
 .dashboard-course-examples a {
   display: inline-block;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -82,20 +82,20 @@
 }
 
 .dashboard-course-examples a > small {
-  color: var(--foreground, #dae0e7);
-  font-size: 12px;
+  color: var(--foreground);
+  font-size: 14px;
 }
 
 .dashboard-course-examples li > p {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .dashboard-learning-links li + li {
   padding-top: 18px;
   margin-top: 18px;
-  border-top: 1px solid #ffffff0c;
+  border-top: 1px solid #17181b0c;
 }
 
 .dashboard-opportunity-heading {
@@ -107,7 +107,7 @@
 
 .dashboard-opportunity-heading > a {
   padding-top: 5px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -116,38 +116,38 @@
   min-width: 57px;
   min-height: 34px;
   padding: 6px 10px;
-  color: var(--foreground, #dae0e7);
-  border: 1px solid #414957;
+  color: var(--foreground);
+  border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .dashboard-save-button:hover {
-  border-color: #8e9bb0;
+  border-color: var(--muted);
 }
 
 .dashboard-save-button[aria-pressed="true"] {
-  color: #a9c8fc;
-  border-color: #6da2f899;
-  background: #6da2f80f;
+  color: var(--foreground);
+  border-color: #17181b99;
+  background: #17181b0f;
 }
 
 .dashboard-opportunity-location {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
 .dashboard-opportunity-description {
   margin-top: 7px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
 .dashboard-discovery-note {
   margin: 18px 0 0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -157,6 +157,6 @@
 
 .dashboard-next-steps a:focus-visible,
 .dashboard-next-steps button:focus-visible {
-  outline: 2px solid #a9c8fc;
+  outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }
