@@ -254,6 +254,17 @@ function pay(view: View, counts: Counts, jobs: JobPair): Arrangement {
     };
   };
 
+  // A crowd without a pay range stands around one point and must not reach past the edge.
+  const halfWidth = (lane: Lane, scale: number) =>
+    lane.range || !lane.pieces
+      ? 0
+      : (fit(lane, scale).left * scale * COLUMN) / 2;
+  const reachesOut = (lane: Lane | null, scale: number) =>
+    lane !== null &&
+    lane.middleX !== null &&
+    Math.min(lane.middleX - clear.x, clear.x + clear.width - lane.middleX) <
+      halfWidth(lane, scale);
+
   let scale = phone ? 22 : 40;
   let spare = 0;
   for (; scale > 3; scale -= 0.25) {
@@ -263,7 +274,10 @@ function pay(view: View, counts: Counts, jobs: JobPair): Arrangement {
       const depth = rows ? heightOnScreen(rows, scale) : emptyLane;
       return sum + depth + labelHeight + laneGap;
     }, axisHeight);
-    if (needed <= clear.height) {
+    if (
+      needed <= clear.height &&
+      (small || !lanes.some((lane) => reachesOut(lane, scale)))
+    ) {
       spare = Math.min(40, (clear.height - needed) / 2);
       break;
     }
@@ -285,12 +299,16 @@ function pay(view: View, counts: Counts, jobs: JobPair): Arrangement {
     if (!pieces || middleX === null)
       return offstage(counts[side], direction(side), view, scale);
     if (!range) {
-      const half = (left * scale * COLUMN) / 2;
+      const half = halfWidth(lane, scale);
+      // A small picture has no pay marks, so its crowd may move in from the edge.
+      const middle = small
+        ? clamp(middleX, clear.x + half, clear.x + clear.width - half)
+        : middleX;
       return rowsOfPieces(
         camera,
         pieces,
-        middleX - half,
-        middleX + half,
+        middle - half,
+        middle + half,
         frontY,
         left,
       );

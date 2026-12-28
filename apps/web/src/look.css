@@ -92,8 +92,6 @@ h1:focus {
 }
 main {
   min-height: calc(100svh - var(--head) - 120px);
-  /* The shadow of the glass reaches past the page on the last choice. */
-  overflow-x: clip;
 }
 input:is([type="text"], [type="search"], :not([type])),
 select,

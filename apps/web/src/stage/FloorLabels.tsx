@@ -194,7 +194,7 @@ function MissingCrowds({ jobs }: { jobs: Placed["jobs"] }) {
       isMissing(job) && (
         <span
           key={side}
-          className="under"
+          className={pair ? "under no-crowd beside-other" : "under no-crowd"}
           style={{ left: pair ? (side ? "75%" : "25%") : "50%", top: "45%" }}
         >
           Crowd size not published

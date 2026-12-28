@@ -106,6 +106,23 @@ test("with forced colours the chosen button has a visible border", async ({
   expect(colour).not.toBe(behind);
 });
 
+test("crowds of unpublished size keep their words apart at 320 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await openStage(page);
+  await page.evaluate(() => window.setSocs(["1161", "2252"]));
+  const words = labels(page).locator("span");
+  await expect(words).toHaveCount(2);
+  const [first, second] = [
+    await words.nth(0).boundingBox(),
+    await words.nth(1).boundingBox(),
+  ];
+  expect(first.x).toBeGreaterThanOrEqual(4);
+  expect(second.x - first.x - first.width).toBeGreaterThanOrEqual(8);
+  expect(second.x + second.width).toBeLessThanOrEqual(316);
+});
+
 for (const width of [320, 390, 820, 1440])
   test(`pay labels stay on a floor without side space at ${width} px`, async ({
     page,

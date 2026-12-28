@@ -106,6 +106,15 @@
 .stage-labels .under {
   translate: -50% 0;
 }
+.stage-labels .no-crowd {
+  width: max-content;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+.stage-labels .no-crowd.beside-other {
+  max-width: calc(50% - 16px);
+}
 .stage-labels .large {
   font-size: clamp(24px, 2.7vw, 40px);
   letter-spacing: -0.02em;
@@ -266,12 +275,18 @@
   width: 100%;
   height: 100%;
 }
-.glass-holder,
+/* Room around the row for the shadow of the glass. It never reaches past the page. */
+.glass-holder {
+  --beyond: min(60px, var(--edge, 16px) + 6px);
+  position: absolute;
+  inset: -60px calc(-1 * var(--beyond));
+  overflow: clip;
+  pointer-events: none;
+}
 .glass-holder canvas {
   position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
+  top: 60px;
+  left: var(--beyond);
 }
 .glass-row[data-plain] .glass-holder {
   display: none;
@@ -296,8 +311,14 @@
 }
 
 @media (max-width: 1100px) {
+  /* A flatter edge leaves the longest word, People, in the clear middle of the glass. */
   .glass-row.in-text {
-    gap: 22px;
+    --round: 18px;
+    --deep: 16px;
+    gap: 16px;
+  }
+  .glass-row.in-text b {
+    font-size: 17px;
   }
 }
 @media (max-width: 760px) {
@@ -334,6 +355,22 @@
   .glass-row.many b {
     font-size: 16px;
     line-height: 24px;
+  }
+}
+@media (max-width: 374px) {
+  .glass-holder {
+    --beyond: 18px;
+  }
+  .glass-row,
+  .glass-row.in-text {
+    --round: 14px;
+    --deep: 12px;
+    gap: 9px;
+    margin-inline: 18px;
+  }
+  .glass-row b,
+  .glass-row.in-text b {
+    font-size: 15px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

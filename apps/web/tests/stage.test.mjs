@@ -101,6 +101,20 @@ test('pay: a small picture keeps the crowd inside when the other job has no pay'
   assert.ok(labels.lanes[1].frontY <= view.clear.y + view.clear.height);
 });
 
+test('pay: crowds without a pay range stay inside a small picture and a phone', () => {
+  const alone = { low: null, high: null };
+  const jobs = [job({ ...alone, pay: 83447, jobs: 62000 }), job({ ...alone, pay: 31961, jobs: 62000 })];
+  const small = { width: 76, height: 72, small: true, clear: { x: 6, y: 6, width: 52, height: 60 } };
+  for (const [view, counts] of [[small, [21, 21]], [views[2], [62, 62]]]) {
+    const { scale, spots } = arrange('pay', view, counts, jobs);
+    const camera = createCamera(view.width, view.height, scale);
+    for (const [x, z] of spots.flat()) {
+      const across = camera.project(x, 0, z)[0];
+      assert.ok(across - scale / 2 > view.clear.x - 1 && across + scale / 2 < view.clear.x + view.clear.width + 1);
+    }
+  }
+});
+
 test('growth: faster growth stands further ahead of the line, a fall behind it', () => {
   const { labels } = place('growth', views[0], [developer, job({ trend: -0.03 })]);
   const [ahead, behind] = labels.marks;

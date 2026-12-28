@@ -271,6 +271,41 @@ for (const width of [320, 390])
       }
   });
 
+for (const width of [320, 390, 820])
+  test(`the glass on the last choice keeps the page ${width} px wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const address of ["discover", "jobs", "jobs/2134"]) {
+      await page.goto(`/#/${address}`);
+      await radio(page, "AI").press(" ");
+      await expect(radio(page, "AI")).toBeChecked();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        address,
+      ).toBe(width);
+    }
+  });
+
+test("the words in the job boxes fit at 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/");
+  for (const side of ["orange", "blue"])
+    expect(
+      await page
+        .getByRole("combobox", { name: `Change ${side} job` })
+        .evaluate((box) => {
+          const style = getComputedStyle(box, "::placeholder");
+          const pen = document.createElement("canvas").getContext("2d");
+          pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const { paddingLeft } = getComputedStyle(box);
+          const room = box.offsetWidth - 2 - 2 * parseFloat(paddingLeft);
+          return room - pen.measureText(box.placeholder).width;
+        }),
+    ).toBeGreaterThanOrEqual(0);
+});
+
 test("a details request that never answers ends in a retry", async ({
   page,
 }) => {

@@ -7,6 +7,7 @@
 }
 .compare-floor .stage-foot {
   align-items: start;
+  text-align: left;
 }
 .compare-pair {
   display: grid;
@@ -238,6 +239,18 @@ h1.compare-pair a:hover {
   }
   .two.ways-more {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 374px) {
+  .compare-pair {
+    gap: 12px;
+  }
+  .compare-sides .finder input {
+    padding: 0 6px;
+  }
+  .compare-sides .finder input::placeholder {
+    font-size: 14px;
+    letter-spacing: -0.01em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
