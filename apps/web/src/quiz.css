@@ -5,6 +5,10 @@
   height: calc(100svh - var(--head));
   padding: clamp(28px, 4vw, 60px) var(--edge) 28px 24px;
 }
+.whose {
+  margin-bottom: 14px;
+  text-align: center;
+}
 .job-names {
   display: grid;
   grid-template-columns: 1fr 1fr;

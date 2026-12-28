@@ -343,6 +343,32 @@ test("a new order that does not load says so beside the sliders", async ({
   await expect(alert).toHaveCount(0);
 });
 
+test("the crowds say when they show your own choices", async ({ page }) => {
+  await open(page, "matches", finished);
+  await expect(names(page)).toHaveCount(2);
+  await expect(page.locator(".whose")).toHaveCount(0);
+  await open(page, "matches", { ...finished, selected: ["2422", "2421"] });
+  await expect(page.locator(".whose")).toHaveText("Your first two choices");
+  await expect(names(page)).toHaveText([
+    "Finance and investment analyst",
+    /accountant/i,
+  ]);
+});
+
+test("the reasons close when the page changes", async ({ page }) => {
+  await open(page, "matches", finished);
+  await page
+    .getByRole("button", { name: /^Why this could fit/ })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.evaluate(() => (location.hash = "#/jobs"));
+  await expect(
+    page.getByRole("heading", { name: "All 412 jobs" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("starting again clears the answers and keeps the choices", async ({
   page,
 }) => {

@@ -15,7 +15,6 @@ import { allOpportunities, getCareerContent } from "./content";
 import { buildPlanDocument, resolvePlanRoute } from "./planDocument";
 import { directPlanSocs } from "./careerValue";
 import { Notice } from "./ui";
-import CareerDetail from "./CareerDetail";
 import Evidence from "./Evidence";
 import Matches, { NoMatches } from "./Matches";
 import MyPlan, { NoPlan } from "./MyPlan";
@@ -90,7 +89,6 @@ export default function App() {
   };
   // A pending example request is cancelled once the visitor navigates elsewhere.
   const amiraRequest = useRef<AbortController | null>(null);
-  const [inspect, setInspect] = useState<Career | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const focusMain = () =>
     setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 0);
@@ -527,7 +525,6 @@ export default function App() {
                   ranking={ranking}
                   error={matchError}
                   onRetry={() => setReload((r) => r + 1)}
-                  onInspect={setInspect}
                   choose={choose}
                   update={update}
                   go={go}
@@ -616,14 +613,6 @@ export default function App() {
       <div role="status" className="toast">
         {toast}
       </div>
-      {inspect && (
-        <CareerDetail
-          career={inspect}
-          selected={prefs.selected}
-          onChoose={choose}
-          onClose={() => setInspect(null)}
-        />
-      )}
     </>
   );
 }

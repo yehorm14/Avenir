@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CareerDetail from "./CareerDetail";
 import { jobFigures } from "./jobFigures";
 import { address } from "./routes";
 import Floor from "./stage/Floor";
@@ -77,7 +78,6 @@ export default function Matches({
   ranking,
   error,
   onRetry,
-  onInspect,
   choose,
   update,
   go,
@@ -88,13 +88,13 @@ export default function Matches({
   ranking: boolean;
   error: string;
   onRetry: () => void;
-  onInspect: (career: Career) => void;
   choose: (career: Career) => void;
   update: (change: Partial<Preferences>) => void;
   go: (page: Page) => void;
 }) {
   const { discovery } = prefs;
   const [topic, setTopic] = useState(0);
+  const [inspected, setInspected] = useState<Career | null>(null);
   const catalogue = useCatalogue();
 
   const onFloor = [
@@ -110,6 +110,14 @@ export default function Matches({
   const [first, second] = two;
   const picture = useCrowdPictures(two);
   const question = questions[topic];
+  const closest = matches.slice(0, 2).map((job) => job.soc);
+  const chosen = onFloor.filter((soc) => prefs.selected.includes(soc)).length;
+  const ownChoices =
+    chosen > 0 && onFloor.some((soc) => !closest.includes(soc))
+      ? chosen > 1
+        ? "Your first two choices"
+        : "Your choice and your closest job"
+      : "";
 
   const retry = (
     <button className="act" onClick={onRetry}>
@@ -139,7 +147,7 @@ export default function Matches({
         <button
           className="push"
           aria-label={`Why this could fit: ${job.title}`}
-          onClick={() => onInspect(job)}
+          onClick={() => setInspected(job)}
         >
           Why this could fit
         </button>
@@ -217,7 +225,12 @@ export default function Matches({
         topic={first ? question.topic : "plan"}
         two={two}
         done={0.5}
-        above={<JobNames two={two} />}
+        above={
+          <>
+            {ownChoices && <p className="whose">{ownChoices}</p>}
+            <JobNames two={two} />
+          </>
+        }
       >
         {catalogue.error && (
           <p role="alert">
@@ -362,6 +375,14 @@ export default function Matches({
             : `Choose ${3 - selected.length} more ${selected.length === 2 ? "job" : "jobs"} to continue.`}
         </p>
       </div>
+      {inspected && (
+        <CareerDetail
+          career={inspected}
+          selected={prefs.selected}
+          onChoose={choose}
+          onClose={() => setInspected(null)}
+        />
+      )}
     </div>
   );
 }
