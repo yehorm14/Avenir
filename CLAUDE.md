@@ -7,7 +7,10 @@ Portfolio maintenance (owner decision, 2026-12-15): keep the app working well an
 
 ## Read first
 - `PROGRESS.md`: where things stand and what is next. Read before doing anything.
-- `docs/architecture.md`: modules, data flow, where things live.
+- `docs/map.md`: what exists and where. Look here before writing anything new.
+- `docs/features.md`: how to run the app and see each feature work.
+- `docs/diagrams/`: what happens at runtime.
+- `docs/architecture.md`: stack, configuration and known limits.
 - `docs/engineering.md`: branch rules, testing, definition of done, security.
 - `docs/decisions/`: architecture decision records (ADRs). Do not contradict an accepted ADR without a new one.
 - `docs/contracts.md`: the `{ok, data, error, meta}` envelope and the `/api/v1` contract. Contract changes need their own PR.
@@ -20,9 +23,10 @@ Portfolio maintenance (owner decision, 2026-12-15): keep the app working well an
 - Browser journey: `npm --prefix apps/web run build && npm --prefix apps/web run test:browser`
 - Lint / format: `.venv/bin/ruff check .` and `npm --prefix apps/web run format:check`
 - Regenerate the OpenAPI file after a `/api/v1` change: `.venv/bin/python -m avenir_api.export_openapi` (a test fails if it is stale)
+- Everything that must pass before a merge: `devteam check` (settings in `.claude/dev-team.json`)
 
 ## Rules
-- Never commit to or push `main`. Work on `task/<issue>-<slug>` branches from `dev`.
+- Never commit to or push `main` or `dev`. Work on `task/*` branches from `dev`, made with `devteam task new`.
 - Test in stages: run the tests for what you changed first, the full suite once before review.
 - No secrets in code, logs or commits. Config comes from environment variables (see `.env.example`). Never read `.env`.
 - The app must keep working offline with no keys: every live adapter (Adzuna, LLM, TTS) needs a snapshot or template fallback. CI proves this with `scripts/smoke-production.sh` (`--network none`).
@@ -33,4 +37,4 @@ Portfolio maintenance (owner decision, 2026-12-15): keep the app working well an
 - Dates as YYYY-MM-DD. No em dashes in docs.
 
 ## Workflow
-This repo uses the dev-team plugin: `/dev-team:start-lead` to begin a session, `/dev-team:sprint` to work through the plan, `/dev-team:handoff` to end it.
+This repo uses the dev-team plugin: `/dev-team:start-lead` to begin a session, `/dev-team:sprint` to work through the plan, `/dev-team:handoff` to end it. A builder works on `task/*`, a verifier runs the result, and the integrator merges it into `dev` through a pull request once it is tested with the newest `dev`. High-risk work waits for the owner to type `/dev-team:approve <task>`.
