@@ -62,7 +62,7 @@ export function NoMatches({ onTalk }: { onTalk: () => void }) {
           </a>
         </Notice>
       </div>
-      <Floor topic="plan" two={[null, null]} done={0.5}>
+      <Floor className="quiz-floor" topic="plan" two={[null, null]} done={0.5}>
         <p>This is you. Your closest jobs join you when you answer.</p>
       </Floor>
     </div>
@@ -204,6 +204,7 @@ export default function Matches({
       </div>
 
       <Floor
+        className="quiz-floor"
         topic={first ? question.topic : "plan"}
         two={two}
         done={0.5}
@@ -390,7 +391,7 @@ function Choices({
         The first choice becomes your main plan. Your choices stay here until
         you remove or replace them.
       </p>
-      <ol className="choices" ref={list}>
+      <ol className="ranked-choices" ref={list}>
         {emptyPlaces.map((empty, i) => {
           const job = selected[i];
           if (!job)

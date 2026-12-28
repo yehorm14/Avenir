@@ -195,7 +195,7 @@ test("three jobs can be chosen, put in order, removed and built into a pathway",
       .click();
   const chosen = (await saved(page)).selected;
   expect(chosen).toHaveLength(3);
-  const list = page.locator(".choices li");
+  const list = page.locator(".ranked-choices li");
   const titles = await list.locator("b:nth-of-type(2)").allTextContents();
   await expect(names(page)).toHaveText(titles.slice(0, 2));
 

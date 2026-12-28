@@ -173,6 +173,7 @@ export default function QuizPage({
         </p>
       </div>
       <Floor
+        className="quiz-floor"
         topic={closest ? "people" : "plan"}
         two={two}
         done={0.5}

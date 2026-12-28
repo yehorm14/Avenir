@@ -1,34 +1,5 @@
 /* My plan, the pathway, opportunities, the evidence and the example banner. */
 
-/* Choices in one line. The chosen one is underlined, like the page in the menu. */
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(16px, 2vw, 28px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.choices button {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.choices button:hover,
-.choices button:is([aria-pressed="true"], [aria-current]) {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 8px;
-}
-.choices button:is([aria-pressed="true"], [aria-current]) {
-  font-weight: 700;
-}
-
 .guided-example {
   display: flex;
   align-items: start;
