@@ -368,12 +368,10 @@ function Answer({ message }: { message: Message }) {
 
 export function CareerGuide({
   career,
-  compact = false,
   embedded = false,
   quizState = null,
 }: {
   career: Topic;
-  compact?: boolean;
   embedded?: boolean;
   quizState?: QuizState | null;
 }) {
@@ -479,13 +477,11 @@ export function CareerGuide({
       {!embedded && (
         <header>
           <h2 id="guide-career-title">{career.title}</h2>
-          {!compact && (
-            <p className="intro">
-              Ask about the work, pay, skills, study routes or how technology
-              may change the job. Answers draw on the career information and
-              sources in Avenir.
-            </p>
-          )}
+          <p className="intro">
+            Ask about the work, pay, skills, study routes or how technology may
+            change the job. Answers draw on the career information and sources
+            in Avenir.
+          </p>
           <p className="src">
             Use this as a starting point. Check sources and current entry
             requirements before making a decision.
