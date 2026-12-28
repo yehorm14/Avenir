@@ -4,10 +4,11 @@ import {
   EXCLUDED_CRISIS_LABEL,
   FIT_TAGS_LINE,
   HEDGE_INTRO,
-  fetchEvidencePack,
+  normaliseEvidencePack,
   type EvidencePackView,
 } from "./evidencePack";
 import { address } from "./routes";
+import { api } from "./store";
 
 function PackSource({ sources }: { sources: EvidencePackView["sources"] }) {
   return (
@@ -34,7 +35,7 @@ function PackSource({ sources }: { sources: EvidencePackView["sources"] }) {
   );
 }
 
-/** The offline analysis of one job. Every number comes from the evidence pack; without one nothing shows. */
+/** The offline analysis of one job. Without its evidence pack nothing shows. */
 export default function JobStatistics({ soc }: { soc: string }) {
   const [pack, setPack] = useState<EvidencePackView | "loading" | null>(
     "loading",
@@ -42,13 +43,12 @@ export default function JobStatistics({ soc }: { soc: string }) {
   useEffect(() => {
     const controller = new AbortController();
     setPack("loading");
-    void fetchEvidencePack(
-      soc,
-      (input, init) => fetch(input, init),
-      controller.signal,
-    ).then((result) => {
-      if (!controller.signal.aborted) setPack(result);
-    });
+    api(`careers/${soc}/evidence-pack`, undefined, controller.signal)
+      .then(normaliseEvidencePack)
+      .catch(() => null)
+      .then((result) => {
+        if (!controller.signal.aborted) setPack(result);
+      });
     return () => controller.abort();
   }, [soc]);
 

@@ -98,7 +98,9 @@ test("the quiz works from the keyboard", async ({ page }) => {
   expect((await saved(page)).answers).toEqual({ curiosity: 1, challenge: 0 });
 });
 
-test("the question and the glass fit on one laptop screen", async ({ page }) => {
+test("the question and the glass fit on one laptop screen", async ({
+  page,
+}) => {
   await open(page, "quiz");
   for (let i = 1; i <= 8; i += 1) {
     await questionIs(page, i);

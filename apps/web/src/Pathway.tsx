@@ -219,7 +219,7 @@ export default function Pathway({
             <MetricDetail
               career={career}
               metricKey="demand_trend"
-              label={`${demandTrendLabel(career.metrics.demand_trend)}, a year`}
+              label={demandTrendLabel(career.metrics.demand_trend)}
             />
             <MetricDetail
               career={career}

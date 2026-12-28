@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { address } from "./routes";
+import { api } from "./store";
 
 type Confidence = "high" | "medium" | "low";
 type ComponentScore = { score: number | null; confidence: Confidence };
@@ -21,17 +22,7 @@ type Recommendation = {
   first_idea_components: Components | null;
   picks: Pick[];
 };
-type Envelope = {
-  ok: boolean;
-  data: Recommendation | null;
-  error?: { message?: string } | null;
-};
-type Result = {
-  key: string;
-  status: "loading" | "error" | "ready";
-  envelope?: Envelope;
-  message?: string;
-};
+type Result = { key: string; data?: Recommendation; error?: string };
 type Props = {
   tags: string[];
   firstIdea: string;
@@ -95,66 +86,44 @@ export default function DecisionReview({ tags, firstIdea, nation }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const reference = firstIdea.trim();
-  const body = JSON.stringify({
-    profile: {
-      interests: tags,
-      nation: nation
-        .trim()
-        .toLowerCase()
-        .replace(/[\s-]+/g, "_"),
-      automation_worry: 0.5,
-    },
-    first_idea: reference,
+  const profile = JSON.stringify({
+    interests: tags,
+    nation: nation
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_"),
+    automation_worry: 0.5,
   });
-  const requestKey = `${attempt}:${body}`;
+  const requestKey = `${attempt}:${reference}:${profile}`;
 
   useEffect(() => {
     if (!reference) return;
     const controller = new AbortController();
-    setResult({ key: requestKey, status: "loading" });
-    async function load() {
-      let serverMessage: string | undefined;
-      try {
-        const response = await fetch("/api/v1/recommendations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body,
-          signal: controller.signal,
-        });
-        const envelope: Envelope = await response.json();
-        if (!response.ok || !envelope.ok || !envelope.data) {
-          serverMessage = envelope.error?.message;
-          throw new Error("Comparison unavailable");
-        }
+    api<Recommendation>(
+      "v1/recommendations",
+      { profile: JSON.parse(profile), first_idea: reference },
+      controller.signal,
+    )
+      .then((data) => setResult({ key: requestKey, data }))
+      .catch((error: Error) => {
         if (!controller.signal.aborted)
-          setResult({ key: requestKey, status: "ready", envelope });
-      } catch {
-        if (controller.signal.aborted) return;
-        setResult({
-          key: requestKey,
-          status: "error",
-          message:
-            serverMessage ||
-            "The comparison could not load. Check your connection and retry.",
-        });
-      }
-    }
-    void load();
+          setResult({ key: requestKey, error: error.message });
+      });
     return () => controller.abort();
-  }, [body, reference, requestKey]);
+  }, [profile, reference, requestKey]);
 
   // A changed profile hides the previous response immediately, before the effect runs.
   const current = result?.key === requestKey ? result : null;
-  const data = current?.envelope?.data;
+  const data = current?.data;
 
   const rows = measures.filter(({ key }) => key !== "fit" || tags.length > 0);
 
   return (
     <div className="subject-trade-offs">
       <h3>What you would trade for something else</h3>
-      {current?.status === "error" ? (
+      {current?.error ? (
         <div role="alert">
-          <p>{current.message}</p>
+          <p>{current.error}</p>
           <button
             className="push"
             onClick={() => setAttempt((count) => count + 1)}

@@ -225,33 +225,3 @@ export function normaliseEvidencePack(raw: unknown): EvidencePackView | null {
     metricLines,
   };
 }
-
-type FetchLike = (
-  input: string,
-  init?: { signal?: AbortSignal },
-) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
-
-/** Null means "hide the panel": 404, any other error status, bad JSON or a network failure. */
-export async function fetchEvidencePack(
-  soc: string,
-  fetchImpl: FetchLike,
-  signal?: AbortSignal,
-): Promise<EvidencePackView | null> {
-  try {
-    const response = await fetchImpl(
-      `/api/careers/${encodeURIComponent(soc)}/evidence-pack`,
-      { signal },
-    );
-    if (!response.ok) return null;
-    const body = (await response.json().catch(() => null)) as unknown;
-    const envelope = record(body);
-    if (envelope && envelope.ok === false) return null;
-    const data =
-      envelope && typeof envelope.ok === "boolean" && "data" in envelope
-        ? envelope.data
-        : body;
-    return normaliseEvidencePack(data);
-  } catch {
-    return null;
-  }
-}

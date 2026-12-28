@@ -161,7 +161,7 @@ test("a job opened by its address shows its figures, evidence and ways on", asyn
     ["Crisis checks", "Failed placebo check: excluded"],
     ["Interest fit", "Computers and coding"],
     ["What to be careful about", "ONS provisional estimate"],
-    ["Every measure (14)", "Pay, 90th percentile"],
+    ["Every measure (14)", "Earlier growth against the typical job"],
     ["Sources (9)", "Open Government Licence"],
   ]) {
     const details = page
@@ -226,6 +226,44 @@ test("the figures stay when the rest of a job cannot load, and it can be tried a
   await expect(page.locator(".job-fact")).toContainText("343,000");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "UK demand" })).toBeVisible();
+});
+
+test("statistics and trade-offs that never answer do not wait for ever", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.route("**/api/careers/*/evidence-pack", () => {});
+  await page.goto("/#/jobs/2134");
+  const waiting = page.getByText("Loading the statistics…");
+  await expect(waiting).toBeVisible();
+  await page.clock.fastForward(21_000);
+  await expect(waiting).toHaveCount(0);
+  await expect(page.getByText("Statistics for this role")).toHaveCount(0);
+  await expect(page.getByText("Every measure (14)")).toBeVisible();
+
+  await page.route("**/api/v1/recommendations", () => {}, { times: 1 });
+  await page.goto("/#/finance");
+  await expect(page.getByText("Comparing the evidence…")).toBeVisible();
+  await page.clock.fastForward(21_000);
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("That took too long");
+  await alert.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("region", { name: /Trade-offs/ })).toBeVisible();
+});
+
+test("a job without statistics keeps the rest of its page", async ({
+  page,
+}) => {
+  await page.route("**/api/careers/*/evidence-pack", (route) =>
+    route.fulfill({
+      status: 200,
+      json: { ok: false, error: { message: "Not now." } },
+    }),
+  );
+  await page.goto("/#/jobs/2134");
+  await expect(page.getByText("Every measure (14)")).toBeVisible();
+  await expect(page.getByText("Loading the statistics…")).toHaveCount(0);
+  await expect(page.getByText("Statistics for this role")).toHaveCount(0);
 });
 
 test("a subject page orders its jobs by what matters and plans the first with those weights", async ({

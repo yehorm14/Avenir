@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { loadSource } from './load-source.mjs';
 const {
   normaliseEvidencePack,
-  fetchEvidencePack,
   provenanceLine,
   EXCLUDED_CRISIS_LABEL,
   BACKTEST_RULE_LINE,
@@ -92,25 +91,4 @@ test('missing or malformed fields degrade to empty sections instead of invented 
   assert.equal(normaliseEvidencePack(null), null);
   assert.equal(normaliseEvidencePack('text'), null);
   assert.equal(normaliseEvidencePack([1]), null);
-});
-
-test('the panel is hidden on 404, on an error envelope and on a network failure', async () => {
-  const notFound = async () => ({ ok: false, status: 404, json: async () => ({ detail: 'Not Found' }) });
-  assert.equal(await fetchEvidencePack('2134', notFound), null);
-  const errorEnvelope = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, error: { message: 'boom' } }) });
-  assert.equal(await fetchEvidencePack('2134', errorEnvelope), null);
-  const offline = async () => { throw new TypeError('Failed to fetch'); };
-  assert.equal(await fetchEvidencePack('2134', offline), null);
-  const badJson = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('bad'); } });
-  assert.equal(await fetchEvidencePack('2134', badJson), null);
-});
-
-test('a successful reply is unwrapped from the API envelope and requested for the right SOC', async () => {
-  const calls = [];
-  const okEnvelope = async (url) => { calls.push(url); return { ok: true, status: 200, json: async () => ({ ok: true, data: fixture() }) }; };
-  const view = await fetchEvidencePack('21/34', okEnvelope);
-  assert.deepEqual(calls, ['/api/careers/21%2F34/evidence-pack']);
-  assert.equal(view.hedges.length, 3);
-  const bare = async () => ({ ok: true, status: 200, json: async () => fixture() });
-  assert.equal((await fetchEvidencePack('2134', bare)).crises.length, 2);
 });

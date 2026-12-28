@@ -9,7 +9,7 @@ const names: Record<string, string> = {
   pay_p90: "Pay, 90th percentile",
   real_pay_change_10y: "Pay change after inflation",
   jobs: "People in the job",
-  demand_trend_2011_19: "Earlier employee-job trend",
+  demand_trend_2011_19: "Earlier growth",
   exposure: "AI exposure",
   exposure_uk: "AI exposure, UK cross-check",
   resilience_covid: "Jobs through COVID",
@@ -57,7 +57,7 @@ const flagNotes: Record<string, string> = {
 function nameOf(key: string, metric: Metric) {
   if (key === "demand_trend") return demandTrendLabel(metric);
   if (key === "demand_trend_2011_19" && isRelativeDemand(metric))
-    return "Earlier employment trend vs typical";
+    return "Earlier growth against the typical job";
   return names[key] ?? key.replaceAll("_", " ");
 }
 
