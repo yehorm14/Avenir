@@ -183,7 +183,7 @@ a.push {
 .plan-head .src {
   margin-top: 10px;
 }
-.plan-tabs {
+.choices.plan-tabs {
   margin-top: 40px;
   padding: 6px 0;
   border-block: 1px solid var(--rule);
