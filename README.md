@@ -6,31 +6,36 @@
 
 A career decision tool for UK school leavers: it compares Computer Science and Finance careers using real UK pay, employment and automation data, then builds a plan.
 
-![Avenir home screen: short headline, discover, compare, save and export journey, and a sample evidence comparison with sources and years](docs/images/home.png)
+![Two jobs compared by pay: an orange crowd of software developers above a blue crowd of finance analysts, one piece for every 1,000 workers](docs/images/compare.png)
+
+Two jobs are two crowds, one piece for every 1,000 workers. A piece of glass picks the question, and the crowds rearrange to answer it.
 
 ## Try the demo
 
-**Live demo: [avenir-zm41.onrender.com](https://avenir-zm41.onrender.com)** (Render free plan: the first visit after a quiet spell can take about a minute while the app wakes up). Choose **Use Amira’s example profile** on Home for a guided walkthrough.
+**Live demo: [avenir-zm41.onrender.com](https://avenir-zm41.onrender.com)** (Render free plan: the first visit after a quiet spell can take about a minute while the app wakes up). The first page compares any two of 412 jobs straight away.
 
-[Watch the recorded walkthrough or view the screenshots](docs/demo/README.md). The app compares careers, shows where the evidence came from and saves a plan locally while external sources are unavailable.
+<img src="docs/images/phone.png" alt="The same comparison on a phone" width="300">
 
-To run it yourself, [run Avenir locally](#run-locally), then choose **Use Amira’s example profile** on Home. It is clearly labelled as sample data, needs no account, personal details or provider keys, and walks you from the quiz answers to career matches, the evidence comparison (with sources and years visible) and a plan. The plan is stored only in your browser; **Start a fresh session** in the example banner clears it. **Try a sample comparison** goes straight to the Computer Science comparison.
+[The walkthrough](docs/demo/README.md) shows every step with screenshots. For a finished sample, choose **Use Amira’s example profile** near the end of the first page: matches, evidence and a plan, clearly labelled as sample data. No account, personal details or provider keys are needed. The plan is stored only in your browser.
 
 ## Why it is useful
 
-- Every pay and job figure shows its ONS source, year and caveats.
-- Automation exposure sits next to pay and job trend, labelled as research, not a job-loss forecast.
+- Every pay and job figure shows its source, year and status. A missing figure says so.
+- AI exposure sits next to pay and growth, labelled as research, not a job-loss forecast.
 - The outcome is a saved plan with a route and next actions, not a score.
 
 ## Features
 
-- Evidence dashboards for Computer Science and Finance: pay history, jobs, 2022-2025 trend, automation exposure, starting-pay guides.
-- Compare tab that weighs pay against employment trend and suggests a first role.
-- My plan: route, reasons and actions saved in the browser, downloadable as HTML.
-- Jobs directory of 412 occupation profiles and a quiz matching interests to 20 roles.
-- Career chatbot answering from the app's data, with sources.
-- Historical backtest of simple rules, including failed checks.
+- **Compare**: any two of 412 jobs by people, pay, growth and AI exposure, with pay since 2007, the daily work and what to study.
+- **Jobs**: the full list, ordered by any of the four figures, UK demand or name, and a page for each job with every measure, its range and its caveats.
+- **Quiz**: eight questions, or a short conversation in your own words, matched to the 20 jobs that have a study guide. You set how much interest, pay and growth count.
+- **My plan**: first steps, notes, study and training routes and saved opportunities, downloadable as HTML.
+- **Chatbot**: answers from the app's data, with sources.
+- Computer Science and Finance pages that weigh pay against growth, and a page on careers at BlackRock.
+- A historical test of simple rules, including the checks that failed.
 - Pull-the-plug harness that disables live sources to show the snapshot fallback.
+
+The app works with a mouse, by touch, from the keyboard, with a screen reader, with reduced motion and without WebGL.
 
 ## How it works
 
@@ -53,9 +58,9 @@ The canonical `/api/v1` decision API lives in `services/api`, and `apps/web/api`
 ## Tech stack
 
 - Backend: Python 3.12+, FastAPI, Pydantic
-- Frontend: React, TypeScript, Vite
+- Frontend: React, TypeScript, Vite, and our own small WebGL code for the crowds and the glass ([ADR-007](docs/decisions/ADR-007-own-webgl2-code-for-the-crowds.md))
 - Data: JSON snapshots (ONS ASHE, CPIH, ILO WP140, ESCO), CSV curation
-- Tooling: pytest, Ruff, Prettier, Node test runner, GitHub Actions, Docker
+- Tooling: pytest, Ruff, Prettier, Node test runner, Playwright, GitHub Actions, Docker
 
 ## Run locally
 
@@ -84,7 +89,7 @@ Commit `uv.lock`. CI fails if it does not match `pyproject.toml`. Dependabot ope
 
 ## Tests
 
-Run `make check` for Python and Node tests, lint, the production build and the secret scan. CI also runs the signed-out career journey in Chromium. After local setup and a production build, run it with:
+Run `make check` for Python and Node tests, lint, the production build and the secret scan. CI also runs the browser tests in Chromium. After local setup and a production build, run it with:
 
 ```sh
 npm --prefix apps/web exec -- playwright install --only-shell chromium

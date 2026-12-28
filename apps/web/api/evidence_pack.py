@@ -82,10 +82,10 @@ def _metrics(metrics: dict) -> dict:
     trend = metrics.get("demand_trend", {})
     trend_display = None
     if trend.get("value") is not None:
-        trend_display = f"{_pct(trend['value'])} a year{demand_comparison(trend)} over {trend.get('as_of')}"
+        trend_display = f"{_pct(trend['value'], 1)} a year{demand_comparison(trend)} over {trend.get('as_of')}"
         typical = trend.get("extra", {}).get("typical_occupation_trend")
         if typical is not None:
-            trend_display += f" (typical occupation {_pct(typical)} a year)"
+            trend_display += f" (typical job {_pct(typical, 1)} a year)"
         trend_display += "; this is history, not a forecast"
     exposure = metrics.get("exposure", {})
     exposure_display = None
@@ -96,7 +96,7 @@ def _metrics(metrics: dict) -> dict:
     return {
         "pay": _entry("Median pay, full-time employees", pay, pay_display),
         "jobs": _entry("Employee jobs", jobs, jobs_display),
-        "trend": _entry("Employment trend 2022-2025 vs the typical occupation", trend, trend_display),
+        "trend": _entry("Employment trend 2022-2025 compared with the typical job", trend, trend_display),
         "exposure": _entry("Automation exposure (research estimate)", exposure, exposure_display),
     }
 
@@ -152,7 +152,9 @@ def _hedges(evidence: ML, hedges: list[dict]) -> list[dict]:
                 },
                 "trend": {
                     "value": trend.get("value"),
-                    "display": None if trend.get("value") is None else f"{_pct(trend['value'])}{demand_comparison(trend)}",
+                    "display": None
+                    if trend.get("value") is None
+                    else f"{_pct(trend['value'], 1)} a year{demand_comparison(trend)}",
                     "as_of": trend.get("as_of"),
                     "source": trend.get("source"),
                 },
@@ -206,7 +208,7 @@ def _crises(evidence: ML, metrics: dict) -> list[dict]:
         if metric and metric.get("value") is not None:
             result = {
                 "value": metric["value"],
-                "display": f"{_pct(metric['value'], 1)} relative to the typical occupation ({metric.get('as_of')})",
+                "display": f"{_pct(metric['value'], 1)} compared with the typical job ({metric.get('as_of')})",
                 "source": metric.get("source"),
                 "status": metric.get("status"),
                 "caveats": metric_caveats(metric),

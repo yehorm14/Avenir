@@ -1,330 +1,96 @@
-.discovery-conversation {
-  position: relative;
-  isolation: isolate;
-  max-width: 1040px;
-  min-height: calc(100vh - 100px);
-  margin: 0 auto;
-  padding: 42px 34px 80px;
-  color: var(--foreground, #dae0e7);
+/* The guided conversation: the question on the left, your answers so far on the right. */
+.talk h1 {
+  font-size: clamp(32px, 3.9vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
-.discovery-conversation::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 -10vw;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 18% 5%, #1b2c552d 0, transparent 56%),
-    radial-gradient(ellipse at 88% 27%, #352b6621 0, transparent 52%);
-}
-.discovery-back {
-  padding: 0;
-  font-size: 12px;
-  color: var(--muted, #acb6c3);
-}
-.discovery-back:hover {
-  color: var(--foreground, #dae0e7);
-}
-.discovery-intro {
-  margin: 32px 0 40px;
-}
-.discovery-intro h1 {
-  font-size: 39px;
-  letter-spacing: -0.045em;
-  color: var(--foreground, #dae0e7);
-  font-weight: 550;
-}
-.discovery-intro > p {
-  color: var(--muted, #acb6c3);
-  font-size: 15px;
-  margin-top: 12px;
-}
-.discovery-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
-  gap: 62px;
-  align-items: start;
-}
-.discovery-chat-column {
-  min-width: 0;
-}
-.discovery-guide-identity {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid #ffffff1a;
-  margin-bottom: 27px;
-}
-.discovery-guide-identity > span {
-  height: 35px;
-  width: 35px;
-  border-radius: 11px;
-  border: 1px solid #ffffff1a;
-  background: #ffffff0d;
-  color: var(--green, #6da2f8);
-  display: grid;
-  place-items: center;
-  font-size: 25px;
-  font-weight: 600;
-  padding-bottom: 3px;
-}
-.discovery-guide-identity strong {
-  display: block;
-  color: var(--foreground, #dae0e7);
-  font-size: 13px;
-  font-weight: 550;
-}
-.discovery-guide-identity small {
-  display: block;
-  font-size: 11px;
-  color: var(--muted, #acb6c3);
-  margin-top: 3px;
-}
-.discovery-exchange {
-  margin-bottom: 27px;
-}
-.discovery-guide-message {
-  max-width: 95%;
-  color: var(--foreground, #dae0e7);
-  font-size: 15px;
-  line-height: 1.7;
-}
-.discovery-user-message {
-  max-width: 90%;
-  width: fit-content;
-  margin: 16px 0 0 auto;
-  padding: 14px 18px;
-  border: 1px solid #ffffff1a;
-  border-radius: 20px;
-  background: #ffffff0d;
-  color: var(--foreground, #dae0e7);
-  font-size: 14px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.discovery-acknowledgement {
-  color: var(--muted, #acb6c3);
-  font-size: 13px;
-  line-height: 1.7;
+.talk-heard {
   margin-bottom: 12px;
-  overflow-wrap: anywhere;
 }
-.discovery-current {
-  padding: 25px;
-  border: 1px solid #ffffff1a;
-  border-radius: 20px;
-  background: #ffffff08;
-}
-.discovery-current h2 {
-  color: var(--foreground, #dae0e7);
-  font-size: 23px;
-  letter-spacing: -0.025em;
-  line-height: 1.4;
-  font-weight: 550;
-}
-.discovery-question-hint {
-  color: var(--muted, #acb6c3);
-  font-size: 13px;
-  line-height: 1.75;
-  margin-top: 10px;
-  max-width: 62ch;
-}
-.discovery-quick-replies {
+.talk-ideas {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 23px 0 26px;
+  margin: 28px 0;
 }
-.discovery-quick-replies button {
-  padding: 8px 12px;
-  border: 1px solid var(--line, #303540);
-  background: transparent;
-  border-radius: 999px;
-  color: #bac4d0;
-  font-size: 12px;
+.talk-ideas button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.25;
   text-align: left;
+  cursor: pointer;
 }
-.discovery-quick-replies button:hover {
-  background: #ffffff08;
-  border-color: #697487;
-  color: var(--foreground, #dae0e7);
+.talk-ideas button:hover {
+  background: #fff;
 }
-.discovery-quick-replies button[aria-pressed="true"] {
-  background: #6da2f814;
-  color: #a9c8fc;
-  border-color: #6da2f880;
+.talk-ideas button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
 }
-.discovery-composer {
-  background: #15171b;
-  border: 1px solid var(--line, #303540);
-  border-radius: 15px;
-  padding: 17px;
-}
-.discovery-composer:focus-within {
-  background: #1a1d23;
-  border-color: #6da2f8b3;
-  box-shadow: 0 0 0 3px #6da2f814;
-}
-.discovery-composer label {
-  font-size: 11px;
-  color: var(--muted, #acb6c3);
+.talk label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  font-weight: 700;
 }
-.discovery-composer textarea {
+.talk textarea {
+  display: block;
   width: 100%;
   resize: vertical;
-  min-height: 83px;
-  border: 0;
-  background: transparent;
-  outline: none;
-  font: inherit;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--foreground, #dae0e7);
-  caret-color: var(--green, #6da2f8);
-  padding: 0;
-  color-scheme: dark;
 }
-.discovery-composer textarea::placeholder {
-  color: #8e99a9;
-  opacity: 1;
+.talk form .src {
+  margin-top: 10px;
 }
-.discovery-composer-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-top: 13px;
-}
-.discovery-composer-footer > span {
-  font-size: 10px;
-  color: var(--muted, #acb6c3);
-}
-.discovery-send {
-  display: inline-flex;
-  gap: 18px;
-  align-items: center;
-  justify-content: center;
-  background: #dae0e7;
-  border: 1px solid #ffffff29;
-  border-radius: 999px;
-  color: #0a0a0a;
-  font-size: 12px;
-  font-weight: 550;
-  padding: 11px 18px;
-  white-space: nowrap;
-}
-.discovery-send:hover:not(:disabled) {
-  background: #f0f3f7;
-  border-color: #f0f3f7;
-  color: #0a0a0a;
-}
-.discovery-send:disabled {
-  opacity: 0.45;
-}
-.discovery-send > span {
-  font-size: 19px;
-  line-height: 1;
-}
-.discovery-edit {
-  display: block;
-  font-size: 11px;
-  color: var(--muted, #acb6c3);
+.talk .acts {
   margin-top: 20px;
+}
+.talk .act:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.talk-error {
+  margin-top: 20px;
+  color: var(--bad);
+}
+.talk > .talk-so-far {
+  padding-right: var(--edge);
+  padding-left: 24px;
+}
+.talk-so-far h2 {
+  margin-bottom: 12px;
+  font-size: clamp(24px, 2.4vw, 36px);
+}
+.talk-so-far ol {
+  margin: 24px 0 0;
   padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.discovery-edit:hover {
-  color: var(--foreground, #dae0e7);
-}
-.discovery-ready > p {
-  margin: 13px 0 23px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--muted, #acb6c3);
-}
-.discovery-ready .discovery-error {
-  border-left: 2px solid #e3a69b;
-  padding-left: 13px;
-  color: #eab6ad;
-}
-.discovery-progress {
-  padding-top: 9px;
-  position: sticky;
-  top: 118px;
-}
-.discovery-progress > p {
-  font-size: 11px;
-  color: var(--muted, #acb6c3);
-  margin-bottom: 23px;
-}
-.discovery-progress ol {
   list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
-.discovery-progress li {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 12px;
-  color: #919eaf;
+.talk-so-far li {
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
 }
-.discovery-progress li > span {
-  display: grid;
-  place-items: center;
-  height: 22px;
-  width: 22px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid var(--line, #303540);
-  background: #101216;
-  font-size: 10px;
+.talk-so-far li[aria-current] {
+  border-top: 3px solid var(--ink);
+  color: var(--ink);
 }
-.discovery-progress .is-current {
-  color: #bbd2fb;
-}
-.discovery-progress .is-current > span {
-  color: #b7d0fb;
-  border-color: #6da2f880;
-  background: #6da2f814;
-}
-.discovery-progress .is-done {
-  color: var(--muted, #acb6c3);
-}
-.discovery-progress .is-done > span {
-  color: var(--green, #6da2f8);
-  background: #6da2f814;
-  border-color: #6da2f833;
-}
-.discovery-progress > small {
+.talk-so-far li span {
   display: block;
-  border-top: 1px solid #ffffff1a;
-  margin-top: 31px;
-  padding-top: 20px;
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.45;
 }
-.discovery-conversation button:focus-visible {
-  outline: 2px solid var(--green, #6da2f8);
-  outline-offset: 4px;
+.talk-so-far li p {
+  margin-top: 4px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
-.discovery-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+@media (max-width: 760px) {
+  .talk > .talk-so-far {
+    padding: 0 var(--edge) 32px;
+  }
 }

@@ -1,0 +1,237 @@
+/* The quiz and its result. */
+.stage-floor.quiz-floor {
+  position: sticky;
+  top: var(--head);
+  height: calc(100svh - var(--head));
+  padding: clamp(28px, 4vw, 60px) var(--edge) 28px 24px;
+}
+.whose {
+  margin-bottom: 14px;
+  text-align: center;
+}
+.job-names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+.job-names .stage-piece {
+  display: block;
+  width: 2em;
+  height: 2em;
+  margin: 0 auto 2px;
+}
+
+.quiz h1 {
+  font-size: clamp(32px, 3.9vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.quiz .opts {
+  margin-top: 22px;
+}
+.quiz .glass-row {
+  margin-top: 32px;
+}
+.quiz .glass-row + .src {
+  margin-top: 22px;
+}
+
+.beside.result {
+  grid-template-rows: auto 1fr;
+}
+.result > .read:first-child {
+  padding-bottom: 0;
+}
+.result > .stage-floor {
+  grid-area: 1 / 2 / span 2;
+}
+.result > .result-more {
+  grid-column: 1;
+  padding-top: 0;
+}
+.result-more > h2 {
+  margin: 48px 0 12px;
+  font-size: clamp(24px, 2.4vw, 36px);
+}
+.result h2:focus {
+  outline: 0;
+}
+.result-more .finding {
+  margin: 28px 0 8px;
+  font-size: clamp(21px, 1.8vw, 28px);
+  line-height: 1.12;
+}
+.result-more .finding ~ .src {
+  margin-top: 10px;
+}
+.result-error {
+  margin-bottom: 28px;
+}
+.result-error .act {
+  margin-top: 12px;
+}
+.two.fits {
+  row-gap: 0;
+  margin-top: 28px;
+}
+.fits h2 {
+  font-size: clamp(24px, 2.4vw, 36px);
+  margin-bottom: 12px;
+}
+.fits h2 a {
+  text-decoration: none;
+}
+/* The rows of both columns line up, however long a job's name is. */
+.fits > div {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+.fits .stage-piece {
+  width: 52px;
+  height: 52px;
+  margin: 0 0 4px -10px;
+}
+.fit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.fits .fit-actions {
+  margin-top: 12px;
+}
+.fit-actions .act {
+  min-height: 44px;
+  padding: 6px 16px;
+}
+.result .all li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 10px 0;
+}
+.result .all li > span {
+  grid-row: 2;
+}
+.result .all .fit-actions {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+.result-more .acts + .src {
+  margin-top: 12px;
+}
+.weight {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-top: 20px;
+}
+.weight input,
+.weight .src {
+  grid-column: 1 / 3;
+}
+.ranked-choices {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ranked-choices li {
+  display: grid;
+  grid-template-columns: 1.4em minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 60px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.25;
+}
+.ranked-choices li > span {
+  color: var(--soft);
+}
+.ranked-choices div {
+  display: flex;
+  gap: 0 16px;
+}
+.ranked-choices [aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.why {
+  overflow-wrap: break-word;
+}
+.why > div > .push {
+  float: right;
+}
+.why h2 {
+  font-size: clamp(27px, 3.5vw, 48px);
+}
+.why h3 {
+  margin-top: 28px;
+}
+.why-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 28px;
+  margin: 32px 0;
+}
+
+@media (max-width: 1100px) {
+  .result .all .fit-actions,
+  .ranked-choices div {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .stage-floor.quiz-floor {
+    position: relative;
+    top: 0;
+    height: 420px;
+    padding: 12px var(--edge) 20px;
+  }
+  .result > .stage-floor.quiz-floor {
+    grid-area: auto;
+    height: 460px;
+  }
+  .result-more > h2 {
+    margin-top: 40px;
+  }
+}
+.guided-example:has(+ .result) {
+  margin: 28px var(--edge) 0;
+}
+.result .glass-row {
+  gap: clamp(12px, 1.8vw, 26px);
+}
+.result .intro + .src {
+  margin-top: 12px;
+}
+.metric-detail {
+  min-width: 0;
+}
+.metric-detail > span {
+  display: block;
+  color: var(--soft);
+  font-size: 17px;
+}
+.metric-detail > b {
+  display: block;
+  margin: 4px 0 8px;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.metric-detail > .src {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+@media (max-width: 760px) {
+  .result .glass-row {
+    margin-inline: 8px;
+  }
+}

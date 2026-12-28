@@ -3,7 +3,7 @@
  */
 import type { GuideLink, GuidePath, GuideProfile, Weights } from "./types";
 
-export type GuideHistoryTurn = { role: "user" | "assistant"; content: string };
+type GuideHistoryTurn = { role: "user" | "assistant"; content: string };
 export type QuizState = {
   tags: string[];
   weights: Weights;
@@ -12,7 +12,7 @@ export type QuizState = {
   /** From `/api/health` or the bootstrap: the backend knows the `profile` field. */
   acceptsProfile?: boolean;
 };
-export type GuideRequestBody = {
+type GuideRequestBody = {
   soc: string;
   message: string;
   history: GuideHistoryTurn[];

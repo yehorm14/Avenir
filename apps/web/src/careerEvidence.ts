@@ -5,7 +5,7 @@
 import { occupationDemand } from "./occupationDemand";
 
 type Source = { label: string; url: string };
-export type CareerEvidence = {
+type CareerEvidence = {
   demand:
     | "Critical"
     | "Elevated"
@@ -223,7 +223,7 @@ const salary = (
     url: `https://nationalcareers.service.gov.uk/job-profiles/${slug}`,
   },
 });
-export type DemandEvidence = Pick<
+type DemandEvidence = Pick<
   CareerEvidence,
   "demand" | "demandYear" | "demandReason" | "demandSource"
 >;

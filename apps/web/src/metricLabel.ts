@@ -1,4 +1,4 @@
-import type { Career, Metric } from "./types";
+import type { Metric } from "./types";
 
 /** Display names for the evidence source ids carried on every metric. */
 export const sourceNames: Record<string, string> = {
@@ -35,7 +35,7 @@ const estimationLabels: Record<string, string> = {
   mock: "sample data",
 };
 
-export type MetricLabel = {
+type MetricLabel = {
   /** False when the value is missing, pending or withheld. Zero is a real value and stays available. */
   available: boolean;
   source: string;
@@ -99,21 +99,4 @@ export function metricLabel(metric?: Metric): MetricLabel {
     text,
     unavailableReason,
   };
-}
-
-/** The distinct source and period behind one metric across a set of careers, e.g. for a table caption. */
-export function sourcePeriodSummary(
-  careers: Pick<Career, "metrics">[],
-  key: string,
-): string {
-  const seen = new Set<string>();
-  for (const career of careers) {
-    const metric = career.metrics[key];
-    if (!metric) continue;
-    const label = metricLabel(metric);
-    seen.add(
-      [label.source, label.period, label.geography].filter(Boolean).join(" · "),
-    );
-  }
-  return [...seen].join("; ") || "no supplied observation";
 }

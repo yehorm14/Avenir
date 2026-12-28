@@ -22,10 +22,38 @@ export function usePreferences() {
   }, [value]);
   return [value, setValue] as const;
 }
+/** A server that never answers counts as a failure, so every page can offer to try again. */
+const LONGEST_WAIT = 20_000;
+/** The chatbot's server may itself wait 20 seconds for a model, more than once. */
+const LONGEST_WAIT_GUIDE = 60_000;
+
 export async function api<T>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
+): Promise<T> {
+  const ending = new AbortController();
+  const stop = () => ending.abort(signal?.reason);
+  if (signal?.aborted) stop();
+  signal?.addEventListener("abort", stop);
+  const timer = setTimeout(
+    () => ending.abort(new Error("That took too long. Try again.")),
+    path === "guide" ? LONGEST_WAIT_GUIDE : LONGEST_WAIT,
+  );
+  try {
+    return await request<T>(path, body, ending.signal);
+  } catch (error) {
+    throw ending.signal.aborted ? ending.signal.reason : error;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", stop);
+  }
+}
+
+async function request<T>(
+  path: string,
+  body: unknown,
+  signal: AbortSignal,
 ): Promise<T> {
   const r = await fetch(`/api/${path}`, {
     signal,

@@ -17,4 +17,4 @@ def evidence_metadata(evidence: ML) -> dict[str, str]:
 
 
 def demand_comparison(metric: dict) -> str:
-    return " relative to the typical occupation" if "typical_occupation_trend" in metric.get("extra", {}) else ""
+    return " compared with the typical job" if "typical_occupation_trend" in metric.get("extra", {}) else ""

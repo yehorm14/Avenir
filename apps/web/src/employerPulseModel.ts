@@ -1,6 +1,6 @@
-import type { Career, HistoryPoint, Metric } from "./types";
+import type { Career, Metric } from "./types";
 
-/** View model for the Home page "Employer pulse" card.
+/** View model for the BlackRock page.
  * Occupation figures come from the careers served by the app's own API (ONS ASHE).
  * Employer figures come from /employers/blackrock.json: BlackRock's own reports and
  * careers site (source, page and date on each item, under `official`), plus public
@@ -18,35 +18,25 @@ export const pulseTabs: { id: PulseTab; label: string; socs: string[] }[] = [
 ];
 
 /** Roles shown in the "Roles they hire" list, in display order. */
-export const pulseRoleSocs = ["2134", "2422", "3544", "2433", "2133"];
+const pulseRoleSocs = ["2134", "2422", "3544", "2433", "2133"];
 
 /** Relative URL of the employer file served from apps/web/public. */
 export const employerDataUrl = "employers/blackrock.json";
 
 /** ONS occupation (SOC) to the matching BlackRock job title on Glassdoor UK. */
-export const employerRoleMatches: Record<string, string> = {
+const employerRoleMatches: Record<string, string> = {
   "2134": "Software Engineer",
   "2422": "Investment Analyst",
   "2133": "Business Analyst",
 };
 
-export const levelsFyiAttribution = {
+const levelsFyiAttribution = {
   label: "Levels.fyi",
   href: "https://www.levels.fyi",
 };
 
 const onsAsheUrl =
   "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14";
-
-const dashboardRoutes: Record<string, string> = {
-  "2134": "computer-science",
-  "3544": "computer-science",
-  "2133": "computer-science",
-  "2135": "computer-science",
-  "2422": "finance",
-  "2421": "finance",
-  "2433": "finance",
-};
 
 const sourceNames: Record<string, string> = {
   ons_ashe_t14: "ONS ASHE",
@@ -80,7 +70,7 @@ export type EmployerData = {
 };
 
 /** A fact from BlackRock's own reports or careers site; `source` is a key of `official.sources`. */
-export type OfficialFactRaw = {
+type OfficialFactRaw = {
   label: string;
   value: string;
   note?: string;
@@ -94,7 +84,7 @@ export type OfficialFactRaw = {
 
 type PayGapQuartile = { quarter: string; women_pct: number; men_pct: number };
 
-export type OfficialData = {
+type OfficialData = {
   sources: Record<string, { label: string; url: string; note?: string }>;
   ways_in: OfficialFactRaw[];
   degree_subject: OfficialFactRaw;
@@ -255,7 +245,7 @@ function isOfficial(value: unknown): boolean {
 
 /* ---------- Formatting ---------- */
 
-export function formatPay(value: number | null | undefined): string {
+function formatPay(value: number | null | undefined): string {
   return value == null
     ? "Not available"
     : new Intl.NumberFormat("en-GB", {
@@ -267,7 +257,7 @@ export function formatPay(value: number | null | undefined): string {
 
 /** 43000 -> "£43k". */
 export function formatK(value: number): string {
-  return `£${Math.round(value / 1000)}k`;
+  return value ? `£${Math.round(value / 1000)}k` : "£0";
 }
 
 /** "£43k–£66k". */
@@ -279,7 +269,7 @@ export function formatReports(count: number): string {
   return `${new Intl.NumberFormat("en-GB").format(count)} ${count === 1 ? "report" : "reports"}`;
 }
 
-export function formatUsd(value: number): string {
+function formatUsd(value: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -311,18 +301,18 @@ export function formatIsoDate(iso: string): string {
   return month ? `${Number(match[3])} ${month} ${match[1]}` : iso;
 }
 
-/** "+2.6% / year" for a fraction-per-year trend. */
+/** "+2.6% a year" for a fraction-per-year trend. */
 export function formatTrend(value: number | null | undefined): string | null {
   return value == null
     ? null
-    : `${value > 0 ? "+" : ""}${(value * 100).toFixed(1)}% / year`;
+    : `${value > 0 ? "+" : ""}${(value * 100).toFixed(1)}% a year`;
 }
 
 /* ---------- Employer view ---------- */
 
 export type SourceLink = { label: string; href: string };
 
-export type LadderRow = {
+type LadderRow = {
   level: string;
   range: string;
   reports: string;
@@ -337,29 +327,16 @@ export type LadderRow = {
   highPct: number;
 };
 
-export type EmployerFact = {
+type EmployerFact = {
   label: string;
   value: string;
   note: string | null;
+  /** When a public web page was read. BlackRock's own reports carry their date in the note. */
+  readOn: string | null;
   source: SourceLink;
 };
 
-/** Card sections in display order; `more` ones sit inside the "More about working at" details. */
-export type EmployerSection = {
-  id:
-    | "ways-in"
-    | "facts"
-    | "ladder"
-    | "pay-works"
-    | "pay-fairness"
-    | "company"
-    | "benefits";
-  title: string;
-  more: boolean;
-};
-
 export type EmployerView = {
-  sections: EmployerSection[];
   waysIn: { items: { title: string; href: string }[]; source: SourceLink };
   official: OfficialView;
   name: string;
@@ -446,7 +423,7 @@ export function buildLadder(data: EmployerData): EmployerView["ladder"] {
 
 /* ---------- Official BlackRock facts ---------- */
 
-export const noSalaryData = "no UK salary data";
+const noSalaryData = "no UK salary data";
 
 export type OfficialFact = {
   label: string;
@@ -465,7 +442,7 @@ function officialLink(official: OfficialData, id: string): SourceLink {
   return { label: source.label, href: source.url };
 }
 
-export function buildOfficialFact(
+function buildOfficialFact(
   official: OfficialData,
   fact: OfficialFactRaw,
 ): OfficialFact {
@@ -482,7 +459,7 @@ export function buildOfficialFact(
   };
 }
 
-export type PayGapView = {
+type PayGapView = {
   title: string;
   scope: string;
   rows: { label: string; value: string; cite: string }[];
@@ -492,7 +469,7 @@ export type PayGapView = {
   source: SourceLink;
 };
 
-export function buildPayGap(official: OfficialData): PayGapView {
+function buildPayGap(official: OfficialData): PayGapView {
   const gap = official.pay_gap_uk;
   const source = officialLink(official, gap.source);
   const cite = (page: string) => `${source.label}, ${page}`;
@@ -537,7 +514,7 @@ export function buildPayGap(official: OfficialData): PayGapView {
   };
 }
 
-export type OfficialView = {
+type OfficialView = {
   waysIn: OfficialFact[];
   degreeSubject: OfficialFact;
   company: OfficialFact[];
@@ -550,7 +527,7 @@ export type OfficialView = {
 };
 
 /** Official source links, one per document; "(link to verify)" when only the site is known. */
-export function officialSources(official: OfficialData): SourceLink[] {
+function officialSources(official: OfficialData): SourceLink[] {
   const seen = new Set<string>();
   return Object.values(official.sources)
     .map((source) => ({
@@ -566,7 +543,7 @@ export function officialSources(official: OfficialData): SourceLink[] {
     });
 }
 
-export function buildOfficial(official: OfficialData): OfficialView {
+function buildOfficial(official: OfficialData): OfficialView {
   const fact = (raw: OfficialFactRaw) => buildOfficialFact(official, raw);
   return {
     waysIn: official.ways_in.map(fact),
@@ -582,10 +559,12 @@ export function buildOfficial(official: OfficialData): OfficialView {
 }
 
 export function buildFacts(data: EmployerData): EmployerFact[] {
+  const readOn = formatIsoDate(data.as_of);
   const fromFile = data.facts.map((fact) => ({
     label: fact.label,
     value: fact.value,
     note: fact.note ?? null,
+    readOn: fact.source.startsWith(data.employer) ? null : readOn,
     source: sourceLink(fact),
   }));
   const rating = data.compensation_rating;
@@ -596,6 +575,7 @@ export function buildFacts(data: EmployerData): EmployerFact[] {
       label: "Compensation rating",
       value: `${rating.value}/${rating.out_of}`,
       note: null,
+      readOn,
       source: sourceLink(rating),
     },
     {
@@ -607,6 +587,7 @@ export function buildFacts(data: EmployerData): EmployerFact[] {
       note: data.uk_offices.items
         .map((item) => `${item.city}: ${formatReports(item.reports)}`)
         .join(" · "),
+      readOn,
       source: sourceLink(data.uk_offices),
     },
   ];
@@ -630,17 +611,8 @@ export function buildShare(data: EmployerData): EmployerView["share"] {
   };
 }
 
-export function buildEmployerView(data: EmployerData): EmployerView {
+function buildEmployerView(data: EmployerData): EmployerView {
   return {
-    sections: [
-      { id: "ways-in", title: "Ways in for you", more: false },
-      { id: "facts", title: `${data.employer} at a glance`, more: false },
-      { id: "ladder", title: "Career ladder", more: false },
-      { id: "pay-works", title: "How pay works in finance", more: true },
-      { id: "pay-fairness", title: "Pay fairness", more: true },
-      { id: "company", title: "The company", more: true },
-      { id: "benefits", title: "Benefits", more: true },
-    ],
     waysIn: {
       items: data.entry_routes.items.map((title) => ({
         title,
@@ -657,7 +629,7 @@ export function buildEmployerView(data: EmployerData): EmployerView {
   };
 }
 
-export type EmployerRoleRange = {
+type EmployerRoleRange = {
   title: string;
   range: string;
   reports: string;
@@ -684,32 +656,30 @@ export function matchEmployerRole(
 
 /* ---------- Occupation (ONS) view ---------- */
 
-export type PulseHeadline = {
+type PulseHeadline = {
   soc: string;
   title: string;
   pay: string;
   payLabel: string;
   trend: string | null;
+  trendSource: string;
   trendLabel: string;
-  trendPositive: boolean | null;
   fellBack: boolean;
-  history: HistoryPoint[];
-  priceLabel: string;
 };
 
-export type PulseRole = {
+type PulseRole = {
   soc: string;
   title: string;
   pay: string;
-  payYear: string;
+  payLabel: string;
   trend: string | null;
-  trendPositive: boolean | null;
+  trendSource: string;
   trendLabel: string;
   href: string;
   employer: EmployerRoleRange | null;
 };
 
-export type EmployerPulseModel = {
+type EmployerPulseModel = {
   status: "ready" | "unavailable";
   note: string | null;
   tab: PulseTab;
@@ -721,7 +691,7 @@ export type EmployerPulseModel = {
   footerLinks: SourceLink[];
 };
 
-export function metricValue(metric?: Metric): number | null {
+function metricValue(metric?: Metric): number | null {
   return !metric ||
     metric.status === "pending" ||
     metric.flags?.includes("suppressed")
@@ -729,21 +699,17 @@ export function metricValue(metric?: Metric): number | null {
     : metric.value;
 }
 
-export function isRelativeTrend(metric?: Metric): boolean {
+function isRelativeTrend(metric?: Metric): boolean {
   return Object.prototype.hasOwnProperty.call(
     metric?.extra ?? {},
     "typical_occupation_trend",
   );
 }
 
-/** Evidence label in the app's "source · year · status" convention. */
+/** Evidence label for pay or trend, in the app's "source · year · status" convention. */
 export function payLabel(metric?: Metric): string {
   if (!metric) return "No supplied observation";
   return `${sourceNames[metric.source] ?? metric.source} · ${metric.as_of || "Year unavailable"}${metric.flags?.includes("provisional") ? " · provisional" : ""}`;
-}
-
-export function roleHref(soc: string): string {
-  return `#/${dashboardRoutes[soc] ?? "jobs"}/${soc}`;
 }
 
 /** The tab's first occupation with a usable pay figure; `fellBack` when it is not the first candidate. */
@@ -765,9 +731,9 @@ function trendOf(career: Career) {
   const value = metricValue(trend);
   return {
     trend: formatTrend(value),
-    trendPositive: value == null ? null : value >= 0,
+    trendSource: payLabel(trend),
     trendLabel: isRelativeTrend(trend)
-      ? "Employment trend vs typical"
+      ? "Employment trend against the typical job"
       : "Employment trend",
   };
 }
@@ -827,8 +793,8 @@ export function buildEmployerPulse(
         soc,
         title: career.title,
         pay: formatPay(metricValue(pay)),
-        payYear: pay?.as_of || "Year unavailable",
-        href: roleHref(soc),
+        payLabel: payLabel(pay),
+        href: `#/jobs/${soc}`,
         employer: matchEmployerRole(soc, employerData),
         ...trendOf(career),
       },
@@ -863,8 +829,6 @@ export function buildEmployerPulse(
       pay: formatPay(metricValue(pay)),
       payLabel: payLabel(pay),
       fellBack,
-      history: career.history ?? [],
-      priceLabel: career.evidence_metadata?.price_label || "April 2025 prices",
       ...trendOf(career),
     },
   };

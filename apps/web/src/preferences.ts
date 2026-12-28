@@ -49,6 +49,14 @@ const index = (v: unknown, max: number) =>
   typeof v === "number" && Number.isInteger(v) && v >= 0 ? Math.min(max, v) : 0;
 const soc = (v: string) => /^\d{4}$/.test(v);
 
+const comparePair = (v: unknown): Preferences["compare"] =>
+  Array.isArray(v) &&
+  v.length === 2 &&
+  v.every((id) => typeof id === "string" && /^\d{4}$/.test(id)) &&
+  v[0] !== v[1]
+    ? [v[0], v[1]]
+    : undefined;
+
 export function normalisePreferences(raw: unknown): Preferences {
   const r = record(raw),
     weights = record(r.weights),
@@ -71,6 +79,7 @@ export function normalisePreferences(raw: unknown): Preferences {
     ...structuredClone(initial),
     answers,
     routes,
+    compare: comparePair(r.compare),
     notes,
     step: index(r.step, 50),
     completed: r.completed === true,

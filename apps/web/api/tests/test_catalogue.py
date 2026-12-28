@@ -28,8 +28,10 @@ def test_catalogue_lists_every_official_occupation_with_exact_lightweight_metric
     by_soc = {career["soc"]: career for career in catalogue}
     for occupation in occupations:
         career = by_soc[occupation["soc2020"]]
-        assert set(career) == {"soc", "title", "sector", "pay", "jobs", "match_supported"}
+        assert set(career) == {"soc", "title", "sector", "pay", "jobs", "trend", "exposure", "match_supported"}
         assert career["pay"] == occupation["metrics"]["pay_median"]
+        assert career["trend"] == occupation["metrics"]["demand_trend"]
+        assert career["exposure"] == occupation["metrics"]["exposure"]
         current_jobs = occupation["metrics"]["jobs"]
         available = [point for point in ML().history(occupation["soc2020"]) if point["jobs_k"] is not None]
         if current_jobs["value"] is not None or not available:
@@ -48,7 +50,7 @@ def test_catalogue_lists_every_official_occupation_with_exact_lightweight_metric
     assert by_soc["5315"]["title"] == "Plumber"
     assert sum(career["match_supported"] for career in catalogue) == 20
     assert "history" not in response.text
-    assert len(response.content) < 650_000
+    assert len(response.content) < 1_000_000
 
 
 @pytest.mark.parametrize("soc", ["1111", "5315", "2134", "9259"])

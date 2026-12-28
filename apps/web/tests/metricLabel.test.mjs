@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { loadSource } from './load-source.mjs';
-const { metricLabel, metricAvailable, sourcePeriodSummary } = await loadSource('metricLabel');
+const { metricLabel, metricAvailable } = await loadSource('metricLabel');
 const { buildPlanDocument } = await loadSource('planDocument');
 const { normalisePreferences } = await loadSource('preferences');
 const fixture = JSON.parse(await readFile(new URL('./fixtures/metrics.json', import.meta.url), 'utf8'));
@@ -35,16 +35,6 @@ test('a missing or withheld value is unavailable with a reason, never zero', () 
 test('a real zero stays available and is not treated as missing', () => {
   assert.equal(metricAvailable(fixture.zero), true);
   assert.equal(metricLabel(fixture.zero).available, true);
-});
-
-test('summary lists each distinct source period once when switching or filtering careers', () => {
-  const a = { metrics: { pay_median: fixture.snapshot.pay_median } };
-  const b = { metrics: { pay_median: { ...fixture.snapshot.pay_median, value: 40000 } } };
-  const c = { metrics: { pay_median: { ...fixture.snapshot.pay_median, as_of: '2024' } } };
-  assert.equal(sourcePeriodSummary([a, b], 'pay_median'), 'ONS ASHE · 2025 · UK');
-  assert.equal(sourcePeriodSummary([b], 'pay_median'), sourcePeriodSummary([a, b], 'pay_median'));
-  assert.equal(sourcePeriodSummary([a, c], 'pay_median'), 'ONS ASHE · 2025 · UK; ONS ASHE · 2024 · UK');
-  assert.equal(sourcePeriodSummary([{ metrics: {} }], 'pay_median'), 'no supplied observation');
 });
 
 test('the downloaded plan also carries the source period and marks the missing value', () => {

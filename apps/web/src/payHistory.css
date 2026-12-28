@@ -1,0 +1,113 @@
+/* Pay and people by year (PayHistory.tsx). The lines stretch, the words keep their size. */
+.pay-history > .choices {
+  margin-bottom: 14px;
+}
+.pay-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  line-height: 1.25;
+}
+.pay-key b {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.pay-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.pay-key .pay-dot {
+  margin: 0 10px 0 6px;
+}
+.pay-history .orange {
+  --line: var(--a);
+}
+.pay-history .blue {
+  --line: var(--b);
+}
+.pay-history .ink {
+  --line: var(--ink);
+}
+.pay-chart {
+  position: relative;
+  height: clamp(220px, 28vw, 384px);
+  margin: 28px 8px 44px 48px;
+  touch-action: pan-y pinch-zoom;
+}
+.pay-chart > * {
+  position: absolute;
+  pointer-events: none;
+}
+.pay-chart span {
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 20px;
+}
+.pay-chart svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pay-chart path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.pay-chart .estimate {
+  stroke-dasharray: 1 11;
+}
+.pay-chart .level {
+  right: -8px;
+  left: -48px;
+  height: 0;
+  line-height: 0;
+}
+.pay-chart .level::after {
+  position: absolute;
+  inset: 0 0 auto 48px;
+  border-top: 1px solid #d2d2cf;
+  content: "";
+}
+.pay-chart .year {
+  top: calc(100% + 12px);
+  translate: -50%;
+}
+.pay-chart .year.first {
+  translate: 0;
+}
+.pay-chart .year.last {
+  translate: calc(-100% + 8px);
+}
+.pay-chart .pointed {
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--soft);
+}
+.pay-chart .code-change {
+  top: -20px;
+  bottom: 0;
+  padding-right: 6px;
+  translate: -100%;
+  border-right: 1px dashed var(--soft);
+  line-height: 14px;
+  white-space: nowrap;
+}
+.pay-chart .pay-dot {
+  translate: -50% -50%;
+}
+.pay-history > p + .src {
+  margin-top: 8px;
+}
+.pay-history details {
+  margin-top: 12px;
+}
+.pay-history table {
+  max-width: 900px;
+}
