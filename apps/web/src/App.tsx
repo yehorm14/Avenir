@@ -17,7 +17,7 @@ import { directPlanSocs } from "./careerValue";
 import { NeedChoices, Notice } from "./ui";
 import CareerDetail from "./CareerDetail";
 import Evidence from "./Evidence";
-import Matches from "./Matches";
+import Matches, { NoMatches } from "./Matches";
 import MyPlan from "./MyPlan";
 import Opportunities from "./Opportunities";
 import Pathway from "./Pathway";
@@ -40,7 +40,6 @@ import EmployerPulse from "./EmployerPulse";
 
 // Old pages that are laid out for a padded page. A rebuilt page sets its own edges and leaves this list.
 const paddedPages: Page[] = [
-  "matches",
   "overview",
   "path",
   "opportunities",
@@ -244,6 +243,8 @@ export default function App() {
     go("conversation");
   };
   const finish = () => {
+    // After "Start again" the old result must not stand under the new answers.
+    if (!prefs.completed) setMatches([]);
     update({
       completed: true,
       step: questions.length,
@@ -383,7 +384,7 @@ export default function App() {
   };
   const empty = (
     <Notice
-      title={page === "matches" ? "No matches yet" : "No plan yet"}
+      title="No plan yet"
       text="Answer a few questions and Avenir finds jobs worth exploring."
     >
       <button className="act" onClick={() => start()}>
@@ -554,7 +555,7 @@ export default function App() {
                   go={go}
                 />
               ) : (
-                empty
+                <NoMatches onTalk={() => start()} />
               ))}
             {page === "overview" &&
               (primary ? (
@@ -648,10 +649,8 @@ export default function App() {
       {inspect && (
         <CareerDetail
           career={inspect}
-          page={page}
           selected={prefs.selected}
           onChoose={choose}
-          onExplore={exploreCareer}
           onClose={() => setInspect(null)}
         />
       )}

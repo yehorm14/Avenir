@@ -1,4 +1,5 @@
 import type { Career, Page } from "./types";
+import type { JobPair } from "./stage/job";
 import { Icon, careerIcon } from "./icons";
 
 export function CareerMark({
@@ -52,6 +53,22 @@ export function PageHeading({
       </div>
       {action}
     </header>
+  );
+}
+/** The names over the crowds, each with a piece in its colour. */
+export function JobNames({ two }: { two: JobPair }) {
+  return (
+    <div className="job-names">
+      {two.map(
+        (job, side) =>
+          job && (
+            <p key={side}>
+              <i className={`stage-piece ${side ? "blue" : "orange"}`} />
+              {job.name}
+            </p>
+          ),
+      )}
+    </div>
   );
 }
 /** A page with nothing to show yet: what is missing and what to do about it. */

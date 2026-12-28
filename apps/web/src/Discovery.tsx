@@ -133,7 +133,7 @@ export default function Discovery({
   const request = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   const composer = useRef<HTMLTextAreaElement>(null);
-  const current = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -144,8 +144,12 @@ export default function Discovery({
   useEffect(() => {
     setAnswer(question ? (draft.answers[question.id] ?? "") : "");
     setError("");
-    if (step > 0) current.current?.scrollIntoView({ block: "nearest" });
-    composer.current?.focus({ preventScroll: true });
+    if (step > 0) window.scrollTo(0, 0);
+    // After the page frame has put the focus on the whole page.
+    const id = setTimeout(() =>
+      (composer.current ?? heading.current)?.focus({ preventScroll: true }),
+    );
+    return () => clearTimeout(id);
   }, [step, mode]);
 
   function send() {
@@ -188,206 +192,147 @@ export default function Discovery({
   }
   const chips = question ? [...question.chips, unsure] : [];
   const chosen = answer.split(/\s*;\s*/).filter(Boolean);
+  const toggle = (chip: string) => {
+    if (chosen.includes(chip))
+      return setAnswer(chosen.filter((part) => part !== chip).join("; "));
+    if (chip === unsure) return setAnswer(unsure);
+    setAnswer([...chosen.filter((part) => part !== unsure), chip].join("; "));
+  };
 
   return (
-    <section
-      className="discovery-conversation"
-      aria-labelledby="discovery-title"
-    >
-      <button className="discovery-back" onClick={onBack}>
-        Back
-      </button>
-      <header className="discovery-intro">
-        <h1 id="discovery-title">
-          {mode === "known" ? "Explore career" : "Find careers"}
-        </h1>
-        <p>A few questions about you, then three careers worth exploring.</p>
-      </header>
-      <div className="discovery-layout">
-        <div className="discovery-chat-column">
-          <div className="discovery-guide-identity">
-            <span aria-hidden="true">a</span>
-            <div>
-              <strong>Avenir guide</strong>
-              <small>Guided conversation</small>
-            </div>
-          </div>
-          <div
-            className="discovery-transcript"
-            role="log"
-            aria-label="Your career discovery conversation"
-          >
-            {questions.slice(0, step).map((q, i) => (
-              <div className="discovery-exchange" key={q.id}>
-                <div className="discovery-guide-message">
-                  {i > 0 && (
-                    <p className="discovery-acknowledgement">
-                      {acknowledgement(
-                        draft.answers[questions[i - 1].id] ?? unsure,
-                        questions[i - 1].id,
-                      )}
-                    </p>
-                  )}
-                  <p>{q.text}</p>
-                </div>
-                <div className="discovery-user-message">
-                  <span className="discovery-sr-only">You: </span>
-                  {draft.answers[q.id] ?? unsure}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="discovery-current" ref={current}>
-            {step > 0 && (
-              <p className="discovery-acknowledgement">
-                {acknowledgement(
-                  draft.answers[questions[step - 1].id] ?? unsure,
-                  questions[step - 1].id,
-                )}
-              </p>
+    <div className="beside talk">
+      <section className="read" aria-labelledby="discovery-question">
+        {step > 0 && (
+          <p className="talk-heard">
+            {acknowledgement(
+              draft.answers[questions[step - 1].id] ?? unsure,
+              questions[step - 1].id,
             )}
-            {question ? (
-              <>
-                <h2 id="discovery-question">{question.text}</h2>
-                <p className="discovery-question-hint">{question.hint}</p>
-                <div
-                  className="discovery-quick-replies"
-                  aria-label="Ideas to add to your answer"
-                >
-                  {chips.map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      aria-pressed={chosen.includes(chip)}
-                      onClick={() =>
-                        setAnswer((previous) => {
-                          const parts = previous
-                            .split(/\s*;\s*/)
-                            .filter(Boolean);
-                          if (chip === unsure)
-                            return parts.includes(unsure) ? "" : unsure;
-                          return (
-                            parts.includes(chip)
-                              ? parts.filter((part) => part !== chip)
-                              : [
-                                  ...parts.filter((part) => part !== unsure),
-                                  chip,
-                                ]
-                          ).join("; ");
-                        })
-                      }
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
-                <form
-                  className="discovery-composer"
-                  onSubmit={(event) => {
+          </p>
+        )}
+        <h1 id="discovery-question" ref={heading} tabIndex={-1}>
+          {question ? question.text : "Ready to compare careers"}
+        </h1>
+        {question ? (
+          <>
+            <p className="intro" id="discovery-hint">
+              {question.hint}
+            </p>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                send();
+              }}
+            >
+              <div
+                className="talk-ideas"
+                role="group"
+                aria-label="Ideas to add to your answer"
+              >
+                {chips.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    aria-pressed={chosen.includes(chip)}
+                    onClick={() => toggle(chip)}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <label htmlFor="discovery-answer">Your answer</label>
+              <textarea
+                id="discovery-answer"
+                ref={composer}
+                value={answer}
+                onChange={(event) => setAnswer(event.target.value)}
+                maxLength={
+                  ["direction", "subjects", "values"].includes(question.id)
+                    ? 1000
+                    : 2000
+                }
+                rows={3}
+                placeholder="Write in your own words, or add a few ideas above…"
+                aria-describedby="discovery-question discovery-hint discovery-keys"
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    (event.metaKey || event.ctrlKey)
+                  ) {
                     event.preventDefault();
                     send();
-                  }}
-                >
-                  <label htmlFor="discovery-answer">Your answer</label>
-                  <textarea
-                    id="discovery-answer"
-                    ref={composer}
-                    value={answer}
-                    onChange={(event) => setAnswer(event.target.value)}
-                    maxLength={
-                      ["direction", "subjects", "values"].includes(question.id)
-                        ? 1000
-                        : 2000
-                    }
-                    rows={3}
-                    placeholder="Write in your own words, or add a few ideas above…"
-                    aria-describedby="discovery-composer-hint"
-                    onKeyDown={(event) => {
-                      if (
-                        event.key === "Enter" &&
-                        (event.metaKey || event.ctrlKey)
-                      ) {
-                        event.preventDefault();
-                        send();
-                      }
-                    }}
-                  />
-                  <div className="discovery-composer-footer">
-                    <span id="discovery-composer-hint">
-                      Choose several ideas, then send. ⌘ / Ctrl + Enter
-                    </span>
-                    <button
-                      className="discovery-send"
-                      type="submit"
-                      disabled={!answer.trim()}
-                    >
-                      Send answer <span aria-hidden="true">↑</span>
-                    </button>
-                  </div>
-                </form>
-              </>
-            ) : (
-              <div className="discovery-ready" aria-busy={busy}>
-                <h2>Compare careers</h2>
-                <p>
-                  I’ll compare your interests, subjects, priorities and
-                  strengths with the careers in our collection. These are
-                  starting points to explore, not a verdict about you.
-                </p>
-                {error && (
-                  <p className="discovery-error" role="alert">
-                    {error} Your answers are saved here.
-                  </p>
-                )}
+                  }
+                }}
+              />
+              <p className="src" id="discovery-keys">
+                Choose several ideas, then send. ⌘ or Ctrl + Enter also sends.
+              </p>
+              <div className="acts">
+                <button className="act" disabled={!answer.trim()}>
+                  Send answer
+                </button>
                 <button
-                  className="discovery-send"
-                  onClick={findCareers}
-                  disabled={busy}
+                  type="button"
+                  className="act quiet"
+                  onClick={step > 0 ? editPrevious : onBack}
                 >
-                  {busy
-                    ? "Comparing your answers…"
-                    : error
-                      ? "Try again"
-                      : "Show careers"}
+                  {step > 0 ? "Edit previous answer" : "Back"}
                 </button>
               </div>
+            </form>
+          </>
+        ) : (
+          <div aria-busy={busy}>
+            <p className="intro">
+              Avenir compares your interests, subjects, priorities and strengths
+              with the careers in our collection. These are starting points to
+              explore, not a verdict about you.
+            </p>
+            {error && (
+              <p className="talk-error" role="alert">
+                {error} Your answers are saved here.
+              </p>
             )}
-            {step > 0 && (
+            <div className="acts">
+              <button className="act" onClick={findCareers} disabled={busy}>
+                {busy
+                  ? "Comparing your answers…"
+                  : error
+                    ? "Try again"
+                    : "Show careers"}
+              </button>
               <button
-                className="discovery-edit"
+                className="act quiet"
                 onClick={editPrevious}
                 disabled={busy}
               >
-                Edit answer
+                Edit previous answer
               </button>
-            )}
+            </div>
           </div>
-        </div>
-        <aside
-          className="discovery-progress"
-          aria-label="Conversation progress"
-        >
-          <p>
-            {complete
-              ? "Your context is ready"
-              : `Question ${step + 1} of ${questions.length}`}
-          </p>
-          <ol>
-            {questions.map((q, index) => (
-              <li
-                key={q.id}
-                className={
-                  index < step ? "is-done" : index === step ? "is-current" : ""
-                }
-                aria-current={index === step ? "step" : undefined}
-              >
-                <span aria-hidden="true">{index < step ? "✓" : index + 1}</span>
-                {q.label}
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </div>
-    </section>
+        )}
+      </section>
+      <aside className="read talk-so-far" aria-label="Conversation progress">
+        <h2>
+          {complete
+            ? "All your answers"
+            : `Question ${step + 1} of ${questions.length}`}
+        </h2>
+        <p>A few questions about you, then three careers worth exploring.</p>
+        <ol>
+          {questions.map((q, i) => (
+            <li key={q.id} aria-current={i === step ? "step" : undefined}>
+              <b>{q.label}</b>
+              {i < step && (
+                <>
+                  <span>{q.text}</span>
+                  <p>{draft.answers[q.id] ?? unsure}</p>
+                </>
+              )}
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
   );
 }

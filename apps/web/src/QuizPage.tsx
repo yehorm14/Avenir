@@ -1,7 +1,48 @@
-import { useEffect, useRef } from "react";
-import { Icon } from "./icons";
-import { questions } from "./quiz";
-import type { Preferences } from "./types";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { jobFigures } from "./jobFigures";
+import { questions, tagsFromAnswers } from "./quiz";
+import Floor, { useStageMode } from "./stage/Floor";
+import GlassRow, { pictureOfYou } from "./stage/GlassRow";
+import type { StageJob } from "./stage/job";
+import { api } from "./store";
+import type { Career, Preferences } from "./types";
+import { JobNames } from "./ui";
+import { useCatalogue } from "./useCatalogue";
+import "./quiz.css";
+
+const last = questions.length - 1;
+const numbers = questions.map((_, i) => String(i + 1));
+
+/** The two best matches for the answers so far, or none while there is nothing to show. */
+function useClosestTwo({ answers, weights }: Preferences) {
+  const { jobs } = useCatalogue();
+  const [socs, setSocs] = useState<string[]>([]);
+  useEffect(() => {
+    const tags = tagsFromAnswers(answers);
+    if (!tags.length) return setSocs([]);
+    const controller = new AbortController();
+    const id = setTimeout(
+      () =>
+        api<{ results: Career[] }>(
+          "matches",
+          { tags, weights },
+          controller.signal,
+        )
+          .then(({ results }) =>
+            setSocs(results.slice(0, 2).map((job) => job.soc)),
+          )
+          // A side picture: the quiz goes on without it, and old jobs are not shown as the closest.
+          .catch(() => controller.signal.aborted || setSocs([])),
+      250,
+    );
+    return () => {
+      clearTimeout(id);
+      controller.abort();
+    };
+  }, [answers, weights]);
+  const two = socs.flatMap((soc) => jobs?.find((job) => job.soc === soc) ?? []);
+  return two.length === 2 ? two.map(jobFigures) : null;
+}
 
 export default function QuizPage({
   prefs,
@@ -14,92 +55,137 @@ export default function QuizPage({
 }) {
   // A finished quiz stores the end position. Reopening it should let the
   // learner review their answers from the start, rather than strand them.
-  const step = prefs.step < questions.length ? prefs.step : 0,
-    q = questions[step];
-  const answered = prefs.answers[q.id];
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const step = prefs.step <= last ? prefs.step : 0;
+  const [passing, setPassing] = useState<number | null>(null);
+  const shown = passing ?? step;
+  const question = questions[shown];
+  const answered = questions.map((q) => prefs.answers[q.id] !== undefined);
+  const missing = answered.indexOf(false);
+
+  const heading = useRef<HTMLHeadingElement>(null);
+  const movedByGlass = useRef(false);
   useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
+    if (movedByGlass.current) {
+      // The focus stays on the glass, so the arrow keys can go on.
+      movedByGlass.current = false;
+      heading.current?.scrollIntoView({ block: "nearest" });
+      return;
+    }
     window.scrollTo(0, 0);
+    // After the page frame has put the focus on the whole page.
+    const id = setTimeout(() =>
+      heading.current?.focus({ preventScroll: true }),
+    );
+    return () => clearTimeout(id);
   }, [step]);
+  const goTo = (next: number) => {
+    setPassing(null);
+    update({ step: next });
+  };
+
+  const flat = useStageMode() === "flat";
+  const picture = useCallback(
+    (index: number, width: number, height: number) =>
+      answered[index] ? pictureOfYou(width, height) : null,
+    [answered.join(), flat],
+  );
+  const closest = useClosestTwo(prefs);
+  const two: [StageJob | null, StageJob | null] = closest
+    ? [closest[0], closest[1]]
+    : [null, null];
+
+  const goOn = () => {
+    if (shown < last) goTo(shown + 1);
+    else if (missing >= 0) goTo(missing);
+    else finish();
+  };
   return (
-    <section className="quiz-container" key={q.id}>
-      <div className="quiz-progress">
-        {step > 0 && (
-          <button
-            className="text-button"
-            onClick={() => update({ step: step - 1 })}
-          >
-            <Icon name="back" size={16} /> Previous question
-          </button>
-        )}
-        <span>
-          Question {step + 1} of {questions.length}
-        </span>
-      </div>
-      <div className="progress-track">
-        <i style={{ width: `${((step + 1) / questions.length) * 100}%` }} />
-      </div>
-      <h1 ref={headingRef} tabIndex={-1}>
-        {q.title}
-      </h1>
-      <div className="quiz-options" role="radiogroup" aria-label={q.title}>
-        {q.options.map((o, i) => (
-          <button
-            role="radio"
-            aria-checked={answered === i}
-            tabIndex={i === (answered ?? 0) ? 0 : -1}
-            key={o.text}
-            className={`quiz-option ${answered === i ? "is-selected" : ""}`}
-            onClick={() => update({ answers: { ...prefs.answers, [q.id]: i } })}
-            onKeyDown={(e) => {
-              if (
-                ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(
-                  e.key,
-                )
-              ) {
-                e.preventDefault();
-                const next =
-                  (i +
-                    (e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1) +
-                    q.options.length) %
-                  q.options.length;
-                update({ answers: { ...prefs.answers, [q.id]: next } });
-                (
-                  e.currentTarget.parentElement?.children[next] as HTMLElement
-                )?.focus();
-              }
-            }}
-          >
-            <span className="option-letter">{String.fromCharCode(65 + i)}</span>
-            <span>
-              <b>{o.text}</b>
-              <small>{o.detail}</small>
-            </span>
-            <span className="radio-circle">
-              {answered === i && <Icon name="check" size={14} />}
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="quiz-footer">
-        <button
-          className="button primary"
-          disabled={answered === undefined}
-          onClick={() =>
-            step === questions.length - 1
-              ? finish()
-              : update({ step: step + 1 })
-          }
+    <div className="beside quiz">
+      <div className="read">
+        <h1 ref={heading} tabIndex={-1}>
+          {question.title}
+        </h1>
+        <p className="intro">
+          Question {shown + 1} of {questions.length}. This is a way to explore,
+          not a tested assessment.
+        </p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            goOn();
+          }}
         >
-          {step === questions.length - 1 ? "Finish quiz" : "Continue"}
-          <Icon name="arrow" size={18} />
-        </button>
+          <div
+            className="opts"
+            role="radiogroup"
+            aria-label={question.title}
+            key={question.id}
+          >
+            {question.options.map((option, i) => (
+              <label key={option.text}>
+                <input
+                  type="radio"
+                  name={question.id}
+                  checked={prefs.answers[question.id] === i}
+                  onChange={() =>
+                    update({ answers: { ...prefs.answers, [question.id]: i } })
+                  }
+                />
+                <b>{option.text}</b>
+                {option.detail}
+              </label>
+            ))}
+          </div>
+          <div className="acts">
+            <button className="act" disabled={!answered[shown]}>
+              {shown < last
+                ? "Continue"
+                : answered[shown] && missing >= 0
+                  ? `Answer question ${missing + 1}`
+                  : "Finish quiz"}
+            </button>
+            {shown > 0 && (
+              <button
+                type="button"
+                className="act quiet"
+                onClick={() => goTo(shown - 1)}
+              >
+                Previous question
+              </button>
+            )}
+          </div>
+        </form>
+        <GlassRow
+          className="many"
+          label="Question"
+          choices={numbers}
+          index={step}
+          picture={picture}
+          onPass={setPassing}
+          onChoose={(index) => {
+            movedByGlass.current = index !== step;
+            goTo(index);
+          }}
+        />
+        <p className="src">
+          A dark piece marks each question you have answered. Slide the glass to
+          go back to one.
+        </p>
       </div>
-      <p className="fine-print">
-        The quiz explores work interests; it is not a validated psychological
-        assessment.
-      </p>
-    </section>
+      <Floor
+        topic={closest ? "people" : "plan"}
+        two={two}
+        done={0.5}
+        above={
+          <div aria-live="polite">{closest && <JobNames two={two} />}</div>
+        }
+      >
+        <p>
+          {closest
+            ? "The two closest jobs so far."
+            : "This is you. The two closest jobs join you as you answer."}
+        </p>
+      </Floor>
+    </div>
   );
 }
