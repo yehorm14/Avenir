@@ -1,4 +1,4 @@
-import type { Career, HistoryPoint, Metric } from "./types";
+import type { Career, Metric } from "./types";
 
 /** View model for the BlackRock page.
  * Occupation figures come from the careers served by the app's own API (ONS ASHE).
@@ -665,8 +665,6 @@ export type PulseHeadline = {
   trendSource: string;
   trendLabel: string;
   fellBack: boolean;
-  history: HistoryPoint[];
-  priceLabel: string;
 };
 
 export type PulseRole = {
@@ -831,8 +829,6 @@ export function buildEmployerPulse(
       pay: formatPay(metricValue(pay)),
       payLabel: payLabel(pay),
       fellBack,
-      history: career.history ?? [],
-      priceLabel: career.evidence_metadata?.price_label || "April 2025 prices",
       ...trendOf(career),
     },
   };

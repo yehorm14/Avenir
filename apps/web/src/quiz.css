@@ -210,8 +210,7 @@
 .result .intro + .src {
   margin-top: 12px;
 }
-.why .metric-detail,
-.why .chart-module {
+.why .metric-detail {
   padding: 0;
   border: 0;
   background: none;
@@ -227,11 +226,6 @@
 }
 .why .metric-detail .src {
   line-height: 1.45;
-}
-.why .segmented,
-.why .segmented button {
-  min-height: 44px;
-  border-radius: 8px;
 }
 @media (max-width: 760px) {
   .result .glass-row {

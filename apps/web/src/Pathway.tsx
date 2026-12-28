@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MetricDetail } from "./CareerDetail";
 import { value } from "./careerValue";
-import { SalaryChart } from "./Charts";
+import PayHistory from "./PayHistory";
 import { getCareerContent } from "./content";
 import { demandTrendLabel } from "./planDocument";
 import { address } from "./routes";
@@ -227,7 +227,7 @@ export default function Pathway({
               label="AI exposure (research estimate)"
             />
           </div>
-          <SalaryChart careers={[career]} />
+          <PayHistory careers={[career]} withMeasures />
           <p className="plan-words">
             Starting salaries, working hours and overtime are not in this data.
             Ask employers about them. Middle pay describes the full-time

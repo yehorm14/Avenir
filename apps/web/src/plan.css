@@ -171,7 +171,7 @@ a.push {
   margin-top: 14px;
 }
 .plan-page > section > .plan-words + *,
-.plan-page > section > .history + * {
+.plan-page > section > .pay-history + * {
   margin-top: 24px;
 }
 .plan-head {
@@ -266,7 +266,7 @@ a.push {
   gap: 36px clamp(24px, 4vw, 60px);
   margin: 24px 0 20px;
 }
-.plan-page section > .plan-three + .history {
+.plan-page section > .plan-three + .pay-history {
   margin-top: 60px;
 }
 .plan-three p + p {

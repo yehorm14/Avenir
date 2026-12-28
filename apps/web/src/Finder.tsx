@@ -5,7 +5,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { money } from "./Charts";
+import { money } from "./money";
 import { findJobs, jobFigures } from "./jobFigures";
 import type { CareerSummary } from "./types";
 

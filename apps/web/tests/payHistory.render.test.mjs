@@ -59,6 +59,12 @@ test("cautions appear only when the figures carry them", () => {
     assert.match(flagged, caution);
 });
 
+test("the provisional years come from the figures", () => {
+  const old = text(render([career("Plumber", [point(2018, 1, ["provisional"]), point(2020, 2)])]));
+  assert.match(old, /2018 is provisional/);
+  assert.doesNotMatch(old, /2025/);
+});
+
 test("a job without any pay history is named", () => {
   const both = [career("Plumber", []), career("Baker", [])];
   assert.match(text(render(both)), /No pay history is published for Plumber or Baker\./);

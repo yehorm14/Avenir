@@ -116,12 +116,6 @@
 .job-fact .src {
   margin-top: 10px;
 }
-.job-history .pay-key {
-  display: none;
-}
-.job-history table {
-  max-width: 900px;
-}
 .job-rest .two h2 {
   margin-bottom: 16px;
   font-size: clamp(24px, 2.4vw, 36px);

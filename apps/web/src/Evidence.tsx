@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { SalaryChart, percent } from "./Charts";
+import { percent } from "./money";
+import PayHistory from "./PayHistory";
 import type { Bootstrap, Career } from "./types";
 import { External } from "./ui";
 import "./plan.css";
@@ -128,7 +129,7 @@ export default function Evidence({
       </p>
       <section>
         <h2>Pay and people since 2007</h2>
-        <SalaryChart careers={selected} />
+        <PayHistory careers={selected} withMeasures />
       </section>
       <section>
         <h2>How simple rules held up</h2>

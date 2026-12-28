@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { SalaryChart, money, percent } from "./Charts";
+import { money, percent } from "./money";
+import PayHistory from "./PayHistory";
 import { value } from "./careerValue";
 import { getCareerContent } from "./content";
 import {
@@ -128,7 +129,7 @@ export default function CareerDetail({
             label="AI exposure (research estimate)"
           />
         </div>
-        <SalaryChart careers={[career]} compact />
+        <PayHistory careers={[career]} withMeasures />
         <div className="acts">
           <button
             className="act"

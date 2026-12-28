@@ -140,14 +140,19 @@ test("a job opened by its address shows its figures, evidence and ways on", asyn
     "ONS, 2025, provisional.",
   );
   await expect(
-    page.getByRole("heading", { name: "Pay since 2007, after inflation" }),
+    page.getByRole("heading", { name: "Pay and people since 2007" }),
   ).toBeVisible();
-  await page
-    .getByText("Pay at the time and people in the job, by year")
-    .click();
-  await expect(page.getByRole("row", { name: /^2024/ })).toHaveText(
-    "2024£54,615324,000",
-  );
+  await page.getByText("Read the chart as a table").click();
+  for (const [measure, text] of [
+    ["Pay at the time", "2024£54,615"],
+    ["People", "2024324,000"],
+  ]) {
+    await page.getByRole("button", { name: measure, exact: true }).click();
+    await expect(page.getByRole("row", { name: /^2024/ })).toHaveText(text);
+  }
+  await expect(
+    page.getByText(/numbers before and after that year cannot be compared/),
+  ).toBeVisible();
   for (const [summary, text] of [
     ["Sector outlook", "What is uncertain"],
     ["Statistics for this role", "ONS ASHE · 2025"],

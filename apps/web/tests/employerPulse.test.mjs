@@ -118,8 +118,6 @@ test("the headline formats real API figures with source, year and status", () =>
   assert.equal(model.headline.payLabel, "ONS ASHE · 2025 · provisional");
   assert.equal(model.headline.trend, "+2.6% a year");
   assert.equal(model.headline.trendLabel, "Employment trend against the typical job");
-  assert.equal(model.headline.priceLabel, "2024/25 prices");
-  assert.equal(model.headline.history.length, 2);
   assert.equal(formatTrend(-0.1468), "-14.7% a year");
   assert.equal(formatTrend(null), null);
   assert.equal(payLabel(metric(1, { flags: [] })), "ONS ASHE · 2025");

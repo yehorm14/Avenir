@@ -234,7 +234,9 @@ test("the BlackRock page keeps its ladder and occupation switch at 320 px", asyn
   await expect(pay).toContainText("£56,914");
   await expect(pay).toContainText("ONS ASHE · 2025 · provisional");
   await expect(
-    pay.getByRole("img", { name: /^Software developer: real median pay/ }),
+    pay.getByRole("group", {
+      name: /^Middle pay in 2024\/25 prices, 2007 to 2025/,
+    }),
   ).toBeVisible();
 
   await expect(page.getByText("Share price, not pay")).toBeVisible();

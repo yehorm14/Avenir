@@ -286,14 +286,14 @@ test("the evidence chart works from the keyboard and has a table", async ({
 }) => {
   await open(page, "evidence");
   const chart = page.getByRole("group", { name: /arrow keys/ });
-  const key = page.locator(".history-key");
+  const key = page.locator(".pay-key");
   await expect(key).toContainText("2025");
   await expect(key).toContainText("£56,914");
   await chart.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(key).toContainText("2024");
   await page.getByRole("button", { name: "People" }).click();
-  await expect(key).toContainText("k");
+  await expect(key).toContainText("324,000");
   await expect(page.getByText(/jobs people hold, not vacancies/)).toBeVisible();
   await page.getByText("Read the chart as a table").click();
   await expect(page.getByRole("row")).toHaveCount(20);

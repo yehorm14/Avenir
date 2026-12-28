@@ -1,11 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { Career, HistoryPoint } from "./types";
-import { historySegments } from "./historySegments";
+import PayHistory from "./PayHistory";
+import type { Career } from "./types";
 import {
   buildEmployerPulse,
   employerDataUrl,
-  formatK,
-  formatPay,
   parseEmployerData,
   pulseTabs,
   type EmployerData,
@@ -149,77 +147,6 @@ function CareerLadder({ employer }: { employer: EmployerView }) {
         <Cite fact={ladder.story} />
       </div>
     </section>
-  );
-}
-
-/** Real pay over the years. The lines stretch to the page while the words keep their size. */
-function PayLine({
-  history,
-  priceLabel,
-  title,
-}: {
-  history: HistoryPoint[];
-  priceLabel: string;
-  title: string;
-}) {
-  const points = history.flatMap(({ year, pay_median_real: pay, flags }) =>
-    typeof pay === "number" ? [{ year, pay, flags }] : [],
-  );
-  if (points.length < 2)
-    return <p>Historical pay data isn't available for this occupation yet.</p>;
-  const first = points[0];
-  const last = points[points.length - 1];
-  const step = 20000;
-  const top =
-    Math.ceil(Math.max(...points.map(({ pay }) => pay)) / step) * step;
-  const x = (year: number) =>
-    ((year - first.year) / (last.year - first.year)) * 100;
-  const y = (pay: number) => 100 - (pay / top) * 100;
-  const isEstimate = (flags: string[]) =>
-    flags.some((flag) => flag.startsWith("bridged_"));
-  return (
-    <figure className="pulse-line">
-      <div
-        role="img"
-        aria-label={`${title}: real median pay in ${priceLabel}, ${first.year} to ${last.year}. ${formatPay(first.pay)} in ${first.year}, ${formatPay(last.pay)} in ${last.year}.`}
-      >
-        {Array.from({ length: top / step + 1 }, (_, i) => i * step).map(
-          (pay) => (
-            <span key={pay} style={{ top: `${y(pay)}%` }}>
-              {formatK(pay)}
-            </span>
-          ),
-        )}
-        <div className="pulse-plot">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            {historySegments(history, "pay_median_real").map((segment) => (
-              <polyline
-                key={segment[0].year}
-                className={
-                  isEstimate(segment[segment.length - 1].flags)
-                    ? "estimate"
-                    : undefined
-                }
-                points={segment
-                  .map((p) => `${x(p.year)},${y(p.pay_median_real as number)}`)
-                  .join(" ")}
-              />
-            ))}
-          </svg>
-          <i style={{ top: `${y(last.pay)}%` }} />
-        </div>
-      </div>
-      <div className="pulse-years" aria-hidden="true">
-        <span>{first.year}</span>
-        <span>{last.year}</span>
-      </div>
-      <figcaption className="src">
-        Real median pay, {first.year} to {last.year}, {priceLabel}. ONS ASHE,
-        full-time employees.
-        {points.some(({ flags }) => isEstimate(flags)) &&
-          " Dotted years use estimated older occupation codes."}
-      </figcaption>
-    </figure>
   );
 }
 
@@ -399,10 +326,8 @@ export default function EmployerPulse({ careers }: { careers: Career[] }) {
                   </p>
                 )}
               </div>
-              <PayLine
-                history={headline.history}
-                priceLabel={headline.priceLabel}
-                title={headline.title}
+              <PayHistory
+                careers={careers.filter(({ soc }) => soc === headline.soc)}
               />
             </>
           ) : (

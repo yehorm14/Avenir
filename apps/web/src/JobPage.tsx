@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Attributions } from "./Attributions";
 import { getCareerContent } from "./content";
 import { placeJob, type Pair } from "./comparePair";
@@ -18,7 +12,7 @@ import Floor from "./stage/Floor";
 import GlassRow, { useCrowdPictures } from "./stage/GlassRow";
 import StageSource from "./stage/Source";
 import { questions, standing } from "./stage/questions";
-import { NOT_PUBLISHED, pounds, wholeNumber } from "./stage/words";
+import { pounds } from "./stage/words";
 import JobMeasures from "./JobMeasures";
 import JobStatistics from "./JobStatistics";
 import PayHistory from "./PayHistory";
@@ -408,53 +402,14 @@ function JobDetails({
   );
 }
 
-/** The chart draws a single job in the first colour, so on the blue side that colour becomes blue. */
-const blueLine = { "--a": "var(--b)" } as CSSProperties;
-
 function JobHistory({ career, side }: { career: Career; side: 0 | 1 }) {
-  const { history } = career;
-  const firstPaid = history.find((point) => point.pay_median_real !== null);
+  const first = career.history.find((point) => point.pay_median_real !== null);
   return (
-    <section className="job-history" style={side ? blueLine : undefined}>
+    <section>
       <h2>
-        {firstPaid
-          ? `Pay since ${firstPaid.year}, after inflation`
-          : "Pay over the years"}
+        {first ? `Pay and people since ${first.year}` : "Pay over the years"}
       </h2>
-      <PayHistory careers={[career]} />
-      {history.length > 0 && (
-        <details>
-          <summary>Pay at the time and people in the job, by year</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Year</th>
-                <th scope="col">Pay at the time</th>
-                <th scope="col">People</th>
-              </tr>
-            </thead>
-            <tbody>
-              {history.map(({ year, pay_median, jobs_k }) => (
-                <tr key={year}>
-                  <th scope="row">{year}</th>
-                  <td>{pounds(pay_median)}</td>
-                  <td>
-                    {jobs_k === null
-                      ? NOT_PUBLISHED
-                      : wholeNumber(jobs_k * 1000)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="src">
-            ONS, the same survey, not adjusted for inflation. Full-time
-            employees, not self-employed people. ONS calls the numbers of people
-            indicative. Job codes changed in 2021, so numbers of people before
-            and after that year cannot be compared.
-          </p>
-        </details>
-      )}
+      <PayHistory careers={[career]} side={side} withMeasures />
     </section>
   );
 }
