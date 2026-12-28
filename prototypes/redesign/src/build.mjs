@@ -8,6 +8,9 @@ const previews = {
   chart: ["Figtree", "figtree", "300 900"],
   versus: ["Public Sans", "public-sans", "100 900"],
   sentence: ["Instrument Sans", "instrument-sans", "400 700"],
+  glass: ["Onest", "onest", "100 900"],
+  type: ["Anybody", "anybody", "100 900;font-stretch:50% 150%"],
+  solid: ["Schibsted Grotesk", "schibsted-grotesk", "400 900"],
 };
 const wanted = process.argv.slice(2);
 for (const [name, [family, font, weight]] of Object.entries(previews)) {
