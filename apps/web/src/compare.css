@@ -220,10 +220,12 @@ h1.compare-pair a:hover {
     font-size: 16px;
     line-height: 1.4;
   }
+  .compare-two {
+    overflow-wrap: break-word;
+  }
   .compare-two h3 {
     display: block;
     font-size: 20px;
-    overflow-wrap: break-word;
   }
   .compare-two h3 .stage-piece {
     display: block;

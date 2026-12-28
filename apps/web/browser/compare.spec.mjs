@@ -213,6 +213,64 @@ for (const [width, height] of [
     }
   });
 
+/** Words that end past their own column or past the screen, where nothing can scroll to them. */
+const cutOff = (page) =>
+  page.evaluate(() => {
+    const words = document.createTreeWalker(
+      document.querySelector("main"),
+      NodeFilter.SHOW_TEXT,
+    );
+    const found = [];
+    while (words.nextNode()) {
+      const box = words.currentNode.parentElement;
+      const unseen = ".sr-only, option, details:not([open]) > :not(summary)";
+      if (!words.currentNode.data.trim() || box.closest(unseen)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(words.currentNode);
+      const column = box.closest(".compare-two > div, .compare-pair > *");
+      const edge = Math.min(
+        innerWidth,
+        (column?.getBoundingClientRect().right ?? innerWidth) + 1,
+      );
+      for (const { left, right } of range.getClientRects())
+        if (left < 0 || right > edge) found.push(words.currentNode.data);
+    }
+    return [...new Set(found)];
+  });
+
+for (const width of [320, 390])
+  test(`jobs with the longest words are never cut off at ${width} px`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const { data } = await (await page.request.get("/api/catalogue")).json();
+    const longest = (title) =>
+      Math.max(...title.split(/[\s,/()-]+/).map((word) => word.length));
+    const socs = data
+      .sort((a, b) => longest(b.title) - longest(a.title))
+      .slice(0, 10)
+      .map((job) => job.soc);
+    await page.goto("/");
+    for (const soc of [...socs, "2435", "2224"])
+      for (const pair of [
+        [soc, "2134"],
+        [soc === "2224" ? "2435" : "2224", soc],
+      ]) {
+        if (pair[0] === pair[1]) continue;
+        await page.evaluate((compare) => {
+          localStorage.setItem("avenir.v1", JSON.stringify({ compare }));
+        }, pair);
+        await page.reload();
+        await ready(page);
+        expect(await cutOff(page), pair.join(" ")).toEqual([]);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBe(width);
+      }
+  });
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   test("a finger slides the glass", async ({ page }) => {

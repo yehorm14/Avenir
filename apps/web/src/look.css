@@ -545,7 +545,7 @@ dialog::backdrop,
 }
 .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(44px, 5vw, 72px) clamp(28px, 7vw, 110px);
 }
 
