@@ -1,12 +1,401 @@
 import { useEffect, useState } from "react";
-import { SalaryChart, money } from "./Charts";
 import { MetricDetail } from "./CareerDetail";
-import { directPlanSocs, value } from "./careerValue";
+import { value } from "./careerValue";
+import { SalaryChart } from "./Charts";
 import { getCareerContent } from "./content";
-import { Icon } from "./icons";
+import { demandTrendLabel } from "./planDocument";
+import { address } from "./routes";
+import Source from "./stage/Source";
+import { sourceOf } from "./stage/sourceLine";
+import { NOT_PUBLISHED, pounds } from "./stage/words";
 import { api } from "./store";
 import type { Career } from "./types";
-import { CareerMark, External, PageHeading } from "./ui";
+import { External } from "./ui";
+import "./plan.css";
+
+type Plan = {
+  timelines?: Record<
+    string,
+    { stage: string; title: string; items: string[] }[]
+  >;
+  related_pathway_soc?: string;
+  alumni?: {
+    why: string;
+    questions: string[];
+    template: string;
+    template_apprenticeship: string;
+  };
+};
+type RouteType = "university" | "apprenticeship";
+
+const tabs = {
+  plan: "Your route",
+  skills: "Skills to build",
+  study: "Universities and study",
+  reality: "Pay and employment",
+};
+type Tab = keyof typeof tabs;
+
+const apprenticeshipSites: Record<string, string> = {
+  Scotland: "https://www.apprenticeships.scot/",
+  Wales: "https://careerswales.gov.wales/apprenticeships",
+  "Northern Ireland": "https://www.nidirect.gov.uk/campaigns/apprenticeships",
+  England: "https://www.gov.uk/apply-apprenticeship",
+};
+const OfficialRoutes = ({ nation }: { nation: string }) => (
+  <External href={apprenticeshipSites[nation] ?? apprenticeshipSites.England}>
+    Explore official {nation} apprenticeship routes
+  </External>
+);
+
+const PlainList = ({ items }: { items: string[] }) => (
+  <ul>
+    {items.map((item) => (
+      <li key={item}>{item}</li>
+    ))}
+  </ul>
+);
+
+export default function Pathway({
+  career,
+  allowedSocs,
+  nation,
+  routeType,
+  onRouteChange,
+  onExport,
+}: {
+  career: Career;
+  allowedSocs?: readonly string[];
+  nation: string;
+  routeType: RouteType;
+  onRouteChange: (route: RouteType) => void;
+  onExport: () => void;
+}) {
+  const content = getCareerContent(career.soc, career.family);
+  const [tab, setTab] = useState<Tab>("plan");
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    setPlan(null);
+    setFailed(false);
+    api<Plan>(
+      `path/${career.soc}?nation=${encodeURIComponent(nation)}`,
+      undefined,
+      controller.signal,
+    )
+      .then(setPlan)
+      .catch((error) => {
+        if (error.name !== "AbortError") setFailed(true);
+      });
+    return () => controller.abort();
+  }, [career.soc, nation]);
+
+  const pay = value(career, "pay_median");
+  return (
+    <div className="plan-page">
+      <div className="plan-head">
+        <div>
+          <h1 className="long">{career.title}</h1>
+          <p className="intro">{content.intro}</p>
+          <div className="acts">
+            <button className="act" onClick={onExport}>
+              Save my plan
+            </button>
+          </div>
+        </div>
+        <div>
+          <span className={pay === null ? "num text" : "num"}>
+            {pay === null ? NOT_PUBLISHED : pounds(pay)}
+          </span>
+          <p className="cap">middle yearly pay in the UK</p>
+          <Source
+            line={sourceOf(
+              [career.metrics.pay_median],
+              "Middle pay for full-time employees, not starting pay.",
+            )}
+          />
+        </div>
+      </div>
+      <nav className="choices plan-tabs" aria-label="Pathway sections">
+        {(Object.keys(tabs) as Tab[]).map((name) => (
+          <button
+            key={name}
+            aria-current={tab === name ? "page" : undefined}
+            onClick={() => setTab(name)}
+          >
+            {tabs[name]}
+          </button>
+        ))}
+      </nav>
+      {tab === "plan" && (
+        <RouteTab
+          career={career}
+          allowedSocs={allowedSocs}
+          nation={nation}
+          routeType={routeType}
+          onRouteChange={onRouteChange}
+          plan={plan}
+          failed={failed}
+          onStudy={() => setTab("study")}
+        />
+      )}
+      {tab === "skills" && (
+        <section>
+          <h2>Skills to practise</h2>
+          <p className="plan-words">
+            Practise these in a project, a class or a small piece of real
+            experience. One small project can build several at once. Start with
+            this: <b>{content.firstSteps[0]}</b>
+          </p>
+          <div className="two plan-pair plan-lists">
+            <div>
+              <h3>Practical skills</h3>
+              <p>The tools of the work.</p>
+              <PlainList items={content.hardSkills} />
+            </div>
+            <div>
+              <h3>Human skills</h3>
+              <p>Useful here, and wherever you go next.</p>
+              <PlainList items={content.softSkills} />
+            </div>
+          </div>
+        </section>
+      )}
+      {tab === "study" && (
+        <section>
+          <h2>Course examples</h2>
+          <p className="plan-words">
+            Universities and courses to look at. They are examples, not a league
+            table or a statement that you can get in.
+          </p>
+          {content.universities.length ? (
+            <ul className="plan-rows">
+              {content.universities.map(({ name, course, nation, url }) => (
+                <li key={url}>
+                  <div>
+                    <External href={url}>{course}</External>
+                    <p>
+                      {name}, {nation}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="plan-block">
+              <h3>Start with a practical training route</h3>
+              <p>
+                A university degree is not the standard first step for this
+                career. Explore an apprenticeship, accredited training and your
+                nation’s entry requirements.
+              </p>
+              <OfficialRoutes nation={nation} />
+            </div>
+          )}
+          <div className="plan-block">
+            <h3>A good university is one that fits your life</h3>
+            <p>
+              Compare the modules, accreditation, entry requirements, location,
+              funding and support. The broadest degree isn’t always the best
+              route for a regulated profession.
+            </p>
+            <External href="https://www.ucas.com/">Search UCAS</External>
+            <External href="https://discoveruni.gov.uk/">
+              Compare with Discover Uni
+            </External>
+          </div>
+        </section>
+      )}
+      {tab === "reality" && (
+        <section>
+          <h2>Pay and employment</h2>
+          <div className="plan-three">
+            <MetricDetail
+              career={career}
+              metricKey="pay_median"
+              label="Yearly pay, middle half"
+            />
+            <MetricDetail
+              career={career}
+              metricKey="demand_trend"
+              label={`${demandTrendLabel(career.metrics.demand_trend)}, a year`}
+            />
+            <MetricDetail
+              career={career}
+              metricKey="exposure"
+              label="AI exposure (research estimate)"
+            />
+          </div>
+          <SalaryChart careers={[career]} />
+          <p className="plan-words">
+            Starting salaries, working hours and overtime are not in this data.
+            Ask employers about them. Middle pay describes the full-time
+            workforce, not a new starter.
+          </p>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function RouteTab({
+  career,
+  allowedSocs,
+  nation,
+  routeType,
+  onRouteChange,
+  plan,
+  failed,
+  onStudy,
+}: {
+  career: Career;
+  allowedSocs?: readonly string[];
+  nation: string;
+  routeType: RouteType;
+  onRouteChange: (route: RouteType) => void;
+  plan: Plan | null;
+  failed: boolean;
+  onStudy: () => void;
+}) {
+  const content = getCareerContent(career.soc, career.family);
+  const timeline = plan?.related_pathway_soc
+    ? undefined
+    : plan?.timelines?.[routeType];
+  const stages = timeline?.length
+    ? timeline
+    : [
+        {
+          stage: "This week",
+          title: "Try the work, in a small way",
+          items: content.firstSteps.slice(0, 1),
+        },
+        {
+          stage: "Next",
+          title: "Build a foundation",
+          items: [content.whyBroad],
+        },
+        {
+          stage: "As you grow",
+          title: "Find experience and specialise",
+          items: [
+            content.firstSteps[1] ??
+              "Join a community and build a small portfolio.",
+          ],
+        },
+      ];
+  return (
+    <section className="plan-route">
+      <div>
+        <h2>Study and training routes</h2>
+        <h3>{content.broadDegree}</h3>
+        <p>{content.whyBroad}</p>
+        <div className="choices" role="group" aria-label="Explore a route">
+          <button
+            aria-pressed={routeType === "university"}
+            onClick={() => onRouteChange("university")}
+          >
+            University
+          </button>
+          <button
+            aria-pressed={routeType === "apprenticeship"}
+            onClick={() => onRouteChange("apprenticeship")}
+          >
+            Earn and learn
+          </button>
+        </div>
+        {routeType === "apprenticeship" && (
+          <div className="plan-note">
+            <p>
+              Apprenticeships combine paid work with study. Availability and
+              professional eligibility vary by career and nation. Some careers
+              require an approved degree or further training.
+            </p>
+            <OfficialRoutes nation={nation} />
+          </div>
+        )}
+        <ol className="plan-years">
+          {stages.map(({ stage, title, items }) => (
+            <li key={stage}>
+              <span>{stage}</span>
+              <div>
+                <h3>{title}</h3>
+                <PlainList items={items} />
+              </div>
+            </li>
+          ))}
+        </ol>
+        {failed && (
+          <p role="status">
+            The detailed plan is unavailable. The route above is still ready to
+            explore.{" "}
+            <button className="push" onClick={onStudy}>
+              Explore study routes
+            </button>
+          </p>
+        )}
+        <p className="src">
+          Example roadmap. Check current entry requirements, funding,
+          accreditation and course details before applying.
+        </p>
+        {plan?.alumni && (
+          <FirstConnection
+            alumni={plan.alumni}
+            message={
+              routeType === "apprenticeship"
+                ? plan.alumni.template_apprenticeship
+                : plan.alumni.template
+            }
+          />
+        )}
+      </div>
+      <aside>
+        <div>
+          <h3>Typical tasks</h3>
+          <PlainList items={content.dayToDay} />
+        </div>
+        <RelatedCareers career={career} allowedSocs={allowedSocs} />
+        <div>
+          <h3>Still unsure?</h3>
+          <p>
+            Ask about the work or the route. The guide has prepared answers.
+          </p>
+          <a className="push" href={address("guides", career.soc)}>
+            Open career guide
+          </a>
+        </div>
+        <div>
+          <h3>Start with an opportunity</h3>
+          <p>Communities, events and experience.</p>
+          <a className="push" href={address("opportunities")}>
+            See opportunities
+          </a>
+        </div>
+      </aside>
+    </section>
+  );
+}
+
+const FirstConnection = ({
+  alumni,
+  message,
+}: {
+  alumni: NonNullable<Plan["alumni"]>;
+  message: string;
+}) => (
+  <details>
+    <summary>Make a first connection</summary>
+    <p>{alumni.why}</p>
+    <h3>Questions worth asking</h3>
+    <PlainList items={alumni.questions} />
+    <h3>A message to get you started</h3>
+    <p className="plan-message">{message}</p>
+    <p>
+      Personalise this with your own interests. Send it yourself when you feel
+      ready.
+    </p>
+  </details>
+);
 
 function RelatedCareers({
   career,
@@ -15,445 +404,32 @@ function RelatedCareers({
   career: Career;
   allowedSocs?: readonly string[];
 }) {
-  const related =
-    career.hedges
-      ?.filter((hedge) => !allowedSocs || allowedSocs.includes(hedge.soc2020))
-      .slice(0, 2) ?? [];
+  const related = (career.hedges ?? [])
+    .filter(({ soc2020 }) => !allowedSocs || allowedSocs.includes(soc2020))
+    .slice(0, 2);
   if (!related.length) return null;
   return (
-    <section className="related-careers">
-      <h3>Skills that open another door.</h3>
-      <p>Related careers can give you another way forward.</p>
-      {related.map((h) => (
-        <article key={h.soc2020}>
-          {!directPlanSocs.includes(career.soc) && (
-            <Icon name="path" size={18} />
-          )}
-          <div>
-            <b>{h.title}</b>
+    <div>
+      <h3>Skills that open another door</h3>
+      <ul className="plan-related">
+        {related.map((hedge) => (
+          <li key={hedge.soc2020}>
+            <a href={address("jobs", hedge.soc2020)}>{hedge.title}</a>
             <p>
-              {h.shared_skills.length
-                ? `Shared skills: ${h.shared_skills.slice(0, 3).join(", ")}.`
-                : "Skill detail is not available in this snapshot."}
+              {hedge.shared_skills.length
+                ? `Shared skills: ${hedge.shared_skills.slice(0, 3).join(", ")}.`
+                : "Skill detail is not available in these figures."}
             </p>
-            <small>
-              {h.status} skill-overlap evidence
-              {h.evidence === "estimate"
-                ? " · estimated occupation mapping"
-                : ""}
-            </small>
-          </div>
-        </article>
-      ))}
-      <small>Skill overlap is not a guarantee of lower career risk.</small>
-    </section>
-  );
-}
-
-type Plan = {
-  timelines?: Record<
-    string,
-    { stage: string; title: string; items: string[] }[]
-  >;
-  safe_path?: { headline: string; how_to_specialise: string[] };
-  related_pathway_soc?: string;
-  alumni?: {
-    why: string;
-    find: string[];
-    who: string[];
-    tips: string[];
-    questions: string[];
-    template: string;
-    template_apprenticeship: string;
-  };
-  degree_role?: { note: string };
-  demo_note?: string;
-};
-export default function Pathway({
-  career,
-  allowedSocs,
-  nation,
-  routeType,
-  onRouteChange,
-  onExport,
-  onOpportunities,
-  onGuide,
-}: {
-  career: Career;
-  allowedSocs?: readonly string[];
-  nation: string;
-  routeType: "university" | "apprenticeship";
-  onRouteChange: (route: "university" | "apprenticeship") => void;
-  onExport: () => void;
-  onOpportunities: () => void;
-  onGuide: () => void;
-}) {
-  const content = getCareerContent(career.soc, career.family);
-  const focused = directPlanSocs.includes(career.soc);
-  const [tab, setTab] = useState("plan");
-  const [plan, setPlan] = useState<Plan | null>(null);
-  const [planError, setPlanError] = useState("");
-  useEffect(() => {
-    const c = new AbortController();
-    setPlan(null);
-    setPlanError("");
-    api<Plan>(
-      `path/${career.soc}?nation=${encodeURIComponent(nation)}`,
-      undefined,
-      c.signal,
-    )
-      .then(setPlan)
-      .catch((e) => {
-        if (e.name !== "AbortError") setPlanError(e.message);
-      });
-    return () => c.abort();
-  }, [career.soc, nation]);
-  const timelines = plan?.related_pathway_soc
-    ? []
-    : (plan?.timelines?.[routeType] ?? []);
-  return (
-    <section className={`pathway${focused ? " pathway-focused" : ""}`}>
-      <PageHeading
-        label={focused ? "" : "Career pathway"}
-        title={career.title}
-        description="Compare study routes, practise the skills and choose a next step."
-        action={
-          <button className="button secondary" onClick={onExport}>
-            <Icon name="download" size={16} /> Save my plan
-          </button>
-        }
-      />
-      <div className="path-hero">
-        {!focused && <CareerMark career={career} large />}
-        <div>
-          {!focused && (
-            <>
-              <span className="tiny">Your first choice</span>
-              <h2>{career.title}</h2>
-            </>
-          )}
-          <p>{content.intro}</p>
-        </div>
-        <div className="path-pay">
-          <b>{money(value(career, "pay_median"))}</b>
-          <span>UK median annual pay</span>
-          <small>ONS ASHE 2025 · Preliminary</small>
-        </div>
-      </div>
-      <nav className="content-tabs" aria-label="Pathway sections">
-        {[
-          ["plan", "Your route"],
-          ["skills", "Skills to build"],
-          ["study", "Universities & study"],
-          ["reality", "Pay and employment"],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            className={tab === id ? "active" : ""}
-            aria-current={tab === id ? "page" : undefined}
-            onClick={() => setTab(id)}
-          >
-            {label}
-          </button>
+            <p className="src">
+              Skill overlap, {hedge.status}
+              {hedge.evidence === "estimate" && ", estimated job mapping"}.
+            </p>
+          </li>
         ))}
-      </nav>
-      {tab === "plan" && (
-        <>
-          <div className="path-layout">
-            <section>
-              <div className="section-header">
-                <h2>Study and training routes</h2>
-              </div>
-              <div className="broad-degree">
-                {!focused && <Icon name="book" size={24} />}
-                <div>
-                  {!focused && (
-                    <span className="tiny">A route worth exploring</span>
-                  )}
-                  <h3>{content.broadDegree}</h3>
-                  <p>{content.whyBroad}</p>
-                </div>
-              </div>
-              <div className="route-switch">
-                <span>Explore a route</span>
-                <div className="segmented">
-                  <button
-                    aria-pressed={routeType === "university"}
-                    onClick={() => onRouteChange("university")}
-                  >
-                    University
-                  </button>
-                  <button
-                    aria-pressed={routeType === "apprenticeship"}
-                    onClick={() => onRouteChange("apprenticeship")}
-                  >
-                    Earn & learn
-                  </button>
-                </div>
-              </div>
-              {routeType === "apprenticeship" && (
-                <div className="route-note">
-                  <p>
-                    Apprenticeships combine paid work with study. Availability
-                    and professional eligibility vary by career and nation; some
-                    careers require an approved degree or further training.
-                  </p>
-                  <External
-                    href={
-                      nation === "Scotland"
-                        ? "https://www.apprenticeships.scot/"
-                        : nation === "Wales"
-                          ? "https://careerswales.gov.wales/apprenticeships"
-                          : nation === "Northern Ireland"
-                            ? "https://www.nidirect.gov.uk/campaigns/apprenticeships"
-                            : "https://www.gov.uk/apply-apprenticeship"
-                    }
-                  >
-                    Explore official {nation} routes
-                  </External>
-                </div>
-              )}
-              <div className="path-timeline">
-                {(timelines.length
-                  ? timelines
-                  : [
-                      {
-                        stage: "This week",
-                        title: "Try the work, in a small way",
-                        items: content.firstSteps.slice(0, 1),
-                      },
-                      {
-                        stage: "Next",
-                        title: "Build a foundation",
-                        items: [content.whyBroad],
-                      },
-                      {
-                        stage: "As you grow",
-                        title: "Find experience and specialise",
-                        items: [
-                          content.firstSteps[1] ??
-                            "Join a community and build a small portfolio.",
-                        ],
-                      },
-                    ]
-                ).map((t, i) => (
-                  <article key={t.stage}>
-                    <div className="timeline-marker">{i + 1}</div>
-                    <span className="tiny">{t.stage}</span>
-                    <h3>{t.title}</h3>
-                    <ul>
-                      {t.items.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-              <RelatedCareers career={career} allowedSocs={allowedSocs} />
-              {plan?.alumni && (
-                <details className="alumni-kit">
-                  <summary>Make a first connection</summary>
-                  <p>{plan.alumni.why}</p>
-                  <h3>Questions worth asking</h3>
-                  <ul>
-                    {plan.alumni.questions.map((q) => (
-                      <li key={q}>{q}</li>
-                    ))}
-                  </ul>
-                  <h3>A message to get you started</h3>
-                  <p className="message-template">
-                    {routeType === "apprenticeship"
-                      ? plan.alumni.template_apprenticeship
-                      : plan.alumni.template}
-                  </p>
-                  <p>
-                    Personalise this with your own interests. Send it yourself
-                    when you feel ready.
-                  </p>
-                </details>
-              )}
-              {planError && (
-                <p role="status" className="fine-print">
-                  The detailed plan is unavailable. The route above is still
-                  ready to explore.{" "}
-                  <button onClick={() => setTab("study")}>
-                    Explore study routes
-                  </button>
-                </p>
-              )}
-              <p className="fine-print">
-                Example roadmap. Check current entry requirements, funding,
-                accreditation, and course details before applying.
-              </p>
-            </section>
-            <aside className="path-aside">
-              <section className="everyday">
-                <h3>Typical tasks</h3>
-                {content.dayToDay.map((s) => (
-                  <p key={s}>
-                    {!focused && <Icon name="check" size={16} />}
-                    {s}
-                  </p>
-                ))}
-              </section>
-              <section className="guide-invite">
-                {!focused && <Icon name="chat" size={28} />}
-                <h3>Ask about the evidence.</h3>
-                <p>
-                  Ask about the work, the route, or the things you're still
-                  unsure about.
-                </p>
-                <button
-                  className="button secondary full-width"
-                  onClick={onGuide}
-                >
-                  Open career guide {!focused && <Icon name="chat" size={16} />}
-                </button>
-                <small>Prepared demo guidance</small>
-              </section>
-              <button className="opportunity-nudge" onClick={onOpportunities}>
-                {!focused && <Icon name="calendar" size={22} />}
-                <b>Start with an opportunity</b>
-                <span>Communities, events, and experience.</span>
-                {!focused && <Icon name="arrow" size={18} />}
-              </button>
-            </aside>
-          </div>
-        </>
-      )}
-      {tab === "skills" && (
-        <section className="skills-section">
-          <h2>Skills to practise</h2>
-          <p>
-            Explore these through a project, a class, or a small piece of real
-            experience.
-          </p>
-          <div className="skills-columns">
-            <div>
-              {!focused && <Icon name="code" size={25} />}
-              <h3>Hard skills</h3>
-              <p>The practical tools of the work.</p>
-              {content.hardSkills.map((s, i) => (
-                <div className="skill-row" key={s}>
-                  {!focused && <span>{String(i + 1).padStart(2, "0")}</span>}
-                  <b>{s}</b>
-                  {!focused && <Icon name="plus" size={15} />}
-                </div>
-              ))}
-            </div>
-            <div>
-              {!focused && <Icon name="chat" size={25} />}
-              <h3>Human skills</h3>
-              <p>Useful here, and wherever you go next.</p>
-              {content.softSkills.map((s, i) => (
-                <div className="skill-row" key={s}>
-                  {!focused && <span>{String(i + 1).padStart(2, "0")}</span>}
-                  <b>{s}</b>
-                  {!focused && <Icon name="plus" size={15} />}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="quiet-callout">
-            {!focused && <Icon name="leaf" />}
-            <p>
-              One small project can build several skills at once. Start with:{" "}
-              <b>{content.firstSteps[0]}</b>
-            </p>
-          </div>
-        </section>
-      )}
-      {tab === "study" && (
-        <section className="study-section">
-          <h2>Course examples</h2>
-          <p>
-            Established universities and course routes to explore. These are
-            examples, not a league table or a statement of eligibility.
-          </p>
-          {content.universities.length === 0 && (
-            <div className="route-note">
-              <h3>Start with a practical training route.</h3>
-              <p>
-                A university degree is not the standard first step for this
-                career. Explore an apprenticeship, accredited training, and your
-                nation’s entry requirements.
-              </p>
-              <External
-                href={
-                  nation === "Scotland"
-                    ? "https://www.apprenticeships.scot/"
-                    : "https://www.gov.uk/apply-apprenticeship"
-                }
-              >
-                Explore official apprenticeship routes
-              </External>
-            </div>
-          )}
-          <div className="university-list">
-            {content.universities.map((u) => (
-              <article key={u.name}>
-                {!focused && (
-                  <span className="university-icon">
-                    <Icon name="building" size={25} />
-                  </span>
-                )}
-                <div>
-                  <span className="tiny">{u.nation}</span>
-                  <h3>{u.name}</h3>
-                  <p>{u.course}</p>
-                </div>
-                <External className="button secondary" href={u.url}>
-                  Explore course
-                </External>
-              </article>
-            ))}
-          </div>
-          <div className="study-reminder">
-            <h3>A good university is one that fits your life.</h3>
-            <p>
-              Compare the modules, accreditation, entry requirements, location,
-              funding, and support. The broadest degree isn't always the best
-              route for a regulated profession.
-            </p>
-            <div>
-              <External href="https://www.ucas.com/">Search UCAS</External>
-              <External href="https://discoveruni.gov.uk/">
-                Compare with Discover Uni
-              </External>
-            </div>
-          </div>
-        </section>
-      )}
-      {tab === "reality" && (
-        <>
-          <div className="evidence-metrics">
-            <MetricDetail
-              career={career}
-              metricKey="pay_median"
-              label="The middle half of annual pay"
-            />
-            <MetricDetail
-              career={career}
-              metricKey="demand_trend"
-              label="Recent employment trend"
-            />
-            <MetricDetail
-              career={career}
-              metricKey="exposure"
-              label="Automation exposure (research estimate)"
-            />
-          </div>
-          <SalaryChart careers={[career]} />
-          <div className="quiet-callout">
-            <Icon name="info" />
-            <p>
-              Starting salaries, working hours, and overtime are not included in
-              the supplied dataset. Ask employers about these; median earnings
-              describe the full-time workforce, not a new starter.
-            </p>
-          </div>
-        </>
-      )}
-    </section>
+      </ul>
+      <p className="src">
+        Skill overlap is not a guarantee of lower career risk.
+      </p>
+    </div>
   );
 }

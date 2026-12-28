@@ -154,6 +154,7 @@ test.describe("job finder", () => {
       bundle: true,
       write: false,
       jsx: "automatic",
+      loader: { ".css": "empty" },
       define: { "process.env.NODE_ENV": '"production"' },
     });
     script = result.outputFiles[0].text;

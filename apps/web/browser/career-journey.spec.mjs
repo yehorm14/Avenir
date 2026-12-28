@@ -59,7 +59,6 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
     page.getByRole("article", { name: "Amira, 17, S6 in Glasgow" }),
   ).toContainText("This replaces your current career choices");
   await page.getByRole("link", { name: "Continue my plan" }).press("Enter");
-  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Software develop/ }),
   ).toBeVisible();
@@ -78,11 +77,12 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
     guide.getByRole("button", { name: "Compare the evidence" }),
   ).toHaveAttribute("aria-current", "step");
   await guide.getByRole("button", { name: "Your plan" }).click();
-  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Do these first" }),
+  ).toBeVisible();
   // Leaving the example brings back the plan the visitor had before it.
   await guide.getByRole("button", { name: "Back to my own plan" }).click();
   await expect(guide).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Software develop/ }),
   ).toBeVisible();
@@ -195,10 +195,14 @@ test("a late example response after leaving the home page is ignored", async ({
     .getByRole("button", { name: /Use Amira.s example profile/ })
     .click();
   await page.getByRole("link", { name: "Continue my plan" }).click();
-  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Software developer" }),
+  ).toBeVisible();
   release();
   await page.waitForTimeout(1000);
-  await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Software developer" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("complementary", { name: "Example profile" }),
   ).toHaveCount(0);
