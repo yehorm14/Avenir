@@ -459,6 +459,7 @@ export default function App() {
               >
                 <WaysIn
                   savedPlan={primary?.title}
+                  isExample={isExample}
                   onConversation={start}
                   onAmira={startAmira}
                   amiraBusy={amiraBusy}

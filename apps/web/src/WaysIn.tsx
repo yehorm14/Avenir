@@ -28,6 +28,7 @@ const limits = [
 /** The end of the home page: the other ways to start, and where the visitor lives. */
 export default function WaysIn({
   savedPlan,
+  isExample,
   onConversation,
   onAmira,
   amiraBusy,
@@ -38,6 +39,8 @@ export default function WaysIn({
 }: {
   /** The first job of a saved plan. */
   savedPlan?: string;
+  /** The saved plan is Amira's, not the visitor's. */
+  isExample: boolean;
   onConversation: (mode: "known" | "explore") => void;
   onAmira: () => void;
   amiraBusy: boolean;
@@ -51,9 +54,11 @@ export default function WaysIn({
     <>
       {savedPlan && (
         <section className="ways-row">
-          <h2>Your plan: {savedPlan}</h2>
+          <h2>
+            {isExample ? "Amira’s example plan" : "Your plan"}: {savedPlan}
+          </h2>
           <a className="act" href={address("overview")}>
-            Continue my plan
+            {isExample ? "Continue the example" : "Continue my plan"}
           </a>
         </section>
       )}
@@ -111,7 +116,10 @@ export default function WaysIn({
             growth.
           </p>
           <div className="acts">
-            <a className="act quiet" href={address("computer-science", "compare")}>
+            <a
+              className="act quiet"
+              href={address("computer-science", "compare")}
+            >
               Computer Science
             </a>
             <a className="act quiet" href={address("finance", "compare")}>

@@ -271,6 +271,36 @@ for (const width of [320, 390])
       }
   });
 
+test("a details request that never answers ends in a retry", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.route("**/api/careers/*", () => {}, { times: 2 });
+  await page.goto("/");
+  await expect(page.getByText("Loading the pay history…")).toBeVisible();
+  await page.clock.fastForward(21_000);
+  await expect(page.getByRole("alert")).toContainText("That took too long");
+  await page
+    .getByRole("button", { name: "Load the pay history again" })
+    .click();
+  await ready(page);
+});
+
+test("the home page says that Amira's plan is the example", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Use Amira.s example/ }).click();
+  await expect(page).toHaveURL(/#\/matches$/);
+  await page.goto("/#/discover");
+  await expect(
+    page.getByRole("heading", { name: /^Amira’s example plan: / }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Your plan/ })).toHaveCount(
+    0,
+  );
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   test("a finger slides the glass", async ({ page }) => {
