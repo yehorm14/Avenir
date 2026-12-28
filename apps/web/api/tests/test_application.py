@@ -112,6 +112,8 @@ def test_production_static_ui_is_served_after_api_routes(tmp_path):
 
 
 def test_browsers_look_for_a_new_page_on_every_visit(tmp_path):
+    from api.application import create_application
+
     (tmp_path / "index.html").write_text("<title>Avenir</title>")
     (tmp_path / "assets").mkdir()
     (tmp_path / "assets" / "index-abc123.js").write_text("")
