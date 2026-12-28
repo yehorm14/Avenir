@@ -1433,4 +1433,4 @@ document.addEventListener("click", (e) => {
     location.hash = "plan";
   }
 });
-start((name, ...ids) => (pages[name] ?? pages.home)(...ids));
+start((name, ...ids) => (Object.hasOwn(pages, name) ? pages[name] : pages.home)(...ids));

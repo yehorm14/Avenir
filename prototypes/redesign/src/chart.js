@@ -526,7 +526,7 @@ const draw = (name, ...ids) => {
   glow = null;
   hover = null;
   tip.hidden = true;
-  const open = pages[name] && (name !== "job" || job[ids[0]]);
+  const open = Object.hasOwn(pages, name) && (name !== "job" || job[ids[0]]);
   $(".stage").classList.toggle("open", !!open);
   $(".stage").classList.toggle("wide", name === "compare" || name === "jobs");
   main.innerHTML = "";

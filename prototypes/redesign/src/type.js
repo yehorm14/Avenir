@@ -535,8 +535,9 @@ const visit = (hash) => {
 const render = () => {
   const hash = location.hash.slice(1) || "home";
   const [name, ...ids] = hash.split("-");
-  document.body.dataset.page = pages[name] ? name : "home";
-  (pages[name] ?? pages.home)(...ids);
+  const page = Object.hasOwn(pages, name) ? name : "home";
+  document.body.dataset.page = page;
+  pages[page](...ids);
   fillAll();
   fillFigures();
   shown = hash;
