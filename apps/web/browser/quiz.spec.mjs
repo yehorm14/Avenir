@@ -364,8 +364,14 @@ test("a new order that does not load says so beside the sliders", async ({
     page.getByText("The order above does not follow these yet."),
   ).toBeVisible();
   await expect(follows).toHaveCount(0);
+  const asked = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/"))
+      asked.push(new URL(request.url()).pathname);
+  });
   await button(alert, "Try again").click();
   await expect(follows).toBeVisible();
+  expect(asked).toEqual(["/api/matches"]);
   await expect(alert).toHaveCount(0);
 });
 

@@ -13,6 +13,8 @@ const baseURL = "http://127.0.0.1:4275";
 export default defineConfig({
   testDir: "./browser",
   workers: 1,
+  // GitHub's machines draw the crowds without a graphics card and can stall for seconds.
+  expect: { timeout: 15_000 },
   use: { baseURL },
   webServer: {
     command: "node ../../scripts/run-app.mjs --production",
