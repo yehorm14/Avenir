@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { lazy, useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Bootstrap, Career, Page, Preferences, Weights } from "./types";
 import {
   address,
@@ -15,7 +15,6 @@ import { allOpportunities, getCareerContent } from "./content";
 import { buildPlanDocument, resolvePlanRoute } from "./planDocument";
 import { directPlanSocs } from "./careerValue";
 import { Notice } from "./ui";
-import Evidence from "./Evidence";
 import Matches, { NoMatches } from "./Matches";
 import MyPlan, { NoPlan } from "./MyPlan";
 import Opportunities from "./Opportunities";
@@ -28,14 +27,17 @@ import {
   isExampleProfile,
   stashForExample,
 } from "./exampleProfile";
-import Guides from "./Guides";
 import WaysIn from "./WaysIn";
 import Compare from "./Compare";
 import Jobs from "./Jobs";
 import Discovery, { type DiscoveryResult } from "./Discovery";
-import SubjectPage from "./SubjectPage";
 import { examplePair } from "./comparePair";
-import EmployerPulse from "./EmployerPulse";
+import LatePage from "./LatePage";
+
+const EmployerPulse = lazy(() => import("./EmployerPulse"));
+const Evidence = lazy(() => import("./Evidence"));
+const Guides = lazy(() => import("./Guides"));
+const SubjectPage = lazy(() => import("./SubjectPage"));
 
 // Changes that start the visitor's own discovery or quiz, which ends the example profile.
 const ownDiscoveryKeys: (keyof Preferences)[] = [
@@ -471,17 +473,19 @@ export default function App() {
               </Compare>
             )}
             {(page === "computer-science" || page === "finance") && (
-              <SubjectPage
-                key={page}
-                subject={page}
-                view={detail}
-                careers={careers}
-                tags={prefs.discovery?.tags ?? tagsFromAnswers(prefs.answers)}
-                nation={prefs.nation}
-                onPlan={(career, weights) =>
-                  useCareer(career, "overview", weights)
-                }
-              />
+              <LatePage>
+                <SubjectPage
+                  key={page}
+                  subject={page}
+                  view={detail}
+                  careers={careers}
+                  tags={prefs.discovery?.tags ?? tagsFromAnswers(prefs.answers)}
+                  nation={prefs.nation}
+                  onPlan={(career, weights) =>
+                    useCareer(career, "overview", weights)
+                  }
+                />
+              </LatePage>
             )}
             {page === "conversation" && (
               <Discovery
@@ -588,27 +592,37 @@ export default function App() {
                 noPlan
               ))}
             {page === "guides" && careers.length > 0 && (
-              <Guides
-                careers={[
-                  ...selected,
-                  ...careers.filter(({ soc }) => !prefs.selected.includes(soc)),
-                ]}
-                chosen={detail}
-              />
+              <LatePage>
+                <Guides
+                  careers={[
+                    ...selected,
+                    ...careers.filter(
+                      ({ soc }) => !prefs.selected.includes(soc),
+                    ),
+                  ]}
+                  chosen={detail}
+                />
+              </LatePage>
             )}
             {page === "evidence" && (
-              <Evidence
-                data={data}
-                selected={
-                  selected.length
-                    ? selected
-                    : careers.filter((c) =>
-                        ["2134", "2121", "2451"].includes(c.soc),
-                      )
-                }
-              />
+              <LatePage>
+                <Evidence
+                  data={data}
+                  selected={
+                    selected.length
+                      ? selected
+                      : careers.filter((c) =>
+                          ["2134", "2121", "2451"].includes(c.soc),
+                        )
+                  }
+                />
+              </LatePage>
             )}
-            {page === "blackrock" && <EmployerPulse careers={careers} />}
+            {page === "blackrock" && (
+              <LatePage>
+                <EmployerPulse careers={careers} />
+              </LatePage>
+            )}
           </>
         )}
       </main>

@@ -206,3 +206,22 @@ test.describe("job finder", () => {
     await expect(page.getByRole("option")).toHaveCount(0);
   });
 });
+
+test("a page whose code does not load can be tried again", async ({ page }) => {
+  let fail = true;
+  await page.route("**/assets/Evidence-*.js", (route) =>
+    fail ? route.abort() : route.continue(),
+  );
+  await page.goto("/#/evidence");
+  await expect(page.getByRole("alert")).toContainText("This page did not load");
+  await page.goto("/#/jobs");
+  await expect(
+    page.getByRole("heading", { name: "All 412 jobs" }),
+  ).toBeVisible();
+  await page.goto("/#/evidence");
+  fail = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Where the numbers come from" }),
+  ).toBeVisible();
+});

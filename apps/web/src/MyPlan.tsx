@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { lazy, useState } from "react";
 import { examplePair } from "./comparePair";
 import { allOpportunities, getCareerContent } from "./content";
-import { CareerGuide } from "./Guides";
+import LatePage from "./LatePage";
 import { jobFigures } from "./jobFigures";
 import { isNearby } from "./Opportunities";
 import { planPrioritySummary } from "./planDocument";
@@ -14,6 +14,9 @@ import type { Career, CareerSummary, Preferences } from "./types";
 import { External } from "./ui";
 import "./plan.css";
 
+const CareerGuide = lazy(() =>
+  import("./Guides").then(({ CareerGuide }) => ({ default: CareerGuide })),
+);
 const asSummary = ({ metrics, ...career }: Career): CareerSummary => ({
   soc: career.soc,
   title: career.title,
@@ -230,7 +233,9 @@ export default function MyPlan({
 
         <section className="plan-ask">
           <h2>Ask about this career</h2>
-          <CareerGuide key={primary.soc} career={primary} embedded />
+          <LatePage part="The chatbot">
+            <CareerGuide key={primary.soc} career={primary} embedded />
+          </LatePage>
         </section>
 
         {saved.length > 0 && (

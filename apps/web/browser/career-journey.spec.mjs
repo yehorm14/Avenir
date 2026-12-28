@@ -58,6 +58,7 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
     page.getByRole("article", { name: "Amira, 17, S6 in Glasgow" }),
   ).toContainText("This replaces your current career choices");
   await page.getByRole("link", { name: "Continue my plan" }).press("Enter");
+  await expect(page).toHaveURL(/#\/overview$/);
   await expect(
     page.getByRole("heading", { name: /Software develop/ }),
   ).toBeVisible();
@@ -194,6 +195,7 @@ test("a late example response after leaving the home page is ignored", async ({
     .getByRole("button", { name: /Use Amira.s example profile/ })
     .click();
   await page.getByRole("link", { name: "Continue my plan" }).click();
+  await expect(page).toHaveURL(/#\/overview$/);
   await expect(
     page.getByRole("heading", { name: "Software developer" }),
   ).toBeVisible();
