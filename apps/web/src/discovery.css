@@ -169,7 +169,6 @@
   min-height: 83px;
   border: 0;
   background: transparent;
-  outline: none;
   font: inherit;
   font-size: 14px;
   line-height: 1.7;
@@ -302,10 +301,6 @@
   color: var(--muted);
   font-size: 14px;
   line-height: 1.8;
-}
-.discovery-conversation button:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 4px;
 }
 .discovery-sr-only {
   position: absolute;

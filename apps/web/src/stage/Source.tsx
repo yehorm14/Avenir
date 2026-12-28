@@ -3,11 +3,11 @@ import type { SourceLine } from "./sourceLine";
 
 /** The source of a figure as one line of text, with links to the publishers. */
 export default function Source({ line }: { line: SourceLine }) {
-  const { origins, status, notes } = line;
+  const { origins, notes } = line;
   return (
-    <p className="stage-source">
-      {origins.map(({ name, url, period }, i) => (
-        <Fragment key={`${name} ${period}`}>
+    <p className="src">
+      {origins.map(({ name, url, period, status }, i) => (
+        <Fragment key={`${name} ${period} ${status}`}>
           {i > 0 && "; "}
           {url ? (
             <a href={url} target="_blank" rel="noreferrer">
@@ -16,10 +16,9 @@ export default function Source({ line }: { line: SourceLine }) {
           ) : (
             name
           )}
-          , {period}
+          , {period}, {status}
         </Fragment>
       ))}
-      {status && `, ${status}`}
       {origins.length > 0 && ". "}
       {notes.join(" ")}
     </p>

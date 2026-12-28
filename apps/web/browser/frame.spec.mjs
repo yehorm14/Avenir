@@ -76,6 +76,26 @@ test("menu links work from the keyboard, move focus to the page and work with Ba
   );
 });
 
+test("the menu link of the open page goes back to the top", async ({
+  page,
+}) => {
+  await page.goto("/#/jobs");
+  await expect(page.getByText("412 occupations")).toBeVisible();
+  for (const act of ["click", "Enter"]) {
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    const link = page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Jobs" });
+    if (act === "click") await link.evaluate((element) => element.click());
+    else {
+      await link.evaluate((element) => element.focus({ preventScroll: true }));
+      await page.keyboard.press(act);
+    }
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator("main")).toBeFocused();
+  }
+});
+
 test("the font comes from this site and nothing is asked of another", async ({
   page,
   baseURL,

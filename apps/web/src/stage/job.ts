@@ -4,6 +4,8 @@ export type StageJob = {
   name: string;
   /** Full-time employees, as a head count. */
   jobs: number | null;
+  /** The year of that head count when only an older one is published. Null when it is current. */
+  jobsYear: string | null;
   /** Middle yearly pay in pounds, with the ends of the middle half when they are published. */
   pay: number | null;
   low: number | null;

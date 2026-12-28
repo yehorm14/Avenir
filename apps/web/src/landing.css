@@ -724,7 +724,6 @@
 .ed-meta select:focus-visible {
   background: rgba(0, 0, 0, 0.06);
   box-shadow: 0 0 10px 3px rgba(0, 0, 0, 0.06);
-  outline: none;
 }
 .ed-meta select option {
   font-size: 15px;
@@ -986,10 +985,6 @@
   background: var(--canvas);
   transform: scale(1.35);
 }
-.step-dot:focus-visible {
-  outline: 1px solid #fff;
-  outline-offset: 5px;
-}
 .step-out {
   margin-top: 16px;
   min-height: 0;
@@ -1034,10 +1029,6 @@
   background: #000;
   border-color: #000;
 }
-.explain-section:has(#how-heading) .step-dot:focus-visible {
-  outline-color: #000;
-}
-
 #what-heading,
 .explain-section:has(#what-heading) .explain-lead,
 .explain-section:has(#what-heading) .explain-note {
@@ -1178,12 +1169,6 @@
 .ed-journey button:hover,
 .ed-secondary button:hover:not(:disabled) {
   text-decoration-thickness: 2px;
-}
-.ed-journey button:focus-visible,
-.ed-secondary button:focus-visible,
-.hero-sample-empty button:focus-visible {
-  outline: 3px solid #1d4ed8;
-  outline-offset: 2px;
 }
 .ed-secondary {
   margin: 14px 0 0;

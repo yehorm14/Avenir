@@ -20,9 +20,8 @@ const job = (extra = {}) => ({
 
 test('figures are turned into whole people, a score out of 100 and a plain trend', () => {
   assert.deepEqual(jobFigures(job()), {
-    soc: '2134', title: 'Software developer', pay: 56914, low: 42289, high: 75794,
-    jobs: 342600, trend: 0.026, exposure: 54,
-    borrowed: { pay: false, jobs: false, trend: false, exposure: false },
+    id: '2134', name: 'Software developer', pay: 56914, low: 42289, high: 75794,
+    jobs: 342600, jobsYear: null, trend: 0.026, ai: 54, widePay: false, wideTrend: false,
   });
 });
 
@@ -34,18 +33,25 @@ for (const [name, change] of [
   test(`a ${name} figure is null, never zero, and hides its range`, () => {
     const gone = metric(5, { low: 1, high: 9, ...change });
     const figures = jobFigures(job({ pay: gone, jobs: gone, trend: gone, exposure: gone }));
-    for (const key of ['pay', 'low', 'high', 'jobs', 'trend', 'exposure']) assert.equal(figures[key], null, key);
+    for (const key of ['pay', 'low', 'high', 'jobs', 'jobsYear', 'trend', 'ai']) assert.equal(figures[key], null, key);
   });
 
 test('a real zero stays zero', () => {
   const zero = metric(0);
-  const { jobs, trend, exposure } = jobFigures(job({ jobs: zero, trend: zero, exposure: zero }));
-  assert.deepEqual([jobs, trend, exposure], [0, 0, 0]);
+  const { jobs, trend, ai } = jobFigures(job({ jobs: zero, trend: zero, exposure: zero }));
+  assert.deepEqual([jobs, trend, ai], [0, 0, 0]);
 });
 
 test('a figure borrowed from a wider group says so, only for that measure', () => {
   const trend = metric(-0.06, { flags: ['provisional', 'imputed_parent'] });
-  assert.deepEqual(jobFigures(job({ trend })).borrowed, { pay: false, jobs: false, trend: true, exposure: false });
+  const { widePay, wideTrend } = jobFigures(job({ trend }));
+  assert.deepEqual([widePay, wideTrend], [false, true]);
+});
+
+test('an older head count carries its year', () => {
+  const jobs = metric(6, { as_of: '2012', flags: ['employees_only', 'historical_observation'] });
+  assert.equal(jobFigures(job({ jobs })).jobsYear, '2012');
+  assert.equal(jobFigures(job({ jobs })).jobs, 6000);
 });
 
 test('search needs every word, puts guided jobs first, and an empty search lists the guided jobs', () => {

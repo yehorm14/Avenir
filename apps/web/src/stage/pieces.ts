@@ -24,6 +24,9 @@ export type DrawnPiece = {
   tone?: number;
 };
 
+/** The painter has room for this many at once. */
+export const MOST_PIECES = 2000;
+
 export type Scene = {
   width: number;
   height: number;

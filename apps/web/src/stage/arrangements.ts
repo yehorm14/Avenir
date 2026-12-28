@@ -197,7 +197,8 @@ function payRange(jobs: JobPair): [number, number] {
 function pay(view: View, counts: Counts, jobs: JobPair): Arrangement {
   const { clear, small } = view;
   const phone = view.width < PHONE;
-  const edge = small ? 4 : phone ? 66 : 108;
+  // Room for the longest pay label beside the crowd.
+  const edge = small ? 4 : phone ? 72 : 108;
   const [lowest, highest] = payRange(jobs);
   const xOfPay = (amount: number) =>
     clear.x +

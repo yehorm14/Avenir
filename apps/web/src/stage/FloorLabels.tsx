@@ -93,7 +93,7 @@ export function payMarks([from, to]: [number, number], width: number) {
   const payPerPixel = (to - from) / width;
   const room = width < 600 ? 62 : 90;
   const step = PAY_STEPS.find((pay) => pay / payPerPixel > room) ?? 100000;
-  const margin = 16 * payPerPixel;
+  const margin = 22 * payPerPixel;
   const marks: number[] = [];
   for (let pay = Math.ceil(from / step) * step; pay < to - margin; pay += step)
     if (pay > from + margin) marks.push(pay);

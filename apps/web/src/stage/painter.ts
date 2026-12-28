@@ -6,7 +6,7 @@ import {
   TILT_SIN,
   type Camera,
 } from "./camera";
-import { FLOOR_COLOUR, visibleBlocks, type Scene } from "./pieces";
+import { FLOOR_COLOUR, MOST_PIECES, visibleBlocks, type Scene } from "./pieces";
 import { BLOT, FLOOR, HEADER, SHADOW, SOLID } from "./shaders";
 import { blockShape, pieceShape } from "./shapes";
 
@@ -29,7 +29,6 @@ type Program = {
   at: (uniform: string) => WebGLUniformLocation | null;
 };
 
-const MOST_PIECES = 2000;
 const NUMBERS_PER_PIECE = 8;
 const CROWDING_SIZE = 512;
 const PIECE_COLOURS = ["#f4622a", "#5a9fe6", "#25262a"];

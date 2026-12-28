@@ -4,6 +4,7 @@ import type { JobPair } from "./job";
 import {
   BLUE,
   DARK,
+  MOST_PIECES,
   ORANGE,
   toneOf,
   type Colour,
@@ -102,7 +103,17 @@ export class Motion {
     if (!goal.you) this.pieces = this.pieces.filter((piece) => piece !== you);
     else if (you) [you.homeX, you.homeZ] = goal.you;
     else this.pieces.push(newPiece(DARK, ...goal.you));
+    this.makeRoom();
     if (restart) this.clock = 0;
+  }
+
+  /** After many quick changes the pieces that left first go at once, so the new crowd is always drawn. */
+  private makeRoom() {
+    let tooMany = this.pieces.length - MOST_PIECES;
+    if (tooMany > 0)
+      this.pieces = this.pieces.filter(
+        (piece) => !piece.leaving || tooMany-- <= 0,
+      );
   }
 
   /** Puts everything exactly where it belongs. */

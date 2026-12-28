@@ -1,49 +1,28 @@
 import type { CareerSummary, Metric } from "./types";
 import { metricAvailable } from "./metricLabel";
-
-export type Measure = "pay" | "jobs" | "trend" | "exposure";
-
-/** One job's figures as the crowds draw them. Null means not published, never zero. */
-export type JobFigures = {
-  soc: string;
-  title: string;
-  pay: number | null;
-  low: number | null;
-  high: number | null;
-  /** Full-time employees, as a whole number of people. */
-  jobs: number | null;
-  /** Yearly change against the typical job, as a fraction: 0.02 is 2% a year faster. */
-  trend: number | null;
-  /** How much of the work AI tools could touch, 0 to 100. */
-  exposure: number | null;
-  /** True where the figure is estimated from a wider group of jobs. */
-  borrowed: Record<Measure, boolean>;
-};
+import type { StageJob } from "./stage/job";
 
 const published = (metric: Metric) =>
   metricAvailable(metric) ? metric.value : null;
 const scaled = (value: number | null, by: number) =>
   value === null ? null : Math.round(value * by);
-const isBorrowed = (metric: Metric) =>
-  metricAvailable(metric) && metric.flags.includes("imputed_parent");
+const has = (metric: Metric, flag: string) =>
+  metricAvailable(metric) && metric.flags.includes(flag);
 
-export function jobFigures(job: CareerSummary): JobFigures {
+export function jobFigures(job: CareerSummary): StageJob {
   const pay = published(job.pay);
   return {
-    soc: job.soc,
-    title: job.title,
+    id: job.soc,
+    name: job.title,
+    jobs: scaled(published(job.jobs), 1000),
+    jobsYear: has(job.jobs, "historical_observation") ? job.jobs.as_of : null,
     pay,
     low: pay === null ? null : job.pay.low,
     high: pay === null ? null : job.pay.high,
-    jobs: scaled(published(job.jobs), 1000),
     trend: published(job.trend),
-    exposure: scaled(published(job.exposure), 100),
-    borrowed: {
-      pay: isBorrowed(job.pay),
-      jobs: isBorrowed(job.jobs),
-      trend: isBorrowed(job.trend),
-      exposure: isBorrowed(job.exposure),
-    },
+    ai: scaled(published(job.exposure), 100),
+    widePay: has(job.pay, "imputed_parent"),
+    wideTrend: has(job.trend, "imputed_parent"),
   };
 }
 

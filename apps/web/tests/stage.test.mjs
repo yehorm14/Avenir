@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../src/stage/', import.meta.url));
 const bundle = await build({
   stdin: {
-    contents: ['arrangements', 'camera', 'job', 'motion', 'questions', 'words']
+    contents: ['arrangements', 'camera', 'job', 'motion', 'pieces', 'questions', 'words']
       .map((file) => `export * from './${file}';`)
       .join('\n'),
     resolveDir: root,
@@ -21,10 +21,11 @@ const stage = await import(
   `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`
 );
 const { arrange, createCamera, describeCrowds, Motion, pieceCount, questions, standing } = stage;
-const fixture = JSON.parse(await readFile(new URL('./fixtures/metrics.json', import.meta.url), 'utf8'));
+const { snapshot } = JSON.parse(await readFile(new URL('./fixtures/metrics.json', import.meta.url), 'utf8'));
+const metrics = { pay: snapshot.pay_median, jobs: snapshot.pay_median, trend: snapshot.demand_trend, exposure: snapshot.exposure };
 
 const job = (more = {}) => ({
-  id: '2134', name: 'Software developer', jobs: 343000, pay: 56914, low: 42289, high: 75794,
+  id: '2134', name: 'Software developer', jobs: 343000, jobsYear: null, pay: 56914, low: 42289, high: 75794,
   trend: 0.0262, ai: 54, widePay: false, wideTrend: false, ...more,
 });
 const developer = job();
@@ -184,19 +185,63 @@ test('standing counts only jobs that have the figure', () => {
   assert.equal(standing(pay, analyst, all), 'No other job has lower pay');
 });
 
+const statuses = (line) => line.origins.map(({ name, period, status }) => `${name}, ${period}, ${status}`);
+
 test('source lines come from the metrics: publisher, year, status and cautions', () => {
-  const metrics = fixture.snapshot;
-  const line = pay.source([{ metrics }]);
-  assert.deepEqual([line.origins[0].name, line.origins[0].period, line.status], ['ONS', '2025', 'provisional']);
+  const line = pay.source([metrics]);
+  assert.deepEqual(statuses(line), ['ONS, 2025, provisional']);
   assert.match(line.origins[0].url, /^https:\/\/www\.ons\.gov\.uk/);
-  const wide = { ...metrics.pay_median, flags: ['provisional', 'imputed_parent'] };
-  assert.ok(pay.source([{ metrics: { pay_median: wide } }]).notes.includes('Estimated from a wider group of jobs.'));
-  assert.ok(pay.source([{ metrics }, { metrics: { pay_median: wide } }]).notes
+  const wide = { ...metrics.pay, flags: ['provisional', 'imputed_parent'] };
+  assert.ok(pay.source([{ pay: wide }]).notes.includes('Estimated from a wider group of jobs.'));
+  assert.ok(pay.source([metrics, { pay: wide }]).notes
     .includes('One of these figures is estimated from a wider group of jobs.'));
-  assert.equal(growth.source([{ metrics }]).origins[0].period, '2022 to 2025');
-  assert.equal(ai.source([{ metrics }]).status, 'estimate');
-  const later = { ...metrics.pay_median, as_of: '2031', source: 'new_source', flags: [], status: 'final' };
-  assert.deepEqual(pay.source([{ metrics: { pay_median: later } }]).origins, [{ name: 'new_source', url: null, period: '2031' }]);
-  assert.equal(pay.source([{ metrics: { pay_median: later } }]).status, '');
-  assert.deepEqual(pay.source([{ metrics: {} }]).origins, []);
+  assert.deepEqual(statuses(growth.source([metrics])), ['ONS, 2022 to 2025, provisional']);
+  const later = { ...metrics.pay, as_of: '2031', source: 'new_source', flags: [], status: 'final' };
+  assert.deepEqual(pay.source([{ pay: later }]).origins, [{ name: 'new_source', url: null, period: '2031', status: 'final' }]);
+});
+
+test('a source line never goes without a status', () => {
+  const exposure = { ...metrics.exposure, flags: [], status: 'preliminary' };
+  assert.deepEqual(statuses(ai.source([{ exposure }])), ['ILO Working Paper 140, 2025, estimate']);
+  const old = { ...metrics.jobs, as_of: '2012', flags: ['bridged_soc2010', 'employees_only', 'historical_observation'] };
+  assert.deepEqual(statuses(people.source([metrics, { jobs: old }])), ['ONS, 2025, provisional', 'ONS, 2012, last available']);
+  const withheld = { ...metrics.pay, value: null, flags: ['provisional', 'suppressed'] };
+  const line = pay.source([{ pay: withheld }]);
+  assert.deepEqual(statuses(line), ['ONS, 2025, not published']);
+  assert.ok(line.notes.includes('Withheld because the estimate is unreliable.'));
+  assert.deepEqual(statuses(pay.source([{ pay: { ...metrics.pay, status: 'mock' } }])), ['ONS, 2025, sample data']);
+});
+
+test('an older count shows its year', () => {
+  assert.equal(people.caption(developer), 'people in the job');
+  assert.equal(people.caption(job({ jobsYear: '2012' })), 'people in the job in 2012');
+  assert.match(describeCrowds('people', [job({ jobs: 6000, jobsYear: '2012' }), null]), /6,000 people in the job in 2012/);
+});
+
+test('notes never speak of a crowd that is not there', () => {
+  const officer = job({ id: '7', name: 'Elected officer', jobs: null });
+  const plain = job({ id: '8', name: 'Optometrist', jobs: null, low: null, high: null });
+  for (const question of questions) {
+    for (const jobs of [[officer], [plain], [officer, plain]]) {
+      const [explained, rest] = question.note(jobs).split('The number of people is not published for ').reverse();
+      assert.match(explained, /^an (elected officer|optometrist).*, so .*\.$/, question.word);
+      assert.doesNotMatch(rest, /crowd|step out|front row/, question.word);
+    }
+    assert.match(question.note([developer, officer]), /not published for an elected officer, so/);
+    assert.doesNotMatch(question.note([developer, analyst]), /not published/);
+  }
+  assert.match(pay.note([developer, plain]), /The middle half of the crowd.*No range is published for an optometrist\. /);
+  assert.equal(ai.note([job({ jobs: null, ai: null })]), '');
+});
+
+test('many quick changes never leave the new crowd out', () => {
+  const motion = new Motion();
+  const [view] = views;
+  for (let i = 0; i < 6; i++) {
+    const jobs = [job({ id: `a${i}`, jobs: 461000 }), job({ id: `b${i}`, jobs: 406000 })];
+    motion.arrange(place('people', view, jobs), jobs, view, true);
+    motion.step(1 / 60, view);
+    assert.ok(motion.pieces.length <= stage.MOST_PIECES);
+    assert.equal(motion.pieces.filter((piece) => !piece.leaving).length, 867);
+  }
 });
