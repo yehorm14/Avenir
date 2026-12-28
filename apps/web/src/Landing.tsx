@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { Career } from "./types";
 import { SalaryChart, money, percent } from "./Charts";
-import EmployerPulse from "./EmployerPulse";
 import { heroSample } from "./heroSample";
 import { metricLabel } from "./metricLabel";
 import "./landing.css";
@@ -430,7 +429,9 @@ export default function Landing({
             </p>
           )}
         </article>
-        <EmployerPulse careers={careers} />
+        <p>
+          <a href="#/blackrock">Careers at BlackRock, in numbers</a>
+        </p>
         <h2 className="other-journey-heading">
           Another journey: Computer Science and Finance
         </h2>

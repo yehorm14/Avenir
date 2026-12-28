@@ -45,9 +45,7 @@ const paddedPages: Page[] = [
   "overview",
   "path",
   "opportunities",
-  "guides",
   "evidence",
-  "blackrock",
 ];
 // Changes that start the visitor's own discovery or quiz, which ends the example profile.
 const ownDiscoveryKeys: (keyof Preferences)[] = [
@@ -211,7 +209,6 @@ export default function App() {
     )
     .filter((c): c is Career => !!c);
   const primary = selected[0];
-  const guideCareer = careers.find((career) => career.soc === detail);
   const choose = (c: Career) => {
     if (prefs.selected.includes(c.soc)) {
       update({ selected: prefs.selected.filter((id) => id !== c.soc) });
@@ -612,14 +609,11 @@ export default function App() {
               ))}
             {page === "guides" && careers.length > 0 && (
               <Guides
-                key={guideCareer?.soc ?? "all"}
-                careers={
-                  guideCareer
-                    ? [guideCareer]
-                    : selected.length
-                      ? selected
-                      : careers
-                }
+                careers={[
+                  ...selected,
+                  ...careers.filter(({ soc }) => !prefs.selected.includes(soc)),
+                ]}
+                chosen={detail}
               />
             )}
             {page === "evidence" && (

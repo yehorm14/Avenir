@@ -173,36 +173,3 @@
     overflow-x: auto;
   }
 }
-
-/* Reply provenance in the career guide: how the answer was produced */
-.evidence-guide-provenance {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  margin-top: 12px;
-}
-.evidence-guide-provenance small {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.evidence-guide-based-on {
-  margin-top: 10px;
-}
-.evidence-guide-based-on summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.evidence-guide-based-on ul {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-  margin: 8px 0 0;
-  padding-left: 18px;
-}
-.evidence-guide-based-on li {
-  margin-bottom: 4px;
-}
