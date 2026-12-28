@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Bootstrap, Career, Page, Preferences, Weights } from "./types";
 import {
   address,
@@ -110,6 +110,13 @@ export default function App() {
     amiraRequest.current = null;
     setRoute({ page: p, detail: detail ?? null });
     window.location.hash = address(p, detail);
+    window.scrollTo(0, 0);
+    focusMain();
+  };
+  /** A link to the page that is already open changes no address, so it goes to the top by itself. */
+  const backToTop = (event: MouseEvent<HTMLElement>) => {
+    const link = (event.target as Element).closest("a");
+    if (link?.hash !== window.location.hash) return;
     window.scrollTo(0, 0);
     focusMain();
   };
@@ -397,7 +404,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      <header className="site-head">
+      <header className="site-head" onClick={backToTop}>
         <a className="wordmark" href={address("discover")}>
           Avenir
         </a>

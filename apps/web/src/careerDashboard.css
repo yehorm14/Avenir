@@ -353,13 +353,6 @@
 .dashboard-measure .dashboard-provenance {
   font-size: 14px;
 }
-.career-dashboard button:focus-visible,
-.career-dashboard a:focus-visible,
-.career-dashboard summary:focus-visible,
-.career-dashboard [tabindex="0"]:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 5px;
-}
 @media (max-width: 1050px) {
   .career-dashboard-layout {
     grid-template-columns: minmax(0, 7fr) minmax(260px, 4fr);

@@ -39,14 +39,6 @@ input,
 select {
   outline-offset: 4px;
 }
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-summary:focus-visible,
-[tabindex="0"]:focus-visible {
-  outline: 3px solid var(--line);
-}
 a {
   color: var(--green);
   text-decoration: none;
@@ -3640,15 +3632,6 @@ body {
 }
 a {
   text-underline-offset: 4px;
-}
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible,
-[tabindex="0"]:focus-visible {
-  outline-color: var(--green);
 }
 .page-heading {
   margin-bottom: 32px;

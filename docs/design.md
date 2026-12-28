@@ -46,7 +46,8 @@ The font is Schibsted Grotesk (OFL), served by the app itself from `@fontsource-
 | `.all` | A list of jobs with thin rules |
 | `.beside`, `.read`, `.rest`, `.two` | Words next to the floor, the words, full-width sections below, two columns |
 | `Finder` | Search box over the 412 jobs |
-| `SourceLine` | Source, year, status and meaning of one figure |
+| `Source` with `question.source(jobs)` (in `stage`) | Source, year, status and meaning of the figures shown for one or two jobs. The only way new pages show a source |
+| `jobFigures` | The figures of one job as a `StageJob`. `jobsYear` is set when only an older head count is published; show it next to the number, as `question.caption(job)` does |
 | `Notice` | A page with nothing to show yet, or an error |
 
 The menu is Compare, Jobs, Quiz, My plan, Chatbot. The wordmark goes home. Pages and menu sections are listed in `routes.ts`. `paddedPages` in `App.tsx` lists the old pages that still need side padding from the frame; take a page out of it when you rebuild it.

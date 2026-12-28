@@ -154,9 +154,3 @@
 .dashboard-next-steps a {
   overflow-wrap: anywhere;
 }
-
-.dashboard-next-steps a:focus-visible,
-.dashboard-next-steps button:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 4px;
-}

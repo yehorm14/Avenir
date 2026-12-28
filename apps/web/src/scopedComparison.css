@@ -280,11 +280,6 @@
   line-height: 1.65;
 }
 
-.scoped-comparison :is(button, input, summary, [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 4px;
-}
-
 @media (max-width: 850px) {
   .scoped-comparison-controls {
     grid-template-columns: 1fr;

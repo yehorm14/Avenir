@@ -332,14 +332,6 @@
   font-size: 14px;
 }
 
-.evidence-guide button:focus-visible,
-.evidence-guide a:focus-visible,
-.evidence-guide textarea:focus-visible,
-.evidence-guide [tabindex="0"]:focus-visible {
-  outline: 3px solid var(--foreground);
-  outline-offset: 3px;
-}
-
 .evidence-guide-careers nav button:focus-visible {
   outline-offset: -4px;
 }
@@ -428,9 +420,4 @@
 }
 .evidence-guide-chat--embedded .evidence-guide-error {
   margin: 14px 0 0;
-}
-.evidence-guide-chat--embedded
-  :is(button, a, textarea, [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 4px;
 }

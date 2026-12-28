@@ -45,7 +45,6 @@
   background: var(--canvas);
   border: 1px solid var(--line);
   border-radius: 8px;
-  outline: none;
   min-height: 42px;
   padding: 10px 13px;
   color-scheme: dark;
@@ -364,13 +363,6 @@ dl.job-facts > div {
   font-size: 14px;
   line-height: 1.75;
 }
-.job-profile button:focus-visible,
-.job-name button:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 5px;
-  border-radius: 3px;
-}
-
 .jobs-count {
   color: var(--muted);
   font-size: 14px;
@@ -448,10 +440,6 @@ dl.job-facts > div {
   font-size: 14px;
   padding: 14px 0;
 }
-.job-evidence-details summary:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 4px;
-}
 @media (max-width: 700px) {
   .jobs-directory,
   .job-profile {
@@ -510,10 +498,6 @@ dl.job-facts > div {
 }
 .jobs-scroll-hint {
   display: none;
-}
-.jobs-table:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 4px;
 }
 @media (max-width: 700px) {
   .jobs-scroll-hint {

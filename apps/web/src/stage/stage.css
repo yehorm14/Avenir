@@ -1,0 +1,343 @@
+/* The crowd (Floor) and the glass (GlassRow). Pages set where they stand and how tall the floor is.
+   --floor and --ink must match FLOOR_COLOUR and INK_COLOUR in pieces.ts, or the picture shows its edge. */
+
+.stage-floor {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  background: var(--floor, #ececea);
+  color: var(--ink, #17181b);
+  touch-action: pan-y pinch-zoom;
+}
+.stage-holder {
+  position: absolute;
+  inset: 0;
+}
+.stage-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  --clear-area: linear-gradient(
+    transparent calc(var(--from) - 34px),
+    #000 calc(var(--from) - 2px),
+    #000 calc(var(--to) + 2px),
+    transparent calc(var(--to) + 24px)
+  );
+  -webkit-mask: var(--clear-area);
+  mask: var(--clear-area);
+}
+.stage-above,
+.stage-slot,
+.stage-foot {
+  position: relative;
+}
+.stage-above {
+  grid-row: 1;
+}
+.stage-slot {
+  grid-row: 2;
+  margin-top: 12px;
+}
+.stage-foot {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  text-wrap: balance;
+}
+.stage-foot p {
+  max-width: 28em;
+  margin: 0;
+}
+.stage-key {
+  font-size: 17px;
+}
+.stage-push {
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.stage-push:focus-visible {
+  outline: 3px solid var(--ink, #17181b);
+  outline-offset: 3px;
+}
+
+.stage-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+  /* The floor under the labels is a picture, so it stays pale when colours are forced. */
+  forced-color-adjust: none;
+}
+.stage-floor[data-moving] .stage-labels {
+  opacity: 0;
+  transition-duration: 0.1s;
+}
+.stage-labels > * {
+  position: absolute;
+  white-space: nowrap;
+}
+.stage-labels span,
+.stage-labels b {
+  font-size: clamp(15px, 1.4vw, 20px);
+  line-height: 1.2;
+}
+.stage-labels .ends-here {
+  translate: -100% -50%;
+}
+.stage-labels .starts-here {
+  translate: 0 -50%;
+}
+.stage-labels .under {
+  translate: -50% 0;
+}
+.stage-labels .large {
+  font-size: clamp(24px, 2.7vw, 40px);
+  letter-spacing: -0.02em;
+}
+.stage-labels .middle {
+  width: 3px;
+  background: var(--ink, #17181b);
+}
+.stage-labels .bar {
+  height: 4px;
+}
+.stage-labels .orange {
+  background: #f4622a;
+}
+.stage-labels .blue {
+  background: #5a9fe6;
+}
+.stage-labels .typical {
+  left: 50%;
+  translate: -50% -50%;
+  padding: 4px 12px;
+  background: var(--floor, #ececea);
+  text-align: center;
+  font-size: 16px;
+}
+.stage-labels .alone {
+  left: 0;
+  translate: 0 -50%;
+}
+.stage-labels .axis {
+  right: 0;
+  left: 0;
+  height: 30px;
+  border-top: 1px solid var(--ink, #17181b);
+}
+.stage-labels .axis span {
+  position: absolute;
+  top: 6px;
+  translate: -50%;
+  color: var(--soft, #4a4b50);
+  font-size: 15px;
+}
+.stage-labels .scale {
+  width: 1px;
+  background: var(--ink, #17181b);
+}
+.stage-labels .scale span {
+  position: absolute;
+  right: 8px;
+  font-size: 15px;
+  line-height: 16px;
+}
+.stage-labels .scale span:first-child {
+  top: 0;
+}
+.stage-labels .scale span:last-child {
+  bottom: 0;
+}
+
+/* One piece beside a job's name: <i className="stage-piece orange" />. */
+.stage-piece {
+  display: inline-block;
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  margin: -0.4em 0.15em -0.5em -0.3em;
+  background: center / contain no-repeat;
+}
+.stage-piece.orange {
+  background-image: var(--piece-orange);
+}
+.stage-piece.blue {
+  background-image: var(--piece-blue);
+}
+.stage-piece.dark {
+  background-image: var(--piece-dark);
+}
+
+/* Small crowds lying on the floor, one of them under the glass. --over, --round and --deep are the
+   glass: how far it reaches past a choice, its corners, and how strongly its edge bends the light. */
+.glass-row {
+  --over: 14px;
+  --round: 34px;
+  --deep: 34px;
+  --picture: 116px;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: clamp(20px, 3vw, 48px);
+  width: min(1080px, 100% - 2 * var(--edge, clamp(16px, 4vw, 64px)) - 24px);
+  margin: 26px auto 0;
+  color: var(--ink, #17181b);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A row in a column of text. */
+.glass-row.in-text {
+  --over: 10px;
+  --round: 26px;
+  --deep: 26px;
+  --picture: 84px;
+  gap: 26px;
+  width: auto;
+  margin: 44px 9px 0;
+}
+/* A row with many short choices, such as the quiz questions. */
+.glass-row.many {
+  --over: 10px;
+  --round: 24px;
+  --deep: 20px;
+  --picture: 46px;
+  gap: 20px;
+  width: auto;
+  margin: 44px 9px 0;
+}
+.glass-row label {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--picture) auto;
+  justify-items: center;
+  min-width: 0;
+  padding-bottom: 16px;
+  cursor: pointer;
+}
+.glass-row.in-text label,
+.glass-row.many label {
+  padding-bottom: 12px;
+}
+/* The space between two choices belongs to them, so there is no dead strip to miss. */
+.glass-row label::after {
+  position: absolute;
+  inset: 0 -7px;
+  content: "";
+}
+.glass-row input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.glass-row b {
+  font-size: 21px;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.glass-row.in-text b,
+.glass-row.many b {
+  font-size: 18px;
+  line-height: 24px;
+}
+.glass-picture,
+.glass-picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.glass-holder,
+.glass-holder canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.glass-row[data-plain] .glass-holder {
+  display: none;
+}
+.glass-pane {
+  position: absolute;
+  left: 0;
+  border-radius: var(--round);
+  cursor: grab;
+}
+.glass-row[data-held],
+.glass-row[data-held] * {
+  cursor: grabbing;
+}
+.glass-row:has(:focus-visible) .glass-pane {
+  outline: 3px solid var(--ink, #17181b);
+  outline-offset: 5px;
+}
+.glass-row[data-plain] .glass-pane {
+  box-sizing: border-box;
+  border: 3px solid var(--ink, #17181b);
+}
+
+@media (max-width: 1100px) {
+  .glass-row.in-text {
+    gap: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .stage-labels .typical {
+    padding: 2px 5px;
+    font-size: 15px;
+    line-height: 1.15;
+  }
+  .glass-row,
+  .glass-row.in-text {
+    --over: 8px;
+    --round: 22px;
+    --deep: 20px;
+    --picture: 72px;
+    gap: 12px;
+    width: auto;
+    margin: 22px 24px 0;
+  }
+  .glass-row.many {
+    --over: 6px;
+    --round: 17px;
+    --deep: 14px;
+    --picture: 32px;
+    gap: 13px;
+    margin: 22px 6px 0;
+  }
+  .glass-row label,
+  .glass-row.in-text label,
+  .glass-row.many label {
+    padding-bottom: 10px;
+  }
+  .glass-row b,
+  .glass-row.in-text b,
+  .glass-row.many b {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-labels {
+    transition: none;
+  }
+}
