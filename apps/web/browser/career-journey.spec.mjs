@@ -43,7 +43,6 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
     .getByRole("main")
     .getByRole("link", { name: "Computer Science" })
     .press("Enter");
-  await page.getByRole("button", { name: "Compare careers" }).click();
   await expect(
     page.getByRole("heading", { name: "What matters more to you?" }),
   ).toBeInViewport();

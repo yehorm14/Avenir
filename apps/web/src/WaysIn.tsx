@@ -111,10 +111,10 @@ export default function WaysIn({
             growth.
           </p>
           <div className="acts">
-            <a className="act quiet" href={address("computer-science")}>
+            <a className="act quiet" href={address("computer-science", "compare")}>
               Computer Science
             </a>
-            <a className="act quiet" href={address("finance")}>
+            <a className="act quiet" href={address("finance", "compare")}>
               Finance
             </a>
           </div>
