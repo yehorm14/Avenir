@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { jobFigures } from "./jobFigures";
 import { questions, tagsFromAnswers } from "./quiz";
 import Floor, { useStageMode } from "./stage/Floor";
@@ -11,6 +17,8 @@ import { useCatalogue } from "./useCatalogue";
 import "./quiz.css";
 
 const last = questions.length - 1;
+/** The second click of a double click lands on the next question and must not answer it. */
+const DOUBLE_CLICK = 500;
 const numbers = questions.map((_, i) => String(i + 1));
 
 /** The two best matches for the answers so far, or none while there is nothing to show. */
@@ -51,7 +59,7 @@ export default function QuizPage({
 }: {
   prefs: Preferences;
   update: (p: Partial<Preferences>) => void;
-  finish: () => void;
+  finish: (answers: Preferences["answers"]) => void;
 }) {
   // A finished quiz stores the end position. Reopening it should let the
   // learner review their answers from the start, rather than strand them.
@@ -60,7 +68,6 @@ export default function QuizPage({
   const shown = passing ?? step;
   const question = questions[shown];
   const answered = questions.map((q) => prefs.answers[q.id] !== undefined);
-  const missing = answered.indexOf(false);
 
   const heading = useRef<HTMLHeadingElement>(null);
   const movedByGlass = useRef(false);
@@ -78,11 +85,6 @@ export default function QuizPage({
     );
     return () => clearTimeout(id);
   }, [step]);
-  const goTo = (next: number) => {
-    setPassing(null);
-    update({ step: next });
-  };
-
   const flat = useStageMode() === "flat";
   const picture = useCallback(
     (index: number, width: number, height: number) =>
@@ -94,10 +96,20 @@ export default function QuizPage({
     ? [closest[0], closest[1]]
     : [null, null];
 
-  const goOn = () => {
-    if (shown < last) goTo(shown + 1);
-    else if (missing >= 0) goTo(missing);
-    else finish();
+  const lastClick = useRef(-DOUBLE_CLICK);
+  const answer = (event: MouseEvent, option: number) => {
+    const fromPointer = event.detail > 0;
+    if (fromPointer && event.timeStamp - lastClick.current < DOUBLE_CLICK)
+      return;
+    if (fromPointer) lastClick.current = event.timeStamp;
+    const answers = { ...prefs.answers, [question.id]: option };
+    const next =
+      shown < last
+        ? shown + 1
+        : questions.findIndex(({ id }) => answers[id] === undefined);
+    if (next < 0) return finish(answers);
+    setPassing(null);
+    update({ answers, step: next });
   };
   return (
     <div className="beside quiz">
@@ -109,52 +121,23 @@ export default function QuizPage({
           Question {shown + 1} of {questions.length}. This is a way to explore,
           not a tested assessment.
         </p>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            goOn();
-          }}
+        <div
+          className="opts"
+          role="group"
+          aria-label={question.title}
+          key={question.id}
         >
-          <div
-            className="opts"
-            role="radiogroup"
-            aria-label={question.title}
-            key={question.id}
-          >
-            {question.options.map((option, i) => (
-              <label key={option.text}>
-                <input
-                  type="radio"
-                  name={question.id}
-                  checked={prefs.answers[question.id] === i}
-                  onChange={() =>
-                    update({ answers: { ...prefs.answers, [question.id]: i } })
-                  }
-                />
-                <b>{option.text}</b>
-                {option.detail}
-              </label>
-            ))}
-          </div>
-          <div className="acts">
-            <button className="act" disabled={!answered[shown]}>
-              {shown < last
-                ? "Continue"
-                : answered[shown] && missing >= 0
-                  ? `Answer question ${missing + 1}`
-                  : "Finish quiz"}
+          {question.options.map((option, i) => (
+            <button
+              key={option.text}
+              aria-pressed={prefs.answers[question.id] === i}
+              onClick={(event) => answer(event, i)}
+            >
+              <b>{option.text}</b>
+              {option.detail}
             </button>
-            {shown > 0 && (
-              <button
-                type="button"
-                className="act quiet"
-                onClick={() => goTo(shown - 1)}
-              >
-                Previous question
-              </button>
-            )}
-          </div>
-        </form>
+          ))}
+        </div>
         <GlassRow
           className="many"
           label="Question"
@@ -164,7 +147,8 @@ export default function QuizPage({
           onPass={setPassing}
           onChoose={(index) => {
             movedByGlass.current = index !== step;
-            goTo(index);
+            setPassing(null);
+            update({ step: index });
           }}
         />
         <p className="src">

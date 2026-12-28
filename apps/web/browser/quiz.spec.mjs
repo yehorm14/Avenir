@@ -27,7 +27,10 @@ async function open(page, address, plan) {
 }
 const saved = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("avenir.v1")));
-const answers = (page) => page.locator(".opts");
+const answers = (page) => page.locator(".opts button");
+const chosen = (page) => page.locator('.opts button[aria-pressed="true"]');
+const questionIs = (page, number) =>
+  expect(page.getByText(`Question ${number} of 8.`)).toBeVisible();
 const glass = (page) => page.getByRole("radiogroup", { name: "Question" });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const names = (page) => page.locator(".job-names p");
@@ -40,28 +43,28 @@ async function closestByApi(page, tags, weights) {
   return data.results.map((job) => job.title);
 }
 
-test("the quiz works by mouse, shows the app's own closest two and ends at the result", async ({
+test("an answer moves the quiz on, shows the app's own closest two and ends at the result", async ({
   page,
 }) => {
   await open(page, "quiz");
   await expect(page.locator("main h1")).toBeFocused();
   await expect(names(page)).toHaveCount(0);
-  await expect(button(page, "Continue")).toBeDisabled();
+  await expect(chosen(page)).toHaveCount(0);
+  await expect(button(page, "Continue")).toHaveCount(0);
   await page.getByText("Work out how something works").click();
+  await questionIs(page, 2);
+  await expect(page.locator("main h1")).toBeFocused();
   const expected = await closestByApi(
     page,
     ["computers_coding", "engineering_making", "security_puzzles"],
     { pay: 30, interest: 45, need: 25 },
   );
   await expect(names(page)).toHaveText(expected.slice(0, 2));
-  await expect(page.getByText("Question 1 of 8.")).toBeVisible();
+  expect((await saved(page)).answers).toEqual({ curiosity: 0 });
 
-  await button(page, "Continue").click();
-  await expect(page.locator("main h1")).toBeFocused();
   for (let i = 1; i < 8; i += 1) {
-    await expect(page.getByText(`Question ${i + 1} of 8.`)).toBeVisible();
-    await answers(page).locator("label").first().click();
-    await button(page, i < 7 ? "Continue" : "Finish quiz").click();
+    await questionIs(page, i + 1);
+    await answers(page).first().press("Enter");
   }
   await expect(page).toHaveURL(/#\/matches$/);
   await expect(
@@ -69,22 +72,39 @@ test("the quiz works by mouse, shows the app's own closest two and ends at the r
   ).toBeVisible();
 });
 
+test("a double click answers one question", async ({ page }) => {
+  await open(page, "quiz");
+  await answers(page).nth(1).dblclick();
+  await questionIs(page, 2);
+  await page.waitForTimeout(600);
+  await questionIs(page, 2);
+  expect((await saved(page)).answers).toEqual({ curiosity: 1 });
+  await answers(page).nth(1).click();
+  await questionIs(page, 3);
+});
+
 test("the quiz works from the keyboard", async ({ page }) => {
   await open(page, "quiz");
   await expect(page.locator("main h1")).toBeFocused();
   await page.keyboard.press("Tab");
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowDown");
-  await expect(answers(page).getByRole("radio").nth(1)).toBeChecked();
-  await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("ArrowUp");
-  await expect(answers(page).getByRole("radio").nth(3)).toBeChecked();
-  expect((await saved(page)).answers).toEqual({ curiosity: 3 });
   await page.keyboard.press("Tab");
-  await expect(button(page, "Continue")).toBeFocused();
-  await page.keyboard.press("Enter");
+  await expect(answers(page).nth(1)).toBeFocused();
+  await page.keyboard.press("Space");
+  await questionIs(page, 2);
   await expect(page.locator("main h1")).toBeFocused();
-  expect((await saved(page)).step).toBe(1);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await questionIs(page, 3);
+  expect((await saved(page)).answers).toEqual({ curiosity: 1, challenge: 0 });
+});
+
+test("the question and the glass fit on one laptop screen", async ({ page }) => {
+  await open(page, "quiz");
+  for (let i = 1; i <= 8; i += 1) {
+    await questionIs(page, i);
+    await expect(glass(page)).toBeInViewport({ ratio: 1 });
+    if (i < 8) await answers(page).first().press("Enter");
+  }
 });
 
 test("the glass goes back by hand and by arrow keys, and an answer can change", async ({
@@ -94,7 +114,7 @@ test("the glass goes back by hand and by arrow keys, and an answer can change", 
     answers: { curiosity: 0, challenge: 2, impact: 2 },
     step: 3,
   });
-  await expect(page.getByText("Question 4 of 8.")).toBeVisible();
+  await questionIs(page, 4);
   await expect(page.locator(".glass-picture canvas")).toHaveCount(3);
 
   const pane = await page.locator(".glass-pane").boundingBox();
@@ -103,60 +123,64 @@ test("the glass goes back by hand and by arrow keys, and an answer can change", 
   await page.mouse.move(pane.x + pane.width / 2, y);
   await page.mouse.down();
   await page.mouse.move(first.x + first.width / 2, y, { steps: 12 });
-  await expect(page.getByText("Question 1 of 8.")).toBeVisible();
+  await questionIs(page, 1);
   expect((await saved(page)).step).toBe(3);
   await page.mouse.up();
   await expect.poll(async () => (await saved(page)).step).toBe(0);
-  await expect(answers(page).getByRole("radio").first()).toBeChecked();
+  await expect(chosen(page)).toContainText("Work out how something works");
   await page.getByText("Spot a pattern others missed").click();
+  await questionIs(page, 2);
   expect((await saved(page)).answers.curiosity).toBe(3);
 
-  await glass(page).getByRole("radio", { name: "1" }).focus();
+  await glass(page).getByRole("radio", { name: "2" }).focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("Question 3 of 8.")).toBeVisible();
-  await expect(glass(page).getByRole("radio", { name: "3" })).toBeFocused();
-  await button(page, "Previous question").click();
-  await expect(page.getByText("Question 2 of 8.")).toBeVisible();
-  await expect(glass(page).getByRole("radio", { name: "2" })).toBeChecked();
+  await questionIs(page, 4);
+  await expect(glass(page).getByRole("radio", { name: "4" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await questionIs(page, 3);
+  await expect(glass(page).getByRole("radio", { name: "3" })).toBeChecked();
 });
 
 test("a question skipped with the glass is asked before the quiz can end", async ({
   page,
 }) => {
-  const { team, ...rest } = allAnswers;
+  const { team, industry, ...rest } = allAnswers;
   await open(page, "quiz", { answers: rest, step: 7 });
-  await button(page, "Answer question 4").click();
-  await expect(page.getByText("Question 4 of 8.")).toBeVisible();
-  await answers(page).getByRole("radio").nth(team).check({ force: true });
+  await answers(page).nth(industry).press("Enter");
+  await questionIs(page, 4);
+  await answers(page).nth(team).press("Enter");
+  await questionIs(page, 5);
   await glass(page).locator("label").last().click();
-  await button(page, "Finish quiz").click();
+  await questionIs(page, 8);
+  await answers(page).nth(industry).press("Enter");
   await expect(page).toHaveURL(/#\/matches$/);
+  expect((await saved(page)).answers).toEqual(allAnswers);
 });
 
 test("a reload in the middle keeps the answers and the place", async ({
   page,
 }) => {
   await open(page, "quiz");
-  await answers(page).locator("label").nth(2).click();
-  await button(page, "Continue").click();
-  await expect(page.getByText("Question 2 of 8.")).toBeVisible();
+  await answers(page).nth(2).click();
+  await questionIs(page, 2);
   await page.reload();
-  await expect(page.getByText("Question 2 of 8.")).toBeVisible();
+  await questionIs(page, 2);
   await expect(names(page)).toHaveCount(2);
-  await button(page, "Previous question").click();
-  await expect(answers(page).getByRole("radio").nth(2)).toBeChecked();
+  await glass(page).locator("label").first().click();
+  await questionIs(page, 1);
+  await expect(answers(page).nth(2)).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the quiz goes on when the closest jobs cannot load", async ({ page }) => {
   await page.route("**/api/matches", (route) => route.abort());
   await open(page, "quiz");
   const asked = page.waitForRequest("**/api/matches");
-  await answers(page).locator("label").first().click();
+  await answers(page).first().click();
   await asked;
+  await questionIs(page, 2);
   await expect(page.getByText("This is you.")).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(button(page, "Continue")).toBeEnabled();
 });
 
 for (const width of [320, 390, 820])
@@ -377,13 +401,35 @@ test("the own quiz goes on where it was while the example is open", async ({
   await page.getByRole("button", { name: /Use Amira.s example/ }).click();
   await expect(page).toHaveURL(/#\/matches$/);
   await page.goto("/#/quiz");
-  await expect(page.getByText("Question 4 of 8.")).toBeVisible();
+  await questionIs(page, 4);
   expect((await saved(page)).selected.length).toBeGreaterThan(0);
-  await answers(page).getByRole("radio").nth(1).click();
-  await expect(page.getByText("Question 4 of 8.")).toBeVisible();
+  await answers(page).nth(1).click();
+  await questionIs(page, 5);
   const plan = await saved(page);
   expect(plan.answers).toEqual({ ...own, team: 1 });
   expect(plan.selected).toEqual([]);
+});
+
+test("ending the quiz inside the example brings back the own plan", async ({
+  page,
+}) => {
+  const { industry, ...rest } = allAnswers;
+  await open(page, "discover", {
+    answers: rest,
+    step: 7,
+    selected: ["2422"],
+    saved: ["ncsc-cyber-skills"],
+  });
+  await page.getByRole("button", { name: /Use Amira.s example/ }).click();
+  await expect(page).toHaveURL(/#\/matches$/);
+  await page.goto("/#/quiz");
+  await questionIs(page, 8);
+  await answers(page).nth(industry).click();
+  await expect(page).toHaveURL(/#\/matches$/);
+  const plan = await saved(page);
+  expect(plan.answers).toEqual(allAnswers);
+  expect(plan.selected).toEqual(["2422"]);
+  expect(plan.saved).toEqual(["ncsc-cyber-skills"]);
 });
 
 test("starting again clears the answers and keeps the choices", async ({
@@ -391,7 +437,7 @@ test("starting again clears the answers and keeps the choices", async ({
 }) => {
   await open(page, "matches", { ...finished, selected: ["2134"] });
   await button(page, "Start again").click();
-  await expect(page.getByText("Question 1 of 8.")).toBeVisible();
+  await questionIs(page, 1);
   const plan = await saved(page);
   expect(plan.answers).toEqual({});
   expect(plan.selected).toEqual(["2134"]);

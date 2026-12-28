@@ -249,7 +249,7 @@ for (const [name, leave] of [
     "answering the quiz",
     async (page) => {
       await page.goto("/#/quiz");
-      await page.getByRole("radio").first().click();
+      await page.locator(".opts button").first().click();
     },
   ],
 ]) {

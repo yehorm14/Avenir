@@ -359,28 +359,30 @@ dialog::backdrop {
   display: block;
   margin-top: 28px;
 }
-.opts label {
-  position: relative;
+.opts button {
   display: block;
+  width: 100%;
   padding: 16px 0;
+  border: 0;
   border-top: 1px solid #b9b9b5;
+  background: none;
   line-height: 1.35;
-  cursor: pointer;
+  text-align: left;
 }
-.opts label:hover,
-.opts label:has(:checked) {
+.opts button[aria-pressed="true"] {
   background: #fff;
   box-shadow:
     -16px 0 #fff,
     16px 0 #fff;
 }
-.opts label:has(:focus-visible) {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.opts input {
-  position: absolute;
-  opacity: 0;
+/* A finger leaves no hover behind, or the next question would look answered. */
+@media (hover: hover) {
+  .opts button:hover {
+    background: #fff;
+    box-shadow:
+      -16px 0 #fff,
+      16px 0 #fff;
+  }
 }
 .opts b {
   display: block;

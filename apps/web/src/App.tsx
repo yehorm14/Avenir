@@ -235,10 +235,11 @@ export default function App() {
     });
     go("conversation");
   };
-  const finish = () => {
+  const finish = (answers: Preferences["answers"]) => {
     // After "Start again" the old result must not stand under the new answers.
     if (!prefs.completed || isExample) setMatches([]);
     update({
+      answers,
       completed: true,
       step: questions.length,
       discovery: undefined,
