@@ -111,18 +111,20 @@ export default function Matches({
   const picture = useCrowdPictures(two);
   const question = questions[topic];
 
-  const alert = error && (
-    <div className="result-error" role="alert">
-      <p>{error}</p>
-      <button className="act" onClick={onRetry}>
-        Try again
-      </button>
-    </div>
+  const retry = (
+    <button className="act" onClick={onRetry}>
+      Try again
+    </button>
   );
   if (!matches.length)
     return (
       <div className="read" aria-busy={ranking}>
-        {alert || (
+        {error ? (
+          <div className="result-error" role="alert">
+            <p>{error}</p>
+            {retry}
+          </div>
+        ) : (
           <p className="wait" role="status">
             Finding your closest jobs…
           </p>
@@ -159,7 +161,12 @@ export default function Matches({
   return (
     <div className="beside result">
       <div className="read" aria-busy={ranking}>
-        {alert}
+        {error && (
+          <div className="result-error">
+            <p>The result below is the old one. {error}</p>
+            {retry}
+          </div>
+        )}
         <h1>{headingFor(discovery)}</h1>
         <div className="two fits">
           {matches.slice(0, 2).map((job) => {
@@ -183,7 +190,9 @@ export default function Matches({
           })}
         </div>
         <p className="intro">
-          Balance mixes interest, pay and growth.{" "}
+          {ranking
+            ? "Updating the result…"
+            : "Balance mixes interest, pay and growth."}{" "}
           <a
             href="#balance"
             onClick={(event) => {
@@ -293,9 +302,19 @@ export default function Matches({
         <h2 id="balance" tabIndex={-1}>
           What matters to you?
         </h2>
-        <p>
-          There isn’t one right balance. The order above follows these three.
+        <p role="status">
+          {ranking
+            ? "Updating the order above…"
+            : error
+              ? "The order above does not follow these yet."
+              : "There isn’t one right balance. The order above follows these three."}
         </p>
+        {error && !ranking && (
+          <div className="result-error" role="alert">
+            <p>{error}</p>
+            {retry}
+          </div>
+        )}
         {weightNames.map(([key, name, detail]) => (
           <label className="weight" key={key}>
             <b>{name}</b>

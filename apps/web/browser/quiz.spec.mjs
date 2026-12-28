@@ -308,6 +308,41 @@ test("the result says when it cannot load and tries again", async ({
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
+test("a new order that does not load says so beside the sliders", async ({
+  page,
+}) => {
+  await open(page, "matches", finished);
+  await expect(page.locator(".fits h2")).toHaveCount(2);
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route(
+    "**/api/matches",
+    async (route) => {
+      await held;
+      await route.fulfill({ status: 503, json: { detail: "Not now." } });
+    },
+    { times: 1 },
+  );
+  const slider = page.getByRole("slider", { name: "Pay weight" });
+  await slider.scrollIntoViewIfNeeded();
+  await slider.press("ArrowRight");
+  const follows = page.getByText(/The order above follows these three/);
+  await expect(page.getByText("Updating the order above…")).toBeVisible();
+  await expect(page.getByText(/^Updating the result…/)).toBeAttached();
+  await expect(follows).toHaveCount(0);
+  release();
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("Not now.");
+  await expect(alert).toBeInViewport();
+  await expect(
+    page.getByText("The order above does not follow these yet."),
+  ).toBeVisible();
+  await expect(follows).toHaveCount(0);
+  await button(alert, "Try again").click();
+  await expect(follows).toBeVisible();
+  await expect(alert).toHaveCount(0);
+});
+
 test("starting again clears the answers and keeps the choices", async ({
   page,
 }) => {
