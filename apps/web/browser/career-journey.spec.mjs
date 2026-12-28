@@ -60,7 +60,7 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
   await page.getByRole("link", { name: "Continue my plan" }).press("Enter");
   await expect(page).toHaveURL(/#\/overview$/);
   await expect(
-    page.getByRole("heading", { name: /Software develop/ }),
+    page.getByRole("heading", { level: 1, name: /^Software developer$/ }),
   ).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download plan" }).click();
@@ -84,7 +84,7 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
   await guide.getByRole("button", { name: "Back to my own plan" }).click();
   await expect(guide).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: /Software develop/ }),
+    page.getByRole("heading", { level: 1, name: /^Software developer$/ }),
   ).toBeVisible();
 });
 

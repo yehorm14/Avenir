@@ -175,6 +175,7 @@ test('findings follow the figures, whichever side is higher', () => {
   assert.equal(people.finding(developer, analyst), 'More people work as a software developer');
   assert.equal(pay.finding(analyst, developer), 'Middle pay is £6,584 higher for a software developer');
   assert.equal(growth.finding(developer, analyst), 'Growth was faster for a finance and investment analyst');
+  assert.equal(growth.finding(job({ trend: 0.0262 }), job({ trend: 0.0258 })), 'Both jobs grew at the same speed');
   assert.equal(ai.finding(developer, job()), 'AI could touch the same share of both jobs');
   assert.equal(stage.asWorker('IT managers'), 'IT managers');
   assert.equal(stage.asWorker('IT business analyst'), 'an IT business analyst');

@@ -263,7 +263,7 @@ test("the weights change the order and can be reset", async ({ page }) => {
   await expect(top).toHaveCount(2);
   const before = await top.allTextContents();
   await page.getByRole("slider", { name: "Interest weight" }).fill("0");
-  await page.getByRole("slider", { name: "Expected need weight" }).fill("0");
+  await page.getByRole("slider", { name: "Growth weight" }).fill("0");
   const tags = [
     "computers_coding",
     "engineering_making",

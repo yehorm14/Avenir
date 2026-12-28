@@ -22,8 +22,11 @@ const emptyPlaces = [
 const weightNames = [
   ["pay", "Pay", "The earning potential of the career"],
   ["interest", "Interest", "How closely it fits your answers"],
-  ["need", "Expected need", "A signal from recent employment trends"],
+  ["need", "Growth", "A signal from recent employment trends"],
 ] as const;
+
+const outOf100 = (score: number | null | undefined) =>
+  typeof score === "number" ? Math.round(score) : "not available";
 
 /** Shares of 100. With every weight at zero, all three count the same, as they do in the ranking. */
 function shareOf(weights: Preferences["weights"], key: keyof typeof weights) {
@@ -187,10 +190,10 @@ export default function Matches({
                 <h2>
                   <a href={address("jobs", job.soc)}>{job.title}</a>
                 </h2>
-                <b className="num">{Math.round(job.fit ?? 0)}</b>
+                <b className="num">{outOf100(job.fit)}</b>
                 <p className="cap">interest score out of 100</p>
                 <p className="cap">
-                  <b>{Math.round(job.score ?? 0)}</b> balance out of 100
+                  <b>{outOf100(job.score)}</b> balance out of 100
                 </p>
                 <div className="fit-actions">{actions(job)}</div>
               </div>
@@ -276,8 +279,7 @@ export default function Matches({
             <li key={job.soc}>
               <a href={address("jobs", job.soc)}>{job.title}</a>
               <span>
-                Interest {Math.round(job.fit ?? 0)}, balance{" "}
-                {Math.round(job.score ?? 0)}
+                Interest {outOf100(job.fit)}, balance {outOf100(job.score)}
               </span>
               <div className="fit-actions">{actions(job)}</div>
             </li>
