@@ -21,8 +21,7 @@
   line-height: 1.35;
 }
 .pulse dl,
-.pulse dd,
-.pulse figure {
+.pulse dd {
   margin: 0;
 }
 

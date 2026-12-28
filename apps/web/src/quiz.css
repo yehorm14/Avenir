@@ -25,10 +25,6 @@
   height: 2em;
   margin: 0 auto 2px;
 }
-.act:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 
 .quiz h1 {
   font-size: clamp(32px, 3.9vw, 60px);
@@ -217,21 +213,24 @@
 .result .intro + .src {
   margin-top: 12px;
 }
-.why .metric-detail {
-  padding: 0;
-  border: 0;
-  background: none;
+.metric-detail {
+  min-width: 0;
 }
-.why .metric-detail > span {
+.metric-detail > span {
+  display: block;
+  color: var(--soft);
   font-size: 17px;
 }
-.why .metric-detail > b {
+.metric-detail > b {
+  display: block;
   margin: 4px 0 8px;
   font-size: clamp(20px, 2.2vw, 28px);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.why .metric-detail .src {
+.metric-detail > .src {
+  margin-top: 12px;
+  font-size: 14px;
   line-height: 1.45;
 }
 @media (max-width: 760px) {

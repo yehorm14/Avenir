@@ -18,7 +18,7 @@ export type HistoryPoint = {
   jobs_k: number | null;
   flags: string[];
 };
-export type EvidenceMetadata = {
+type EvidenceMetadata = {
   schema_version?: string;
   price_base?: string;
   price_label?: string;
@@ -51,7 +51,7 @@ export type Career = {
   pathway_available?: boolean;
 };
 /** `GET /api/careers/{soc}/evidence-pack`. Every field is optional: the UI reads it defensively. */
-export type EvidencePackMetric = Partial<Metric> & {
+type EvidencePackMetric = Partial<Metric> & {
   label?: string;
   display?: string;
   caveats?: string[];

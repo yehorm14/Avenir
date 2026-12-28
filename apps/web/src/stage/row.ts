@@ -8,14 +8,14 @@ export type Picture = (
   height: number,
 ) => HTMLCanvasElement | null;
 
-export type RowParts = {
+type RowParts = {
   root: HTMLElement;
   /** The outline of the glass: what the hand sees as the thing to hold, and the ring without WebGL. */
   pane: HTMLElement;
   glassHolder: HTMLElement;
   labels: HTMLLabelElement[];
 };
-export type RowEvents = {
+type RowEvents = {
   picture: Picture;
   /** Runs as the glass passes over a choice. */
   onPass: (index: number) => void;

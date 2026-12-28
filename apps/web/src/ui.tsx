@@ -1,22 +1,5 @@
-import type { Career } from "./types";
 import type { JobPair } from "./stage/job";
-import { Icon, careerIcon } from "./icons";
 
-export function CareerMark({
-  career,
-  large = false,
-}: {
-  career: Career;
-  large?: boolean;
-}) {
-  return (
-    <span
-      className={`career-mark ${large ? "large" : ""} tone-${careerIcon(career.soc)}`}
-    >
-      <Icon name={careerIcon(career.soc)} size={large ? 30 : 23} />
-    </span>
-  );
-}
 export function External({
   href,
   children,
@@ -30,28 +13,6 @@ export function External({
     <a className={className} href={href} target="_blank" rel="noreferrer">
       {children}
     </a>
-  );
-}
-export function PageHeading({
-  label,
-  title,
-  description,
-  action,
-}: {
-  label?: string;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <header className="page-heading">
-      <div>
-        {label && <p className="page-context">{label}</p>}
-        <h1>{title}</h1>
-        {description && <p className="page-description">{description}</p>}
-      </div>
-      {action}
-    </header>
   );
 }
 /** The names over the crowds, each with a piece in its colour. */

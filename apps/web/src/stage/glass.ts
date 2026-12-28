@@ -39,7 +39,7 @@ const WHOLE_CANVAS =
 /** Space around the glass for its shadow and its stretch. */
 const MARGIN = 60;
 
-export type GlassShape = {
+type GlassShape = {
   centreX: number;
   centreY: number;
   width: number;

@@ -31,7 +31,7 @@ export type Block = {
   height: number;
 };
 
-export type PayLane = {
+type PayLane = {
   job: StageJob;
   /** Which of the two jobs this lane belongs to. */
   side: number;
@@ -42,13 +42,13 @@ export type PayLane = {
   frontY: number;
   depth: number;
 };
-export type GrowthMark = {
+type GrowthMark = {
   side: number;
   middleX: number;
   width: number;
   frontY: number;
 };
-export type ScoreMark = {
+type ScoreMark = {
   side: number;
   middleX: number;
   width: number;

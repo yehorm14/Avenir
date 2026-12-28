@@ -89,7 +89,7 @@ function PayLabels({
 }
 
 /** Round pay figures along the axis, far enough apart to read and clear of both ends. */
-export function payMarks([from, to]: [number, number], width: number) {
+function payMarks([from, to]: [number, number], width: number) {
   const payPerPixel = (to - from) / width;
   const room = width < 600 ? 62 : 90;
   const step = PAY_STEPS.find((pay) => pay / payPerPixel > room) ?? 100000;

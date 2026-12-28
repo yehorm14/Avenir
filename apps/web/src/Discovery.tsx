@@ -3,7 +3,7 @@ import type { Career, Weights } from "./types";
 import { api } from "./store";
 import "./discovery.css";
 
-export type DiscoveryDraft = { answers: Record<string, string>; step: number };
+type DiscoveryDraft = { answers: Record<string, string>; step: number };
 export type DiscoveryResult = {
   results: Career[];
   tags: string[];

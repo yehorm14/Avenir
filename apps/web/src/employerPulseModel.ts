@@ -18,19 +18,19 @@ export const pulseTabs: { id: PulseTab; label: string; socs: string[] }[] = [
 ];
 
 /** Roles shown in the "Roles they hire" list, in display order. */
-export const pulseRoleSocs = ["2134", "2422", "3544", "2433", "2133"];
+const pulseRoleSocs = ["2134", "2422", "3544", "2433", "2133"];
 
 /** Relative URL of the employer file served from apps/web/public. */
 export const employerDataUrl = "employers/blackrock.json";
 
 /** ONS occupation (SOC) to the matching BlackRock job title on Glassdoor UK. */
-export const employerRoleMatches: Record<string, string> = {
+const employerRoleMatches: Record<string, string> = {
   "2134": "Software Engineer",
   "2422": "Investment Analyst",
   "2133": "Business Analyst",
 };
 
-export const levelsFyiAttribution = {
+const levelsFyiAttribution = {
   label: "Levels.fyi",
   href: "https://www.levels.fyi",
 };
@@ -70,7 +70,7 @@ export type EmployerData = {
 };
 
 /** A fact from BlackRock's own reports or careers site; `source` is a key of `official.sources`. */
-export type OfficialFactRaw = {
+type OfficialFactRaw = {
   label: string;
   value: string;
   note?: string;
@@ -84,7 +84,7 @@ export type OfficialFactRaw = {
 
 type PayGapQuartile = { quarter: string; women_pct: number; men_pct: number };
 
-export type OfficialData = {
+type OfficialData = {
   sources: Record<string, { label: string; url: string; note?: string }>;
   ways_in: OfficialFactRaw[];
   degree_subject: OfficialFactRaw;
@@ -245,7 +245,7 @@ function isOfficial(value: unknown): boolean {
 
 /* ---------- Formatting ---------- */
 
-export function formatPay(value: number | null | undefined): string {
+function formatPay(value: number | null | undefined): string {
   return value == null
     ? "Not available"
     : new Intl.NumberFormat("en-GB", {
@@ -269,7 +269,7 @@ export function formatReports(count: number): string {
   return `${new Intl.NumberFormat("en-GB").format(count)} ${count === 1 ? "report" : "reports"}`;
 }
 
-export function formatUsd(value: number): string {
+function formatUsd(value: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -312,7 +312,7 @@ export function formatTrend(value: number | null | undefined): string | null {
 
 export type SourceLink = { label: string; href: string };
 
-export type LadderRow = {
+type LadderRow = {
   level: string;
   range: string;
   reports: string;
@@ -327,7 +327,7 @@ export type LadderRow = {
   highPct: number;
 };
 
-export type EmployerFact = {
+type EmployerFact = {
   label: string;
   value: string;
   note: string | null;
@@ -423,7 +423,7 @@ export function buildLadder(data: EmployerData): EmployerView["ladder"] {
 
 /* ---------- Official BlackRock facts ---------- */
 
-export const noSalaryData = "no UK salary data";
+const noSalaryData = "no UK salary data";
 
 export type OfficialFact = {
   label: string;
@@ -442,7 +442,7 @@ function officialLink(official: OfficialData, id: string): SourceLink {
   return { label: source.label, href: source.url };
 }
 
-export function buildOfficialFact(
+function buildOfficialFact(
   official: OfficialData,
   fact: OfficialFactRaw,
 ): OfficialFact {
@@ -459,7 +459,7 @@ export function buildOfficialFact(
   };
 }
 
-export type PayGapView = {
+type PayGapView = {
   title: string;
   scope: string;
   rows: { label: string; value: string; cite: string }[];
@@ -469,7 +469,7 @@ export type PayGapView = {
   source: SourceLink;
 };
 
-export function buildPayGap(official: OfficialData): PayGapView {
+function buildPayGap(official: OfficialData): PayGapView {
   const gap = official.pay_gap_uk;
   const source = officialLink(official, gap.source);
   const cite = (page: string) => `${source.label}, ${page}`;
@@ -514,7 +514,7 @@ export function buildPayGap(official: OfficialData): PayGapView {
   };
 }
 
-export type OfficialView = {
+type OfficialView = {
   waysIn: OfficialFact[];
   degreeSubject: OfficialFact;
   company: OfficialFact[];
@@ -527,7 +527,7 @@ export type OfficialView = {
 };
 
 /** Official source links, one per document; "(link to verify)" when only the site is known. */
-export function officialSources(official: OfficialData): SourceLink[] {
+function officialSources(official: OfficialData): SourceLink[] {
   const seen = new Set<string>();
   return Object.values(official.sources)
     .map((source) => ({
@@ -543,7 +543,7 @@ export function officialSources(official: OfficialData): SourceLink[] {
     });
 }
 
-export function buildOfficial(official: OfficialData): OfficialView {
+function buildOfficial(official: OfficialData): OfficialView {
   const fact = (raw: OfficialFactRaw) => buildOfficialFact(official, raw);
   return {
     waysIn: official.ways_in.map(fact),
@@ -611,7 +611,7 @@ export function buildShare(data: EmployerData): EmployerView["share"] {
   };
 }
 
-export function buildEmployerView(data: EmployerData): EmployerView {
+function buildEmployerView(data: EmployerData): EmployerView {
   return {
     waysIn: {
       items: data.entry_routes.items.map((title) => ({
@@ -629,7 +629,7 @@ export function buildEmployerView(data: EmployerData): EmployerView {
   };
 }
 
-export type EmployerRoleRange = {
+type EmployerRoleRange = {
   title: string;
   range: string;
   reports: string;
@@ -656,7 +656,7 @@ export function matchEmployerRole(
 
 /* ---------- Occupation (ONS) view ---------- */
 
-export type PulseHeadline = {
+type PulseHeadline = {
   soc: string;
   title: string;
   pay: string;
@@ -667,7 +667,7 @@ export type PulseHeadline = {
   fellBack: boolean;
 };
 
-export type PulseRole = {
+type PulseRole = {
   soc: string;
   title: string;
   pay: string;
@@ -679,7 +679,7 @@ export type PulseRole = {
   employer: EmployerRoleRange | null;
 };
 
-export type EmployerPulseModel = {
+type EmployerPulseModel = {
   status: "ready" | "unavailable";
   note: string | null;
   tab: PulseTab;
@@ -691,7 +691,7 @@ export type EmployerPulseModel = {
   footerLinks: SourceLink[];
 };
 
-export function metricValue(metric?: Metric): number | null {
+function metricValue(metric?: Metric): number | null {
   return !metric ||
     metric.status === "pending" ||
     metric.flags?.includes("suppressed")
@@ -699,7 +699,7 @@ export function metricValue(metric?: Metric): number | null {
     : metric.value;
 }
 
-export function isRelativeTrend(metric?: Metric): boolean {
+function isRelativeTrend(metric?: Metric): boolean {
   return Object.prototype.hasOwnProperty.call(
     metric?.extra ?? {},
     "typical_occupation_trend",

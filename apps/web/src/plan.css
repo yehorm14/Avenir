@@ -272,30 +272,18 @@ a.push {
 .plan-three p + p {
   margin-top: 10px;
 }
-.plan-three .metric-detail {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-.plan-three .metric-detail :is(span, small, p) {
-  display: block;
-  margin: 8px 0 0;
-  font-size: 16px;
+.plan-three .metric-detail > span {
   line-height: 1.45;
 }
-.plan-three .metric-detail > span {
-  margin: 0;
-  font-size: 17px;
-}
 .plan-three .metric-detail > b {
-  display: block;
-  margin-top: 6px;
+  margin: 6px 0 12px;
   font-size: clamp(24px, 2.2vw, 32px);
-  font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
+}
+.plan-three .metric-detail > .src {
+  margin-top: 8px;
+  font-size: 16px;
 }
 .plan-three dl {
   margin: 14px 0 0;

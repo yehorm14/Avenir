@@ -10,27 +10,27 @@ import type {
   EvidencePackSource,
 } from "./types";
 
-export type HedgeView = {
+type HedgeView = {
   soc: string;
   title: string;
   pay: string | null;
   trend: string | null;
   evidence: string | null;
 };
-export type CrisisView = {
+type CrisisView = {
   name: string;
   period: string;
   result: string;
   placeboPassed: boolean | null;
   excluded: boolean;
 };
-export type HistoryRow = {
+type HistoryRow = {
   year: number;
   payReal: string;
   payNominal: string;
   jobs: string;
 };
-export type SourceView = {
+type SourceView = {
   key: string;
   name: string;
   url: string | null;
@@ -82,12 +82,12 @@ const record = (value: unknown): Record<string, unknown> | null =>
     ? (value as Record<string, unknown>)
     : null;
 
-export function gbp(value: unknown): string {
+function gbp(value: unknown): string {
   return typeof value === "number" && Number.isFinite(value)
     ? `£${Math.round(value).toLocaleString("en-GB")}`
     : "Not available";
 }
-export function jobsFromThousands(value: unknown): string {
+function jobsFromThousands(value: unknown): string {
   return typeof value === "number" && Number.isFinite(value)
     ? Math.round(value * 1000).toLocaleString("en-GB")
     : "Not available";
@@ -156,25 +156,6 @@ function sourceView(raw: EvidencePackSource, index: number): SourceView | null {
 export function provenanceLine(parts: (string | null | undefined)[]): string {
   const kept = parts.map((part) => text(part)).filter(Boolean);
   return kept.length ? kept.join(" · ") : "Source not supplied";
-}
-
-/** Sources whose key or name mentions one of the hints, or every source when none match. */
-export function sourcesFor(view: EvidencePackView, hints: string[]) {
-  const matched = view.sources.filter((source) =>
-    hints.some(
-      (hint) =>
-        source.key.toLowerCase().includes(hint) ||
-        source.name.toLowerCase().includes(hint),
-    ),
-  );
-  return matched.length ? matched : view.sources;
-}
-
-export function sourceLine(sources: SourceView[]): string {
-  if (!sources.length) return "Source not supplied";
-  return sources
-    .map((source) => provenanceLine([source.name, source.asOf]))
-    .join(" · ");
 }
 
 export function normaliseEvidencePack(raw: unknown): EvidencePackView | null {

@@ -1,7 +1,7 @@
 import type { Career, Metric, Preferences } from "./types";
 import type { CareerContent, CareerOpportunity } from "./content";
 
-export type PlanDocumentInput = {
+type PlanDocumentInput = {
   careers: Career[];
   preferences: Preferences;
   content: Record<string, CareerContent>;

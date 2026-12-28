@@ -4,8 +4,6 @@ import { loadSource } from './load-source.mjs';
 const {
   normaliseEvidencePack,
   fetchEvidencePack,
-  sourcesFor,
-  sourceLine,
   provenanceLine,
   EXCLUDED_CRISIS_LABEL,
   BACKTEST_RULE_LINE,
@@ -79,10 +77,6 @@ test('every section of the panel is built from the fixture, with numbers only fr
   // Every headline number carries source · year · status.
   assert.deepEqual(view.metricLines[0], { label: 'Median pay', display: '£52,000', provenance: 'ONS ASHE · 2024 · observed' });
   assert.equal(provenanceLine([null, '', undefined]), 'Source not supplied');
-  // Section source lines pick the matching sources, falling back to all of them.
-  assert.deepEqual(sourcesFor(view, ['affinity']).map(s => s.key), ['ml_fit_affinity']);
-  assert.equal(sourcesFor(view, ['nothing-matches']).length, 3);
-  assert.equal(sourceLine(sourcesFor(view, ['ashe'])), 'ONS ASHE Table 14 · 2024');
 });
 
 test('missing or malformed fields degrade to empty sections instead of invented numbers', () => {
