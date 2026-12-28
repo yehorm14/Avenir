@@ -30,7 +30,8 @@ import {
   stashForExample,
 } from "./exampleProfile";
 import Guides from "./Guides";
-import Landing from "./Landing";
+import WaysIn from "./WaysIn";
+import Compare from "./Compare";
 import Jobs from "./Jobs";
 import Discovery, { type DiscoveryResult } from "./Discovery";
 import SubjectPage from "./SubjectPage";
@@ -95,7 +96,7 @@ export default function App() {
     if (!isExampleProfile(prefsRef.current)) return null;
     const own = stashRef.current ?? structuredClone(initial);
     writeStash(null);
-    return own;
+    return { ...own, compare: prefsRef.current.compare };
   };
   // A pending example request is cancelled once the visitor navigates elsewhere.
   const amiraRequest = useRef<AbortController | null>(null);
@@ -282,7 +283,7 @@ export default function App() {
         { mode: "known", answers: amiraAnswers },
         controller.signal,
       );
-      // The visitor left the landing page while the sample was loading: keep their plan.
+      // The visitor left the home page while the sample was loading: keep their plan.
       if (controller.signal.aborted || amiraRequest.current !== controller)
         return;
       amiraRequest.current = null;
@@ -292,8 +293,9 @@ export default function App() {
       ].filter((soc): soc is string => !!soc);
       // Keep the visitor's own plan aside and build the sample from a clean state.
       writeStash(stashForExample(prefsRef.current, stashRef.current));
+      const clean = { ...initial, compare: prefsRef.current.compare };
       setPrefs(
-        examplePreferences(initial, {
+        examplePreferences(clean, {
           weights: result.weights,
           selected: socs,
           discovery: {
@@ -346,12 +348,14 @@ export default function App() {
   // Leaving the example restores the visitor's own plan, or starts fresh if there was none.
   const leaveExample = () => {
     const stash = stashRef.current;
+    const { compare } = prefs;
     if (!stash) {
       resetPlan();
+      update({ compare });
       return;
     }
     writeStash(null);
-    setPrefs(stash);
+    setPrefs({ ...stash, compare });
     setMatches([]);
     go("overview");
     setToast("Your own plan is back.");
@@ -463,27 +467,23 @@ export default function App() {
               />
             )}
             {page === "discover" && (
-              <Landing
+              <Compare
                 careers={careers}
-                onChoose={start}
-                onAmira={startAmira}
-                amiraBusy={amiraBusy}
-                amiraError={amiraError}
-                onJobs={() => go("jobs")}
-                onPlan={() => go("overview")}
-                nation={prefs.nation}
-                location={prefs.location}
-                onNation={(nation) => update({ nation })}
-                onLocation={(location) => update({ location })}
-                onDashboard={(area, view) =>
-                  go(area === "cs" ? "computer-science" : "finance", view)
-                }
-                resume={
-                  primary
-                    ? { title: primary.title, onResume: () => go("overview") }
-                    : undefined
-                }
-              />
+                pair={prefs.compare ?? examplePair}
+                onPair={(compare) => update({ compare })}
+                onPlan={(career) => useCareer(career, "overview")}
+              >
+                <WaysIn
+                  savedPlan={primary?.title}
+                  onConversation={start}
+                  onAmira={startAmira}
+                  amiraBusy={amiraBusy}
+                  amiraError={amiraError}
+                  nation={prefs.nation}
+                  location={prefs.location}
+                  onPlace={update}
+                />
+              </Compare>
             )}
             {(page === "computer-science" || page === "finance") && (
               <SubjectPage

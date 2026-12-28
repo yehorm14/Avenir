@@ -45,7 +45,8 @@ The font is Schibsted Grotesk (OFL), served by the app itself from `@fontsource-
 | `.num`, `.cap`, `.src`, `.intro` | Large figure, its caption, a source line, a lead paragraph |
 | `.all` | A list of jobs with thin rules |
 | `.beside`, `.read`, `.rest`, `.two` | Words next to the floor, the words, full-width sections below, two columns |
-| `Finder` | Search box over the 412 jobs |
+| `Finder` | Search box over the 412 jobs. The list opens to the side with room, up or down |
+| `PayHistory` | Pay after inflation for one or two jobs, with its source, cautions and a table. Get the records with `useCareerDetails` |
 | `Source` with `question.source(jobs)` (in `stage`) | Source, year, status and meaning of the figures shown for one or two jobs. The only way new pages show a source |
 | `jobFigures` | The figures of one job as a `StageJob`. `jobsYear` is set when only an older head count is published; show it next to the number, as `question.caption(job)` does |
 | `Notice` | A page with nothing to show yet, or an error |
