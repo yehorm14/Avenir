@@ -55,6 +55,7 @@ test("menu links work from the keyboard, move focus to the page and work with Ba
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("banner")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: "Skip to content" }),
@@ -80,7 +81,9 @@ test("the menu link of the open page goes back to the top", async ({
   page,
 }) => {
   await page.goto("/#/jobs");
-  await expect(page.getByText("412 occupations")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "All 412 jobs" }),
+  ).toBeVisible();
   for (const act of ["click", "Enter"]) {
     await page.evaluate(() => window.scrollTo(0, 1500));
     const link = page
@@ -124,7 +127,9 @@ test("the jobs list says when it cannot load and tries again", async ({
   await page.route("**/api/catalogue", (route) => route.abort(), { times: 1 });
   await page.goto("/#/jobs");
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("412 occupations")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "All 412 jobs" }),
+  ).toBeVisible();
 });
 
 test.describe("job finder", () => {

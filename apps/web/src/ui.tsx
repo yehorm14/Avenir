@@ -76,7 +76,7 @@ export function NeedChoices({ go }: { go: (p: Page) => void }) {
   return (
     <Notice
       title="No plan yet"
-      text="Open a subject, then press “Build my plan” on a job."
+      text="Open a subject, choose a job and press “Plan this career”."
     >
       <button className="act" onClick={() => go("computer-science")}>
         Computer Science

@@ -55,8 +55,7 @@ export const EXCLUDED_CRISIS_LABEL = "Failed placebo check: excluded";
 export const BACKTEST_RULE_LINE =
   "Simple rules evaluated later, not a personalised forecast.";
 export const FIT_TAGS_LINE = "from the supplied affinity model (20 roles)";
-export const HEDGE_INTRO =
-  "Careers that held up when this one dipped, in the historical data";
+export const HEDGE_INTRO = "Careers that share skills with this one";
 
 const text = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
@@ -108,7 +107,7 @@ function hedgeView(raw: EvidencePackHedge, index: number): HedgeView | null {
     trend:
       text(raw.trend_display) ??
       (shown((raw as Record<string, unknown>).trend)
-        ? `${shown((raw as Record<string, unknown>).trend)} a year vs typical`
+        ? `${shown((raw as Record<string, unknown>).trend)} a year`
         : null),
     evidence: text((raw as Record<string, unknown>).why) ?? text(raw.evidence),
   };

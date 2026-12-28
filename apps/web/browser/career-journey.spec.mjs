@@ -45,10 +45,14 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
   await expect(compare).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("button", { name: "Compare careers" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Evidence", exact: true }).click();
-  await page.getByRole("button", { name: "Build my plan" }).first().click();
+    page.getByRole("heading", { name: "What matters more to you?" }),
+  ).toBeInViewport();
+  await page
+    .getByRole("list")
+    .getByRole("link", { name: "Software developer" })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Plan this career" }).click();
   await page.goto("/#/discover");
 
   const resume = page.getByRole("button", { name: /Review my plan/ });
@@ -141,7 +145,7 @@ test("missing role data keeps the market available at 320 px", async ({
   );
   await hero.getByRole("button", { name: "Analyse the job market" }).click();
   await expect(
-    page.getByRole("heading", { name: "Jobs", exact: true }).first(),
+    page.getByRole("heading", { name: "All 412 jobs" }),
   ).toBeVisible();
 });
 
@@ -234,7 +238,7 @@ for (const [name, leave] of [
     async (page) => {
       await page.goto("/#/jobs/2134");
       await page
-        .getByRole("button", { name: /Explore career/ })
+        .getByRole("button", { name: /Explore this career/ })
         .first()
         .click();
     },

@@ -3,19 +3,26 @@ import { money } from "./Charts";
 import { findJobs, jobFigures } from "./jobFigures";
 import type { CareerSummary } from "./types";
 
-/** A search box over the catalogue: type or use the arrow keys, Enter picks, Escape closes. */
+/** A search box over the catalogue: type or use the arrow keys, Enter picks, Escape closes.
+ *  A page that filters by the same words passes `text` and `onText`. */
 export default function Finder({
   label,
   jobs,
   onPick,
+  text: given,
+  onText,
 }: {
   label: string;
   jobs: CareerSummary[];
   onPick: (soc: string) => void;
+  text?: string;
+  onText?: (text: string) => void;
 }) {
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
-  const [text, setText] = useState("");
+  const [typed, setTyped] = useState("");
+  const text = given ?? typed;
+  const setText = onText ?? setTyped;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const found = open ? findJobs(jobs, text) : [];

@@ -33,14 +33,12 @@ import Guides from "./Guides";
 import Landing from "./Landing";
 import Jobs from "./Jobs";
 import Discovery, { type DiscoveryResult } from "./Discovery";
-import CareerDashboard from "./CareerDashboard";
+import SubjectPage from "./SubjectPage";
+import { examplePair } from "./comparePair";
 import EmployerPulse from "./EmployerPulse";
 
 // Old pages that are laid out for a padded page. A rebuilt page sets its own edges and leaves this list.
 const paddedPages: Page[] = [
-  "computer-science",
-  "finance",
-  "jobs",
   "matches",
   "overview",
   "path",
@@ -464,9 +462,6 @@ export default function App() {
                 restoresPlan={hasStash}
               />
             )}
-            {["jobs", "computer-science", "finance"].includes(page) && (
-              <JobsTabs page={page} />
-            )}
             {page === "discover" && (
               <Landing
                 careers={careers}
@@ -491,26 +486,15 @@ export default function App() {
               />
             )}
             {(page === "computer-science" || page === "finance") && (
-              <CareerDashboard
+              <SubjectPage
                 key={page}
-                area={page === "computer-science" ? "cs" : "finance"}
+                subject={page}
+                view={detail}
                 careers={careers}
-                sourceRegistry={
-                  data.sources as Record<
-                    string,
-                    { name?: string; url?: string }
-                  >
-                }
-                onPlan={(career, weights) => useCareer(career, "path", weights)}
-                onGuide={(career) => go("guides", career.soc)}
-                saved={prefs.saved}
-                onToggleSave={(id) =>
-                  setPrefs((current) => ({
-                    ...current,
-                    saved: current.saved.includes(id)
-                      ? current.saved.filter((savedId) => savedId !== id)
-                      : [...current.saved, id],
-                  }))
+                tags={prefs.discovery?.tags ?? tagsFromAnswers(prefs.answers)}
+                nation={prefs.nation}
+                onPlan={(career, weights) =>
+                  useCareer(career, "overview", weights)
                 }
               />
             )}
@@ -539,7 +523,21 @@ export default function App() {
               <QuizPage prefs={prefs} update={update} finish={finish} />
             )}
             {page === "jobs" && (
-              <Jobs careers={careers} onExplore={exploreCareer} />
+              <Jobs
+                soc={detail}
+                pair={prefs.compare ?? examplePair}
+                onPair={(compare) => update({ compare })}
+                onPlan={(career) => useCareer(career, "overview")}
+                onExplore={exploreCareer}
+                saved={prefs.saved}
+                onToggleSave={(id) =>
+                  update({
+                    saved: prefs.saved.includes(id)
+                      ? prefs.saved.filter((savedId) => savedId !== id)
+                      : [...prefs.saved, id],
+                  })
+                }
+              />
             )}
             {page === "matches" &&
               (prefs.completed ? (
@@ -658,27 +656,5 @@ export default function App() {
         />
       )}
     </>
-  );
-}
-
-function JobsTabs({ page }: { page: Page }) {
-  return (
-    <nav className="sub-nav" aria-label="Jobs sections">
-      {(
-        [
-          ["jobs", "All jobs"],
-          ["computer-science", "Computer Science"],
-          ["finance", "Finance"],
-        ] as const
-      ).map(([id, label]) => (
-        <a
-          key={id}
-          href={address(id)}
-          aria-current={page === id ? "page" : undefined}
-        >
-          {label}
-        </a>
-      ))}
-    </nav>
   );
 }

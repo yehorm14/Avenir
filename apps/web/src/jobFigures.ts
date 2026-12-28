@@ -26,22 +26,28 @@ export function jobFigures(job: CareerSummary): StageJob {
   };
 }
 
-/** Jobs whose title holds every word (or whose code starts with it), guided jobs first. */
+/** Jobs that hold every word in their title or sector, or whose code starts with it. Guided jobs
+ *  come first, and a word in the title counts before a word in the sector. */
 export function findJobs(jobs: CareerSummary[], text: string): CareerSummary[] {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return jobs.filter((job) => job.match_supported);
-  const place = (job: CareerSummary) =>
-    job.title.toLowerCase().indexOf(words[0]);
+  const place = (job: CareerSummary) => {
+    const at = job.title.toLowerCase().indexOf(words[0]);
+    return at < 0 ? Infinity : at;
+  };
+  const inTitle = (job: CareerSummary) => Number.isFinite(place(job));
   return jobs
     .filter((job) =>
       words.every(
         (word) =>
-          job.title.toLowerCase().includes(word) || job.soc.startsWith(word),
+          `${job.title} ${job.sector}`.toLowerCase().includes(word) ||
+          job.soc.startsWith(word),
       ),
     )
     .sort(
       (a, b) =>
+        Number(inTitle(b)) - Number(inTitle(a)) ||
         Number(b.match_supported) - Number(a.match_supported) ||
-        place(a) - place(b),
+        (inTitle(a) ? place(a) - place(b) : 0),
     );
 }

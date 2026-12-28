@@ -52,7 +52,7 @@ test('every section of the panel is built from the fixture, with numbers only fr
   assert.equal(view.hedges.length, 3);
   assert.deepEqual(view.hedges[0], { soc: '2133', title: 'IT business analysts', pay: '£49,000', trend: '+1.2% / year', evidence: 'Jobs rose while this role dipped in 2020.' });
   assert.ok(!view.hedges.some(h => h.title === 'Fourth hedge'));
-  assert.ok(HEDGE_INTRO.includes('historical data'));
+  assert.ok(HEDGE_INTRO.includes('share skills'));
   // Backtest summary and the fixed rule line.
   assert.equal(view.backtest.summary, 'The pay rule ranked this role in the top tier in 3 of 5 years.');
   assert.equal(BACKTEST_RULE_LINE, 'Simple rules evaluated later, not a personalised forecast.');
