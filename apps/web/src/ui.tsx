@@ -1,4 +1,4 @@
-import type { Career, Page } from "./types";
+import type { Career } from "./types";
 import { Icon, careerIcon } from "./icons";
 
 export function CareerMark({
@@ -28,7 +28,6 @@ export function External({
   return (
     <a className={className} href={href} target="_blank" rel="noreferrer">
       {children}
-      <Icon name="external" size={14} />
     </a>
   );
 }
@@ -70,20 +69,5 @@ export function Notice({
       <p className="intro">{text}</p>
       <div className="acts">{children}</div>
     </section>
-  );
-}
-export function NeedChoices({ go }: { go: (p: Page) => void }) {
-  return (
-    <Notice
-      title="No plan yet"
-      text="Open a subject, then press “Build my plan” on a job."
-    >
-      <button className="act" onClick={() => go("computer-science")}>
-        Computer Science
-      </button>
-      <button className="act quiet" onClick={() => go("finance")}>
-        Finance
-      </button>
-    </Notice>
   );
 }

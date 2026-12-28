@@ -14,11 +14,11 @@ import { questions, tagsFromAnswers } from "./quiz";
 import { allOpportunities, getCareerContent } from "./content";
 import { buildPlanDocument, resolvePlanRoute } from "./planDocument";
 import { directPlanSocs } from "./careerValue";
-import { NeedChoices, Notice } from "./ui";
+import { Notice } from "./ui";
 import CareerDetail from "./CareerDetail";
 import Evidence from "./Evidence";
 import Matches from "./Matches";
-import MyPlan from "./MyPlan";
+import MyPlan, { NoPlan } from "./MyPlan";
 import Opportunities from "./Opportunities";
 import Pathway from "./Pathway";
 import QuizPage from "./QuizPage";
@@ -42,11 +42,7 @@ const paddedPages: Page[] = [
   "finance",
   "jobs",
   "matches",
-  "overview",
-  "path",
-  "opportunities",
   "guides",
-  "evidence",
   "blackrock",
 ];
 // Changes that start the visitor's own discovery or quiz, which ends the example profile.
@@ -379,9 +375,10 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setToast("Plan downloaded. Open it in a browser to share or print.");
   };
+  const noPlan = <NoPlan completed={prefs.completed} onTalk={() => start()} />;
   const empty = (
     <Notice
-      title={page === "matches" ? "No matches yet" : "No plan yet"}
+      title="No matches yet"
       text="Answer a few questions and Avenir finds jobs worth exploring."
     >
       <button className="act" onClick={() => start()}>
@@ -442,6 +439,14 @@ export default function App() {
               ))}
           </nav>
         )}
+        {primary && isExampleProfile(prefs) && planPages.includes(page) && (
+          <GuidedExample
+            page={page}
+            go={go}
+            onLeave={leaveExample}
+            restoresPlan={hasStash}
+          />
+        )}
         {loadError ? (
           <div className="padded" role="alert">
             <Notice title="The figures did not load" text={loadError}>
@@ -456,14 +461,6 @@ export default function App() {
           </p>
         ) : (
           <div className={paddedPages.includes(page) ? "padded" : undefined}>
-            {primary && isExampleProfile(prefs) && planPages.includes(page) && (
-              <GuidedExample
-                page={page}
-                go={go}
-                onLeave={leaveExample}
-                restoresPlan={hasStash}
-              />
-            )}
             {["jobs", "computer-science", "finance"].includes(page) && (
               <JobsTabs page={page} />
             )}
@@ -564,14 +561,11 @@ export default function App() {
                   careers={selected}
                   prefs={prefs}
                   update={update}
-                  go={go}
                   onExport={exportPlan}
                   onReset={resetPlan}
                 />
-              ) : prefs.completed ? (
-                <NeedChoices go={go} />
               ) : (
-                empty
+                noPlan
               ))}
             {page === "path" &&
               (primary ? (
@@ -593,11 +587,9 @@ export default function App() {
                     })
                   }
                   onExport={exportPlan}
-                  onOpportunities={() => go("opportunities")}
-                  onGuide={() => go("guides", primary.soc)}
                 />
               ) : (
-                <NeedChoices go={go} />
+                noPlan
               ))}
             {page === "opportunities" &&
               (primary ? (
@@ -608,7 +600,7 @@ export default function App() {
                   notify={setToast}
                 />
               ) : (
-                <NeedChoices go={go} />
+                noPlan
               ))}
             {page === "guides" && careers.length > 0 && (
               <Guides

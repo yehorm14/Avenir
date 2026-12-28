@@ -1,0 +1,435 @@
+/* My plan, the pathway, opportunities, the evidence and the example banner. */
+
+/* Choices in one line. The chosen one is underlined, like the page in the menu. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 2vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.choices button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choices button:hover,
+.choices button:is([aria-pressed="true"], [aria-current]) {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+.choices button:is([aria-pressed="true"], [aria-current]) {
+  font-weight: 700;
+}
+
+.guided-example {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin: 12px var(--edge) 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--ink);
+  font-size: 17px;
+}
+.guided-example p {
+  max-width: 60em;
+}
+.guided-example .act {
+  flex: none;
+}
+
+/* My plan: the steps beside the crowd. */
+.plan-top .plan-steps {
+  margin-top: 48px;
+}
+.plan-steps h2,
+.plan-rest .two h2 {
+  font-size: clamp(24px, 2.4vw, 36px);
+}
+.plan-interest,
+.plan-count {
+  margin-top: 12px;
+}
+.stage-floor.plan-floor {
+  position: sticky;
+  top: var(--head);
+  height: calc(100svh - var(--head) - 56px);
+  min-height: 420px;
+  padding: 28px var(--edge) 28px 24px;
+}
+.plan-rest > section:not(:first-child) {
+  padding-top: 0;
+}
+.plan-rest .two h2 {
+  margin-bottom: 16px;
+}
+.plan-rest .two ul:not(.plan-rows),
+.plan-page ul:not(.plan-rows, .plan-related) {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.plan-rest .two li + li {
+  margin-top: 12px;
+}
+.two .src,
+.two a.push {
+  margin-top: 12px;
+}
+a.push {
+  display: inline-flex;
+  align-items: center;
+}
+.plan-pair .cap + .src {
+  margin-top: 10px;
+}
+.plan-pair + .src {
+  margin-top: 28px;
+}
+.plan-rest textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+}
+.plan-words {
+  max-width: 44em;
+}
+.plan-confirm {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+}
+.plan-confirm .acts {
+  margin-top: 16px;
+}
+
+/* Rows with a thin rule: links on the left, one button on the right. */
+.plan-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  min-height: 60px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.plan-rest .two .plan-rows li + li {
+  margin-top: 0;
+}
+.plan-rows h2 {
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.plan-rows li:has(h2) {
+  padding: 24px 0 14px;
+}
+.plan-rows h2 + .src {
+  margin: 6px 0 8px;
+}
+.plan-rows a {
+  font-weight: 700;
+}
+.plan-rows > li > a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: 44px;
+}
+.plan-rows :is(.act, .push) {
+  flex: none;
+}
+
+/* The pathway, opportunities and evidence pages. */
+.plan-page {
+  padding: 28px var(--edge) 60px;
+}
+.plan-page > section {
+  margin-top: clamp(44px, 5vw, 80px);
+}
+.plan-page > .plan-tabs + section {
+  margin-top: 36px;
+}
+.plan-page > section > h2,
+.plan-route > div > h2 {
+  margin-bottom: 20px;
+  font-size: clamp(28px, 3vw, 46px);
+}
+.plan-page h3 {
+  font-size: clamp(20px, 1.7vw, 25px);
+  line-height: 1.15;
+}
+.plan-page h3 + :is(p, ul, ul:not(.plan-rows)) {
+  margin-top: 10px;
+}
+.plan-page details {
+  border-bottom: 1px solid var(--rule);
+}
+.plan-page section > .src + details {
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.plan-page details > :not(summary) {
+  max-width: 44em;
+}
+.plan-page details > .table-scroll {
+  max-width: none;
+}
+.plan-page details > :last-child {
+  margin-bottom: 20px;
+}
+.plan-page details > * + :not(summary, h3 + *) {
+  margin-top: 14px;
+}
+.plan-page details li + li {
+  margin-top: 8px;
+}
+.plan-page > .intro + .src {
+  margin-top: 14px;
+}
+.plan-page > section > .plan-words + *,
+.plan-page > section > .history + * {
+  margin-top: 24px;
+}
+.plan-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 28px 60px;
+  align-items: start;
+}
+.plan-head .src {
+  margin-top: 10px;
+}
+.plan-tabs {
+  margin-top: 40px;
+  padding: 6px 0;
+  border-block: 1px solid var(--rule);
+}
+.plan-route {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 44px 60px;
+}
+.plan-route .choices {
+  margin-top: 20px;
+}
+.plan-route aside {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+.plan-route aside li + li {
+  margin-top: 8px;
+}
+.plan-route .plan-related {
+  padding: 0;
+  list-style: none;
+}
+.plan-related a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.plan-note {
+  margin-top: 12px;
+}
+.plan-note a,
+.plan-block a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  font-weight: 700;
+}
+.plan-block {
+  max-width: 44em;
+  margin-top: 40px;
+}
+.plan-years {
+  margin: 20px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.plan-years ul {
+  list-style: disc;
+}
+.plan-years > li {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+}
+.plan-route > div > .src + details {
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.plan-message {
+  white-space: pre-line;
+}
+.plan-lists {
+  margin-top: 36px;
+}
+.plan-page .plan-lists p + ul {
+  margin-top: 12px;
+}
+.plan-lists li + li {
+  margin-top: 8px;
+}
+.plan-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(24px, 4vw, 60px);
+  margin: 24px 0 20px;
+}
+.plan-page section > .plan-three + .history {
+  margin-top: 60px;
+}
+.plan-three p + p {
+  margin-top: 10px;
+}
+.plan-three .metric-detail {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.plan-three .metric-detail :is(span, small, p) {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.plan-three .metric-detail > span {
+  margin: 0;
+  font-size: 17px;
+}
+.plan-three .metric-detail > b {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.plan-three dl {
+  margin: 14px 0 0;
+}
+.plan-three dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+.plan-three dd {
+  display: contents;
+}
+.plan-three dd .src {
+  grid-column: 1 / -1;
+}
+.plan-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin: 32px 0 20px;
+}
+.plan-filters select,
+.plan-window {
+  max-width: 100%;
+}
+.plan-tick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.plan-none {
+  margin-top: 40px;
+}
+.plan-none p {
+  margin-top: 12px;
+}
+
+@media (min-width: 1001px) {
+  /* The groups' tables start on one line, however long the names above them are. */
+  .plan-three:has(dl) {
+    row-gap: 0;
+  }
+  .plan-three:has(dl) > div {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+  }
+}
+@media (max-width: 1000px) {
+  .plan-head,
+  .plan-route,
+  .plan-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .guided-example {
+    display: block;
+  }
+  .guided-example .act {
+    margin-top: 12px;
+  }
+  /* The crowd stands between the name and the steps. */
+  .plan-top .read {
+    display: contents;
+  }
+  .plan-top .read > * {
+    margin-inline: var(--edge);
+  }
+  .plan-top h1 {
+    margin-top: 16px;
+  }
+  .plan-top :is(.plan-steps, .acts) {
+    order: 2;
+    margin-top: 28px;
+  }
+  .stage-floor.plan-floor {
+    position: relative;
+    top: 0;
+    order: 1;
+    height: 360px;
+    min-height: 0;
+    padding: 12px var(--edge) 20px;
+  }
+  .plan-rest .two:not(.plan-pair),
+  .plan-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-rest .two .num {
+    font-size: 32px;
+  }
+}
+@media (max-width: 480px) {
+  .plan-years > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-page .plan-rows li:has(.act) {
+    display: block;
+  }
+  .plan-page .plan-rows .act {
+    margin-top: 12px;
+  }
+}
