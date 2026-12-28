@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { Career, CareerSummary, Metric } from "./types";
+import type { Career, Metric } from "./types";
 import { api } from "./store";
+import { useCatalogue } from "./useCatalogue";
 import { money, SalaryChart } from "./Charts";
 import {
   careerEvidence,
@@ -116,9 +117,7 @@ export default function Jobs({
 }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("demand");
-  const [catalogue, setCatalogue] = useState<CareerSummary[] | null>(null);
-  const [catalogueError, setCatalogueError] = useState("");
-  const [catalogueAttempt, setCatalogueAttempt] = useState(0);
+  const { jobs: catalogue, error: catalogueError, retry } = useCatalogue();
   const [selectedSoc, setSelectedSoc] = useState<string | null>(
     selectedCareerFromHash,
   );
@@ -137,16 +136,6 @@ export default function Jobs({
     window.addEventListener("hashchange", followHistory);
     return () => window.removeEventListener("hashchange", followHistory);
   }, [selectedSoc]);
-  useEffect(() => {
-    const controller = new AbortController();
-    setCatalogueError("");
-    api<CareerSummary[]>("catalogue", undefined, controller.signal)
-      .then(setCatalogue)
-      .catch((error: Error) => {
-        if (!controller.signal.aborted) setCatalogueError(error.message);
-      });
-    return () => controller.abort();
-  }, [catalogueAttempt]);
   useEffect(() => {
     if (!selectedSoc) return;
     const controller = new AbortController();
@@ -254,10 +243,7 @@ export default function Jobs({
       {catalogueError ? (
         <div className="jobs-message" role="alert">
           <p>{catalogueError}</p>
-          <button
-            className="button secondary"
-            onClick={() => setCatalogueAttempt((attempt) => attempt + 1)}
-          >
+          <button className="button secondary" onClick={retry}>
             Try again
           </button>
         </div>

@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import type { Bootstrap, Career, Page, Preferences, Weights } from "./types";
+import {
+  address,
+  menu,
+  pageNames,
+  planPages,
+  readRoute,
+  type Route,
+} from "./routes";
 import { api, initial, usePreferences } from "./store";
 import { loadStash, saveStash } from "./planStash";
 import { questions, tagsFromAnswers } from "./quiz";
-import { Icon } from "./icons";
 import { allOpportunities, getCareerContent } from "./content";
 import { buildPlanDocument, resolvePlanRoute } from "./planDocument";
 import { directPlanSocs } from "./careerValue";
-import { NeedChoices } from "./ui";
+import { NeedChoices, Notice } from "./ui";
 import CareerDetail from "./CareerDetail";
 import Evidence from "./Evidence";
 import Matches from "./Matches";
@@ -27,35 +34,21 @@ import Landing from "./Landing";
 import Jobs from "./Jobs";
 import Discovery, { type DiscoveryResult } from "./Discovery";
 import CareerDashboard from "./CareerDashboard";
+import EmployerPulse from "./EmployerPulse";
 
-const pageNames: Record<Page, string> = {
-  discover: "Discover",
-  "computer-science": "Computer Science",
-  finance: "Finance",
-  conversation: "Your conversation",
-  quiz: "Quiz",
-  jobs: "Jobs",
-  matches: "Your matches",
-  overview: "My plan",
-  path: "Your pathway",
-  opportunities: "Opportunities",
-  guides: "Chatbot",
-  evidence: "The evidence",
-};
-const nav: { id: Page; icon: string }[] = [
-  { id: "overview", icon: "home" },
-  { id: "matches", icon: "compass" },
-  { id: "path", icon: "path" },
-  { id: "opportunities", icon: "calendar" },
+// Old pages that are laid out for a padded page. A rebuilt page sets its own edges and leaves this list.
+const paddedPages: Page[] = [
+  "computer-science",
+  "finance",
+  "jobs",
+  "matches",
+  "overview",
+  "path",
+  "opportunities",
+  "guides",
+  "evidence",
+  "blackrock",
 ];
-// Pages shown under the Jobs tab: the full directory and the two subject dashboards.
-const jobsSection: Page[] = ["jobs", "computer-science", "finance"];
-const route = (): Page => {
-  const p = window.location.hash.replace("#/", "").split("/")[0];
-  return Object.prototype.hasOwnProperty.call(pageNames, p)
-    ? (p as Page)
-    : "discover";
-};
 // Changes that start the visitor's own discovery or quiz, which ends the example profile.
 const ownDiscoveryKeys: (keyof Preferences)[] = [
   "discovery",
@@ -66,10 +59,12 @@ const ownDiscoveryKeys: (keyof Preferences)[] = [
 
 export default function App() {
   const [prefs, setPrefs] = usePreferences();
-  const [page, setPage] = useState<Page>(route);
-  const [guideSoc, setGuideSoc] = useState<string | null>(
-    () => window.location.hash.split("/")[2] ?? null,
+  const [route, setRoute] = useState<Route>(() =>
+    readRoute(window.location.hash),
   );
+  const { page, detail } = route;
+  const pageRef = useRef(page);
+  pageRef.current = page;
   const [data, setData] = useState<Bootstrap | null>(null);
   const [loadError, setLoadError] = useState("");
   const [reload, setReload] = useState(0);
@@ -108,25 +103,27 @@ export default function App() {
   const amiraRequest = useRef<AbortController | null>(null);
   const [inspect, setInspect] = useState<Career | null>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const focusMain = () =>
+    setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 0);
   const go = (p: Page, detail?: string) => {
     amiraRequest.current?.abort();
     amiraRequest.current = null;
-    setPage(p);
-    setGuideSoc(p === "guides" ? (detail ?? null) : null);
-    window.location.hash = `/${p}${detail ? `/${detail}` : ""}`;
+    setRoute({ page: p, detail: detail ?? null });
+    window.location.hash = address(p, detail);
     window.scrollTo(0, 0);
-    setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 0);
+    focusMain();
   };
   useEffect(() => {
-    const fn = () => {
+    const followAddress = () => {
       amiraRequest.current?.abort();
       amiraRequest.current = null;
-      setPage(route());
-      setGuideSoc(window.location.hash.split("/")[2] ?? null);
+      const next = readRoute(window.location.hash);
+      if (next.page !== pageRef.current) focusMain();
+      setRoute(next);
       window.scrollTo(0, 0);
     };
-    window.addEventListener("hashchange", fn);
-    return () => window.removeEventListener("hashchange", fn);
+    window.addEventListener("hashchange", followAddress);
+    return () => window.removeEventListener("hashchange", followAddress);
   }, []);
   useEffect(() => {
     const controller = new AbortController();
@@ -207,7 +204,7 @@ export default function App() {
     )
     .filter((c): c is Career => !!c);
   const primary = selected[0];
-  const guideCareer = careers.find((career) => career.soc === guideSoc);
+  const guideCareer = careers.find((career) => career.soc === detail);
   const choose = (c: Career) => {
     if (prefs.selected.includes(c.soc)) {
       update({ selected: prefs.selected.filter((id) => id !== c.soc) });
@@ -320,7 +317,6 @@ export default function App() {
       setAmiraBusy(false);
     }
   };
-  const showShell = !["discover", "quiz", "conversation"].includes(page);
   const useCareer = (career: Career, destination: Page, weights?: Weights) => {
     // Subject exploration does not imply a completed quiz or a personal match.
     const own = takeOwnPlan();
@@ -377,113 +373,93 @@ export default function App() {
     setToast("Plan downloaded. Open it in a browser to share or print.");
   };
   const empty = (
-    <div className="empty-state">
-      <span className="empty-icon">
-        <Icon name="compass" size={38} />
-      </span>
-      <h2>A little discovery comes first.</h2>
-      <p>
-        Tell us what draws you in. We'll help you find careers worth exploring.
-      </p>
-      <button className="button primary" onClick={() => start()}>
-        Start your discovery <Icon name="arrow" />
+    <Notice
+      title={page === "matches" ? "No matches yet" : "No plan yet"}
+      text="Answer a few questions and Avenir finds jobs worth exploring."
+    >
+      <button className="act" onClick={() => start()}>
+        Start your discovery
       </button>
-    </div>
+      <a className="act quiet" href={address("jobs")}>
+        See all jobs
+      </a>
+    </Notice>
   );
   return (
-    <div className={showShell ? "app with-top-nav" : "app"}>
+    <>
       <a
         href="#main"
-        className="skip-link"
+        className="skip"
         onClick={(e) => {
           e.preventDefault();
-          mainRef.current?.focus({ preventScroll: true });
+          mainRef.current?.focus();
         }}
       >
         Skip to content
       </a>
-      <header className="topbar">
-        <nav className="top-links" aria-label="Main navigation">
-          {(
-            [
-              ["discover", "Home"],
-              ["quiz", "Quiz"],
-              ["jobs", "Jobs"],
-              ["overview", "My plan"],
-              ["guides", "Chatbot"],
-            ] as const
-          ).map(([id, label]) => {
-            // The subject dashboards live under Jobs, so Jobs stays active inside them.
-            const current =
-              page === id || (id === "jobs" && jobsSection.includes(page));
-            return (
-              <button
-                key={id}
-                onClick={() => go(id)}
-                className={current ? "active" : ""}
-                aria-current={current ? "page" : undefined}
-              >
-                {label}
-              </button>
-            );
-          })}
+      <header className="site-head">
+        <a className="wordmark" href={address("discover")}>
+          Avenir
+        </a>
+        <nav aria-label="Main navigation">
+          {menu.map((item) => (
+            <a
+              key={item.page}
+              href={address(item.page)}
+              aria-current={
+                page === item.page
+                  ? "page"
+                  : item.section.includes(page)
+                    ? "true"
+                    : undefined
+              }
+            >
+              {pageNames[item.page]}
+            </a>
+          ))}
         </nav>
       </header>
-      <main
-        id="main"
-        ref={mainRef}
-        tabIndex={-1}
-        className={`main-content ${showShell ? "workspace" : ""}`}
-      >
-        {showShell &&
-          primary &&
-          ["matches", "path", "opportunities", "evidence"].includes(page) && (
-            <nav className="plan-navigation" aria-label="Plan navigation">
-              {[...nav, { id: "evidence" as const, icon: "chart" }]
-                .filter((n) => n.id !== "matches" || prefs.completed)
-                .map((n) => (
-                  <button
-                    key={n.id}
-                    onClick={() => go(n.id)}
-                    aria-current={page === n.id ? "page" : undefined}
-                  >
-                    {pageNames[n.id]}
-                  </button>
-                ))}
-            </nav>
-          )}
-        {primary &&
-          isExampleProfile(prefs) &&
-          ["matches", "path", "opportunities", "evidence", "overview"].includes(
-            page,
-          ) && (
-            <GuidedExample
-              page={page}
-              go={go}
-              onLeave={leaveExample}
-              restoresPlan={hasStash}
-            />
-          )}
+      <main id="main" ref={mainRef} tabIndex={-1}>
+        {primary && planPages.includes(page) && (
+          <nav className="sub-nav" aria-label="Plan navigation">
+            {planPages
+              .filter((id) => id !== "matches" || prefs.completed)
+              .map((id) => (
+                <a
+                  key={id}
+                  href={address(id)}
+                  aria-current={page === id ? "page" : undefined}
+                >
+                  {pageNames[id]}
+                </a>
+              ))}
+          </nav>
+        )}
         {loadError ? (
-          <div className="empty-state" role="alert">
-            <Icon name="info" size={36} />
-            <h2>Let's reconnect.</h2>
-            <p>{loadError}</p>
-            <button
-              className="button primary"
-              onClick={() => setReload((r) => r + 1)}
-            >
-              Try again
-            </button>
+          <div className="padded" role="alert">
+            <Notice title="The figures did not load" text={loadError}>
+              <button className="act" onClick={() => setReload((r) => r + 1)}>
+                Try again
+              </button>
+            </Notice>
           </div>
         ) : !data ? (
-          <div className="loading-state">
-            <span className="spinner" />
-            <p>Getting your workspace ready…</p>
-          </div>
+          <p className="padded wait" role="status">
+            Loading the figures…
+          </p>
         ) : (
-          <>
-            {jobsSection.includes(page) && <JobsTabs page={page} go={go} />}
+          <div className={paddedPages.includes(page) ? "padded" : undefined}>
+            {primary && isExampleProfile(prefs) && planPages.includes(page) && (
+              <GuidedExample
+                page={page}
+                go={go}
+                onLeave={leaveExample}
+                restoresPlan={hasStash}
+              />
+            )}
+            {["jobs", "computer-science", "finance"].includes(page) && (
+              <JobsTabs page={page} />
+            )}
             {page === "discover" && (
               <Landing
                 careers={careers}
@@ -651,23 +627,19 @@ export default function App() {
                 }
               />
             )}
-          </>
+            {page === "blackrock" && <EmployerPulse careers={careers} />}
+          </div>
         )}
       </main>
-      {!showShell && (
-        <footer className="site-footer">
-          <button onClick={() => go("evidence")}>
-            Research <Icon name="external" size={12} />
-          </button>
-          <span>© 2026 Avenir</span>
-        </footer>
-      )}
-      {toast && (
-        <div role="status" className="toast">
-          <Icon name="check" size={17} />
-          {toast}
-        </div>
-      )}
+      <footer className="site-foot">
+        <p>
+          Avenir compares UK careers using public figures. Your choices stay in
+          this browser. <a href={address("evidence")}>See the evidence</a>
+        </p>
+      </footer>
+      <div role="status" className="toast">
+        {toast}
+      </div>
       {inspect && (
         <CareerDetail
           career={inspect}
@@ -678,13 +650,13 @@ export default function App() {
           onClose={() => setInspect(null)}
         />
       )}
-    </div>
+    </>
   );
 }
 
-function JobsTabs({ page, go }: { page: Page; go: (p: Page) => void }) {
+function JobsTabs({ page }: { page: Page }) {
   return (
-    <nav className="content-tabs jobs-sections" aria-label="Jobs sections">
+    <nav className="sub-nav" aria-label="Jobs sections">
       {(
         [
           ["jobs", "All jobs"],
@@ -692,14 +664,13 @@ function JobsTabs({ page, go }: { page: Page; go: (p: Page) => void }) {
           ["finance", "Finance"],
         ] as const
       ).map(([id, label]) => (
-        <button
+        <a
           key={id}
-          className={page === id ? "active" : ""}
+          href={address(id)}
           aria-current={page === id ? "page" : undefined}
-          onClick={() => go(id)}
         >
           {label}
-        </button>
+        </a>
       ))}
     </nav>
   );
