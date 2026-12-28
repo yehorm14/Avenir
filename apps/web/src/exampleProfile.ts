@@ -33,7 +33,7 @@ export const exampleSteps: { page: Page; label: string }[] = [
 export const beforeExampleKey = "avenir.v1.beforeExample";
 
 /** Fields the example takes from the sample discovery result. */
-export type ExampleResult = {
+type ExampleResult = {
   weights: Preferences["weights"];
   selected: string[];
   discovery: NonNullable<Preferences["discovery"]>;

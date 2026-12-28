@@ -1,7 +1,8 @@
+import { percent } from "./money";
 import type { Career, Metric, Preferences } from "./types";
 import type { CareerContent, CareerOpportunity } from "./content";
 
-export type PlanDocumentInput = {
+type PlanDocumentInput = {
   careers: Career[];
   preferences: Preferences;
   content: Record<string, CareerContent>;
@@ -27,9 +28,7 @@ export function isRelativeDemand(metric?: Metric): boolean {
 }
 
 export function demandTrendLabel(metric?: Metric): string {
-  return isRelativeDemand(metric)
-    ? "Employment trend vs typical"
-    : "Employment trend";
+  return isRelativeDemand(metric) ? "Growth against the typical job" : "Growth";
 }
 
 export function evidencePriceLabel(
@@ -50,11 +49,7 @@ export function planPrioritySummary(
   const summary = entries
     .map(([key, value]) => {
       const label =
-        key === "need"
-          ? prefs.completed
-            ? "Historical demand"
-            : "Historical employment trend"
-          : key[0].toUpperCase() + key.slice(1);
+        key === "need" ? "Growth" : key[0].toUpperCase() + key.slice(1);
       return `${label} ${Math.round(total ? (value / total) * 100 : 100 / entries.length)}%`;
     })
     .join(" · ");
@@ -126,19 +121,19 @@ export function buildPlanDocument(plan: PlanDocumentInput): string {
             key === "pay_median"
               ? `£${Math.round(value).toLocaleString("en-GB")}`
               : key === "demand_trend"
-                ? `${(value * 100).toFixed(1)}% / year`
+                ? `${percent(value)} a year`
                 : `${(value * 100).toFixed(0)} / 100`;
           const number = missing ? "Not available" : format(m.value!);
           const range =
             !missing && m.low != null && m.high != null
               ? `<br>Supplied range: ${escape(format(m.low))} to ${escape(format(m.high))}.`
               : "";
-          const relative =
-            key === "demand_trend" && isRelativeDemand(m)
-              ? " Change relative to the typical occupation; not absolute job growth."
+          const reading =
+            key === "demand_trend"
+              ? ` Yearly change${isRelativeDemand(m) ? " compared with the typical job" : ""}. History, not a forecast.`
               : "";
           const source = m ? plan.sources[m.source] : undefined;
-          return `<li><strong>${escape(label)}: ${escape(number)}</strong>${m ? `<br><small>${link(source?.name ?? m.source, source?.url)} · ${escape(m.as_of)} · ${escape(m.status)}${m.confidence ? ` · ${escape(m.confidence)} confidence` : ""}${range}<br>${escape(m.note)}${escape(relative)} ${escape(metricCaveats(m))}</small>` : ""}</li>`;
+          return `<li><strong>${escape(label)}: ${escape(number)}</strong>${m ? `<br><small>${link(source?.name ?? m.source, source?.url)} · ${escape(m.as_of)} · ${escape(m.status)}${m.confidence ? ` · ${escape(m.confidence)} confidence` : ""}${range}<br>${escape(m.note)}${escape(reading)} ${escape(metricCaveats(m))}</small>` : ""}</li>`;
         })
         .join("");
       const steps = (content?.firstSteps ?? [])
@@ -161,5 +156,5 @@ export function buildPlanDocument(plan: PlanDocumentInput): string {
     .filter((o) => prefs.saved.includes(o.id))
     .map((o) => `<li>${link(o.title, o.url)} · ${escape(o.location)}</li>`)
     .join("");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Avenir career plan</title><style>body{font:16px/1.6 system-ui,sans-serif;color:#18212d;background:#fff;max-width:800px;margin:48px auto;padding:0 24px}h1{font-size:36px;line-height:1.15}h2{font-size:27px;margin:4px 0 12px}h3{font-size:18px;margin:24px 0 8px}p{margin:10px 0}a{color:#1857a7;overflow-wrap:anywhere}section{padding:28px 0;border-top:1px solid #c5cbd3;break-inside:avoid}.rank,small,footer{color:#4b596a}.rank{font-weight:600}.evidence{padding-left:20px}.evidence li{margin-bottom:12px}.personal-note{white-space:pre-wrap}footer{margin-top:36px;padding-top:20px;border-top:1px solid #c5cbd3;font-size:13px}@media print{body{margin:0;max-width:none;font-size:11pt}details{display:block}details ul{display:block}a{color:inherit}section{break-inside:auto}}@page{margin:18mm}</style></head><body><header><p>Avenir</p><h1>My career plan</h1><p>${escape(priorities)}</p><p>Compare the evidence, try the work, then revisit the choice. This is my current direction, not a prediction of my future.</p></header>${careers}${saved ? `<section><h2>Saved opportunities</h2><ul>${saved}</ul><p>These are organiser links, not confirmed vacancies or event bookings. Check current dates, eligibility, costs and accessibility.</p></section>` : ""}<footer><p>Pay is a workforce median, not a starting salary. Employment trends are historical. Automation exposure measures tasks, not the probability of losing a job. Interest and balance are preliminary comparison indices, not a validated assessment. Missing evidence stays missing.</p><p>Pathways and projects are curated exploration examples. Personal priorities and the final decision remain mine. Prepared guidance works without a live AI provider.</p><p>This exported file contains the personal notes I chose to include. Open it in a browser to print or save as PDF. My editable plan stays on the browser where I created it.</p></footer></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Avenir career plan</title><style>body{font:16px/1.6 "Schibsted Grotesk Variable","Schibsted Grotesk",system-ui,sans-serif;color:#17181b;background:#ececea;max-width:800px;margin:48px auto;padding:0 24px}h1,h2,h3{letter-spacing:-0.02em}h1{font-size:44px;line-height:1.05}h2{font-size:28px;line-height:1.15;margin:4px 0 12px}h3{font-size:18px;margin:24px 0 8px}p{margin:10px 0}a{color:#17181b;overflow-wrap:anywhere}section{padding:28px 0;border-top:1px solid #cfcfcb;break-inside:avoid}.rank,small,footer{color:#4a4b50}.rank{font-weight:600}.evidence{padding-left:20px}.evidence li{margin-bottom:12px}.personal-note{white-space:pre-wrap}footer{margin-top:36px;padding-top:20px;border-top:1px solid #cfcfcb;font-size:13px}@media print{body{background:#fff;margin:0;max-width:none;font-size:11pt}details{display:block}details ul{display:block}a{color:inherit}section{break-inside:auto}}@page{margin:18mm}</style></head><body><header><p>Avenir</p><h1>My career plan</h1><p>${escape(priorities)}</p><p>Compare the evidence, try the work, then revisit the choice. This is my current direction, not a prediction of my future.</p></header>${careers}${saved ? `<section><h2>Saved opportunities</h2><ul>${saved}</ul><p>These are organiser links, not confirmed vacancies or event bookings. Check current dates, eligibility, costs and accessibility.</p></section>` : ""}<footer><p>Pay is a workforce median, not a starting salary. Growth is history, not a forecast. Automation exposure measures tasks, not the probability of losing a job. Interest and balance are preliminary comparison indices, not a validated assessment. Missing evidence stays missing.</p><p>Pathways and projects are curated exploration examples. Personal priorities and the final decision remain mine. Prepared guidance works without a live AI provider.</p><p>This exported file contains the personal notes I chose to include. Open it in a browser to print or save as PDF. My editable plan stays on the browser where I created it.</p></footer></body></html>`;
 }

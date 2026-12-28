@@ -1,141 +1,18 @@
-import { useEffect, useState } from "react";
-import type { Career, HistoryPoint } from "./types";
-import { historySegments } from "./historySegments";
+import { useEffect, useState, type ReactNode } from "react";
+import PayHistory from "./PayHistory";
+import type { Career } from "./types";
 import {
   buildEmployerPulse,
   employerDataUrl,
-  formatPay,
   parseEmployerData,
   pulseTabs,
   type EmployerData,
-  type EmployerSection,
   type EmployerView,
   type OfficialFact,
   type PulseTab,
   type SourceLink,
 } from "./employerPulseModel";
 import "./employerPulse.css";
-
-function PulseChart({
-  history,
-  priceLabel,
-  title,
-}: {
-  history: HistoryPoint[];
-  priceLabel: string;
-  title: string;
-}) {
-  const key = "pay_median_real" as const;
-  const points = history.filter((point) => typeof point[key] === "number");
-  const years = points.map((point) => point.year);
-  const values = points.map((point) => point[key] as number);
-  if (points.length < 2)
-    return (
-      <p className="pulse-chart-empty">
-        Historical pay data isn't available for this occupation yet.
-      </p>
-    );
-  const W = 520,
-    H = 150,
-    L = 46,
-    R = 14,
-    T = 12,
-    B = 24;
-  const y0 = years[0],
-    y1 = years[years.length - 1];
-  const max = Math.max(...values) * 1.08,
-    min = Math.max(0, Math.min(...values) * 0.84),
-    range = max - min || 1;
-  const x = (v: number) => L + ((v - y0) / (y1 - y0 || 1)) * (W - L - R),
-    y = (v: number) => T + ((max - v) / range) * (H - T - B);
-  const last = points[points.length - 1];
-  const bridged = points.some((point) =>
-    point.flags.some((flag) => flag.startsWith("bridged_")),
-  );
-  return (
-    <figure className="pulse-chart">
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`${title}: real median pay in ${priceLabel}, ${y0} to ${y1}. ${formatPay(values[0])} in ${y0}, ${formatPay(last[key] as number)} in ${y1}.`}
-      >
-        {[0, 0.5, 1].map((t) => (
-          <g key={t}>
-            <line
-              x1={L}
-              x2={W - R}
-              y1={y(min + t * range)}
-              y2={y(min + t * range)}
-              className="pulse-grid"
-            />
-            <text x={L - 8} y={y(min + t * range) + 4} textAnchor="end">
-              £{Math.round((min + t * range) / 1000)}k
-            </text>
-          </g>
-        ))}
-        {[y0, Math.round((y0 + y1) / 2), y1]
-          .filter((year, index, all) => all.indexOf(year) === index)
-          .map((year) => (
-            <text key={year} x={x(year)} y={H - 6} textAnchor="middle">
-              {year}
-            </text>
-          ))}
-        {historySegments(history, key).map((segment, index) => (
-          <polyline
-            key={index}
-            points={segment
-              .map((point) => `${x(point.year)},${y(point[key] as number)}`)
-              .join(" ")}
-            fill="none"
-            className="pulse-line"
-            strokeDasharray={
-              segment[segment.length - 1]?.flags.some((flag) =>
-                flag.startsWith("bridged_"),
-              )
-                ? "5 4"
-                : undefined
-            }
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        ))}
-        <circle
-          cx={x(last.year)}
-          cy={y(last[key] as number)}
-          r="4.5"
-          className="pulse-dot"
-        />
-      </svg>
-      <figcaption>
-        Real median pay, {y0}–{y1}, {priceLabel}. ONS ASHE, full-time employees.
-        {bridged ? " Dashed years use estimated older occupation codes." : ""}
-      </figcaption>
-    </figure>
-  );
-}
-
-function TrendBadge({
-  trend,
-  positive,
-  label,
-}: {
-  trend: string | null;
-  positive: boolean | null;
-  label: string;
-}) {
-  if (!trend) return null;
-  return (
-    <span
-      className={`pulse-badge ${positive ? "is-up" : "is-down"}`}
-      title={label}
-    >
-      {trend}
-      <small>
-        {label === "Employment trend vs typical" ? "vs typical" : ""}
-      </small>
-    </span>
-  );
-}
 
 function Source({ link }: { link: SourceLink }) {
   return (
@@ -145,279 +22,144 @@ function Source({ link }: { link: SourceLink }) {
   );
 }
 
-function CareerLadder({ ladder }: { ladder: EmployerView["ladder"] }) {
-  return (
-    <figure className="pulse-ladder" aria-labelledby="pulse-ladder-title">
-      <h3 id="pulse-ladder-title">{ladder.title}</h3>
-      <div className="pulse-ladder-chart">
-        <ol className="pulse-ladder-rows">
-          {ladder.rows.map((row) => (
-            <li
-              key={row.level}
-              className={row.missing ? "is-missing" : undefined}
-              title={row.reports || undefined}
-              aria-label={`${row.level}: ${row.range}${row.reports ? `, ${row.reports}` : ""}`}
-            >
-              <span className="pulse-ladder-level">{row.level}</span>
-              <svg
-                className="pulse-ladder-track"
-                width="100%"
-                height="18"
-                aria-hidden="true"
-                focusable="false"
-              >
-                {ladder.ticks.map((tick) => (
-                  <line
-                    key={tick.label}
-                    x1={`${tick.pct}%`}
-                    x2={`${tick.pct}%`}
-                    y1="0"
-                    y2="18"
-                    className="pulse-grid"
-                  />
-                ))}
-                {row.missing ? null : (
-                  <rect
-                    x={`${row.lowPct}%`}
-                    width={`${Math.max(row.highPct - row.lowPct, 1)}%`}
-                    y="3"
-                    height="12"
-                    rx="6"
-                    className="pulse-ladder-bar"
-                  />
-                )}
-              </svg>
-              <span className="pulse-ladder-figures">
-                {row.missing ? <small>{row.range}</small> : <b>{row.range}</b>}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <div className="pulse-ladder-axis" aria-hidden="true">
-          <span className="pulse-ladder-level" />
-          <span className="pulse-ladder-ticks">
-            {ladder.ticks.map((tick) => (
-              <i key={tick.label} style={{ left: `${tick.pct}%` }}>
-                {tick.label}
-              </i>
-            ))}
-          </span>
-          <span className="pulse-ladder-figures" />
-        </div>
-      </div>
-      <figcaption>
-        {ladder.note} <Source link={ladder.source} /> ·{" "}
-        <Source link={ladder.titlesSource} />
-      </figcaption>
-      <p className="pulse-story">
-        <b>{ladder.story.label}:</b> {ladder.story.value}{" "}
-        <Cite fact={ladder.story} />
-      </p>
-    </figure>
-  );
-}
-
 function Cite({ fact }: { fact: OfficialFact }) {
   return (
-    <small className="pulse-cite">
-      <a href={fact.source.href} target="_blank" rel="noreferrer">
-        {fact.cite}
-      </a>
-    </small>
+    <p className="src">
+      <Source link={{ label: fact.cite, href: fact.source.href }} />
+    </p>
   );
 }
 
-function OfficialList({ facts }: { facts: OfficialFact[] }) {
+function WaysIn({ employer }: { employer: EmployerView }) {
+  const { items, source } = employer.waysIn;
   return (
-    <ul className="pulse-official-list">
-      {facts.map((fact) => (
-        <li key={fact.label}>
-          <b>{fact.label}</b>
-          {fact.label === fact.value ? null : <span> {fact.value}</span>}
-          {fact.note ? <span> {fact.note}</span> : null} <Cite fact={fact} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function WaysInForYou({
-  employer,
-  title,
-}: {
-  employer: EmployerView;
-  title: string;
-}) {
-  const official = employer.official;
-  const glassdoor = employer.waysIn;
-  return (
-    <section className="pulse-ways-in" aria-labelledby="pulse-ways-in-title">
-      <h3 id="pulse-ways-in-title">{title}</h3>
-      <ol className="pulse-ways-grid">
-        {official.waysIn.map((way) => (
-          <li key={way.label}>
-            <b>
+    <section>
+      <h2>Ways in for you</h2>
+      <div className="two">
+        {employer.official.waysIn.map((way) => (
+          <div key={way.label}>
+            <h3>
               {way.href ? (
-                <a href={way.href} target="_blank" rel="noreferrer">
-                  {way.label}
-                </a>
+                <Source link={{ label: way.label, href: way.href }} />
               ) : (
                 way.label
               )}
-            </b>
-            <span> — {way.value}</span>
-            {way.details
-              .filter((detail) => /^Deadlines/.test(detail))
-              .map((detail) => (
-                <span key={detail}> — {detail}</span>
-              ))}{" "}
+              {way.tag && ` ${way.tag}`}
+            </h3>
+            <p>{way.value}</p>
+            {way.details.map((detail) => (
+              <p key={detail}>{detail}</p>
+            ))}
             <Cite fact={way} />
-            {way.tag ? (
-              <small className="pulse-tag-note">{way.tag}</small>
-            ) : null}
-          </li>
+          </div>
         ))}
-        <li>
-          <b>Internships</b>
+        <div>
+          <h3>Internships and open jobs</h3>
           <ul>
-            {glassdoor.items.map((item) => (
+            {items.map((item) => (
               <li key={item.title}>
-                <a href={item.href} target="_blank" rel="noreferrer">
-                  {item.title}
-                </a>
+                <Source link={{ label: item.title, href: item.href }} />
               </li>
             ))}
           </ul>
-          <small className="pulse-cite">
-            <Source link={glassdoor.source} />
-          </small>
-        </li>
-      </ol>
+          <p className="src">
+            <Source link={source} />, {employer.asOf}
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
 
-function PayWorks({ employer }: { employer: EmployerView }) {
-  const median = employer.official.medianPay;
+function KeyNumbers({ employer }: { employer: EmployerView }) {
+  const { share } = employer;
   return (
-    <>
-      <OfficialList facts={employer.official.payWorks} />
-      <p className="pulse-median">
-        {median.label}: {median.value}. {median.note} <Cite fact={median} />
-      </p>
-    </>
-  );
-}
-
-function PayFairness({ employer }: { employer: EmployerView }) {
-  const gap = employer.official.payGap;
-  const global = employer.official.payFairnessGlobal;
-  return (
-    <>
-      <p className="pulse-section-sub">
-        {gap.title}: {gap.scope}.
-      </p>
-      <dl className="pulse-gap-rows">
-        {gap.rows.map((row) => (
-          <div key={row.label}>
-            <dt>{row.label}</dt>
+    <section>
+      <h2>{employer.name} at a glance</h2>
+      <dl className="pulse-numbers">
+        {employer.facts.map((fact) => (
+          <div key={fact.label}>
+            <dt className="cap">{fact.label}</dt>
             <dd>
-              <b>{row.value}</b>
-              <small className="pulse-cite">
-                <a href={gap.source.href} target="_blank" rel="noreferrer">
-                  {row.cite}
-                </a>
-              </small>
+              <span className="num">{fact.value}</span>
+              <p className="src">
+                {fact.note && `${fact.note}. `}
+                <Source link={fact.source} />
+                {fact.readOn && `, ${fact.readOn}`}
+              </p>
             </dd>
           </div>
         ))}
+        <div>
+          <dt className="cap">Share price, not pay</dt>
+          <dd>
+            <span className="num">{share.price}</span>
+            <p className="src">
+              {share.ticker}, {share.change}. {share.note}{" "}
+              <Source link={share.source} /> via{" "}
+              <Source link={share.attribution} />, {employer.asOf}
+            </p>
+          </dd>
+        </div>
       </dl>
-      <figure className="pulse-quartiles">
-        <figcaption>Women and men in each pay quarter (UK)</figcaption>
-        <ul>
-          {gap.quartiles.map((quarter) => (
-            <li
-              key={quarter.quarter}
-              aria-label={`${quarter.quarter} pay quarter: ${quarter.women}% women, ${quarter.men}% men`}
-            >
-              <span>{quarter.quarter}</span>
-              <span className="pulse-quartile-bar" aria-hidden="true">
-                <i style={{ width: `${quarter.women}%` }} />
-              </span>
-              <small>
-                {quarter.women}% women · {quarter.men}% men
-              </small>
-            </li>
-          ))}
-        </ul>
-        <small className="pulse-cite">
-          <a href={gap.source.href} target="_blank" rel="noreferrer">
-            {gap.quartilesCite}
-          </a>
-        </small>
-      </figure>
-      <p className="pulse-section-sub">{gap.reason}.</p>
-      <p className="pulse-section-sub">
-        <b>
-          {global.label}: {global.value}.
-        </b>{" "}
-        {global.note} <Cite fact={global} />
-      </p>
-    </>
-  );
-}
-
-function OfficialSection({
-  section,
-  employer,
-}: {
-  section: EmployerSection;
-  employer: EmployerView;
-}) {
-  const body =
-    section.id === "pay-works" ? (
-      <PayWorks employer={employer} />
-    ) : section.id === "pay-fairness" ? (
-      <PayFairness employer={employer} />
-    ) : section.id === "company" ? (
-      <OfficialList facts={employer.official.company} />
-    ) : section.id === "benefits" ? (
-      <OfficialList facts={employer.official.benefits} />
-    ) : null;
-  return (
-    <section className="pulse-more-section">
-      <h4>{section.title}</h4>
-      {body}
     </section>
   );
 }
 
-function MainSection({
-  section,
-  employer,
-}: {
-  section: EmployerSection;
-  employer: EmployerView;
-}) {
-  if (section.id === "ways-in")
-    return <WaysInForYou employer={employer} title={section.title} />;
-  if (section.id === "facts") return <EmployerFacts employer={employer} />;
-  if (section.id === "ladder") return <CareerLadder ladder={employer.ladder} />;
-  return null;
+function CareerLadder({ employer }: { employer: EmployerView }) {
+  const { ladder } = employer;
+  return (
+    <section>
+      <h2>{ladder.title}</h2>
+      <ol className="pulse-ladder">
+        {ladder.rows.map((row) => (
+          <li key={row.level}>
+            <span>
+              {row.level}
+              {row.reports && <small>{row.reports}</small>}
+            </span>
+            <span>{row.range}</span>
+            <span className="pulse-track" aria-hidden="true">
+              {!row.missing && (
+                <i
+                  style={{
+                    left: `${row.lowPct}%`,
+                    width: `${row.highPct - row.lowPct}%`,
+                  }}
+                />
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="pulse-scale" aria-hidden="true">
+        {ladder.ticks.map((tick) => (
+          <span key={tick.label}>{tick.label}</span>
+        ))}
+      </div>
+      <p className="src">
+        {ladder.note} <Source link={ladder.source} />, {employer.asOf}. Job
+        titles: <Source link={ladder.titlesSource} />
+      </p>
+      <div className="pulse-story">
+        <h3>{ladder.story.label}</h3>
+        <p>{ladder.story.value}</p>
+        <Cite fact={ladder.story} />
+      </div>
+    </section>
+  );
 }
 
-function EmployerFacts({ employer }: { employer: EmployerView }) {
+function Facts({ facts }: { facts: OfficialFact[] }) {
   return (
-    <dl className="pulse-facts">
-      {employer.facts.map((fact) => (
+    <dl className="pulse-list">
+      {facts.map((fact) => (
         <div key={fact.label}>
           <dt>{fact.label}</dt>
           <dd>
-            <b>{fact.value}</b>
-            {fact.note ? <small>{fact.note}</small> : null}
-            <small>
-              <Source link={fact.source} />
-            </small>
+            {fact.label !== fact.value && <p>{fact.value}</p>}
+            {fact.note && <p>{fact.note}</p>}
+            <Cite fact={fact} />
           </dd>
         </div>
       ))}
@@ -425,24 +167,83 @@ function EmployerFacts({ employer }: { employer: EmployerView }) {
   );
 }
 
-function ShareTile({ share }: { share: EmployerView["share"] }) {
+function PayFairness({ official }: { official: EmployerView["official"] }) {
+  const gap = official.payGap;
+  const cite = (label: string) => (
+    <p className="src">
+      <Source link={{ label, href: gap.source.href }} />
+    </p>
+  );
   return (
-    <div className="pulse-share" aria-label={share.headline}>
-      <span className="pulse-share-label">Share price, not pay</span>
-      <span className="pulse-share-figures">
-        <b>
-          {share.ticker} {share.price}
-        </b>
-        <span className={`pulse-badge ${share.positive ? "is-up" : ""}`}>
-          {share.change}
-          <small>over five years</small>
-        </span>
-      </span>
-      <small>
-        {share.note} Quote: <Source link={share.source} /> via{" "}
-        <Source link={share.attribution} />.
-      </small>
-    </div>
+    <>
+      <p>
+        {gap.title}: {gap.scope}.
+      </p>
+      <dl className="pulse-list">
+        {gap.rows.map((row) => (
+          <div key={row.label}>
+            <dt>{row.label}</dt>
+            <dd>
+              <p>{row.value}</p>
+              {cite(row.cite)}
+            </dd>
+          </div>
+        ))}
+        <div>
+          <dt>Women and men in each pay quarter (UK)</dt>
+          <dd>
+            <ul className="pulse-quarters">
+              {gap.quartiles.map(({ quarter, women, men }) => (
+                <li key={quarter}>
+                  <b>{quarter}</b>{" "}
+                  <span>
+                    {women}% women, {men}% men
+                  </span>
+                  <span className="pulse-track" aria-hidden="true">
+                    <i style={{ width: `${women}%` }} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {cite(gap.quartilesCite)}
+          </dd>
+        </div>
+      </dl>
+      <p>{gap.reason}</p>
+      <Facts facts={[official.payFairnessGlobal]} />
+    </>
+  );
+}
+
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details>
+      <summary>{title}</summary>
+      {children}
+    </details>
+  );
+}
+
+function MoreAbout({ employer }: { employer: EmployerView }) {
+  const { official } = employer;
+  return (
+    <section>
+      <h2>More about working at {employer.name}</h2>
+      <div className="pulse-more">
+        <Fold title="How pay works in finance">
+          <Facts facts={[...official.payWorks, official.medianPay]} />
+        </Fold>
+        <Fold title="Pay fairness">
+          <PayFairness official={official} />
+        </Fold>
+        <Fold title="The company">
+          <Facts facts={official.company} />
+        </Fold>
+        <Fold title="Benefits">
+          <Facts facts={official.benefits} />
+        </Fold>
+      </div>
+    </section>
   );
 }
 
@@ -453,7 +254,7 @@ export default function EmployerPulse({ careers }: { careers: Career[] }) {
   >(undefined);
   useEffect(() => {
     let live = true;
-    fetch(employerDataUrl)
+    fetch(employerDataUrl, { signal: AbortSignal.timeout(20_000) })
       .then((response) => (response.ok ? response.json() : null))
       .then((raw) => live && setEmployerData(parseEmployerData(raw)))
       .catch(() => live && setEmployerData(null));
@@ -461,168 +262,145 @@ export default function EmployerPulse({ careers }: { careers: Career[] }) {
       live = false;
     };
   }, []);
-  const model = buildEmployerPulse(careers, tab, employerData ?? null);
-  const headline = model.headline;
-  const employer = model.employer;
+  const { headline, employer, employerNote, roles, note, footer, footerLinks } =
+    buildEmployerPulse(careers, tab, employerData ?? null);
   return (
-    <section className="employer-pulse" aria-labelledby="employer-pulse-title">
-      <header className="pulse-header">
-        <div className="pulse-brand">
-          <span className="pulse-wordmark" aria-hidden="true">
-            BlackRock
-          </span>
-          <div>
-            <h2 id="employer-pulse-title">Careers at BlackRock, in numbers</h2>
-            {employer ? <small>As of {employer.asOf}</small> : null}
-          </div>
-        </div>
-        {employer ? <ShareTile share={employer.share} /> : null}
+    <div className="pulse">
+      <header>
+        <h1 className="long">Careers at BlackRock, in numbers</h1>
+        {employer ? (
+          <p className="intro">
+            Ways in, key numbers and pay, from BlackRock's own reports and
+            public websites. As of {employer.asOf}.
+          </p>
+        ) : (
+          <p className="intro" role="status">
+            {employerData === null
+              ? `${employerNote}.`
+              : "Loading the employer figures…"}
+          </p>
+        )}
       </header>
+      <div className="rest">
+        {employer && (
+          <>
+            <WaysIn employer={employer} />
+            <KeyNumbers employer={employer} />
+            <CareerLadder employer={employer} />
+          </>
+        )}
 
-      {employer ? (
-        <>
-          {employer.sections
-            .filter((section) => !section.more)
-            .map((section) => (
-              <MainSection
-                key={section.id}
-                section={section}
-                employer={employer}
-              />
+        <section>
+          <h2>Pay by occupation, UK</h2>
+          <div
+            className="pulse-switch"
+            role="group"
+            aria-label="Areas they hire into"
+          >
+            {pulseTabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="act quiet"
+                aria-pressed={tab === item.id}
+                onClick={() => setTab(item.id)}
+              >
+                {item.label}
+              </button>
             ))}
-          <details className="pulse-more">
-            <summary>More about working at {employer.name}</summary>
-            <div className="pulse-more-grid">
-              {employer.sections
-                .filter((section) => section.more)
-                .map((section) => (
-                  <OfficialSection
-                    key={section.id}
-                    section={section}
-                    employer={employer}
-                  />
-                ))}
-            </div>
-          </details>
-        </>
-      ) : employerData === null ? (
-        <p className="pulse-unavailable pulse-employer-note" role="status">
-          {model.employerNote}
-        </p>
-      ) : null}
-
-      <div className="pulse-occupation-head">
-        <h3>Pay by occupation, UK (ONS)</h3>
-        <div className="segmented pulse-tabs" aria-label="Areas they hire into">
-          {pulseTabs.map((item) => (
-            <button
-              key={item.id}
-              aria-pressed={tab === item.id}
-              onClick={() => setTab(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="pulse-body">
-        <div className="pulse-main" aria-live="polite">
+          </div>
           {headline ? (
             <>
-              <span className="pulse-role-label">
-                Median annual pay · {headline.title}
-                {headline.fellBack ? " (nearest occupation with data)" : ""}
-              </span>
-              <div className="pulse-headline">
-                <strong>{headline.pay}</strong>
-                <TrendBadge
-                  trend={headline.trend}
-                  positive={headline.trendPositive}
-                  label={headline.trendLabel}
-                />
+              <div aria-live="polite">
+                <h3>{headline.title}</h3>
+                <span className="num">{headline.pay}</span>
+                <p className="cap">
+                  Median annual pay
+                  {headline.fellBack && " (nearest occupation with data)"}
+                </p>
+                <p className="src">{headline.payLabel}</p>
+                {headline.trend && (
+                  <p className="pulse-trend">
+                    {headline.trendLabel}: <b>{headline.trend}</b>{" "}
+                    <span className="src">{headline.trendSource}</span>
+                  </p>
+                )}
               </div>
-              <small className="pulse-evidence">{headline.payLabel}</small>
-              <PulseChart
-                history={headline.history}
-                priceLabel={headline.priceLabel}
-                title={headline.title}
+              <PayHistory
+                careers={careers.filter(({ soc }) => soc === headline.soc)}
               />
             </>
           ) : (
-            <>
-              <div className="pulse-skeleton" aria-hidden="true">
-                <i className="is-short" />
-                <i className="is-tall" />
-                <i className="is-wide" />
-              </div>
-              <p className="pulse-unavailable" role="status">
-                {model.note}. The pay figure and chart come from the app's
-                evidence API and are not shown without it.
-              </p>
-            </>
+            <p role="status">
+              {note}. The pay figure and chart come from the app's evidence API
+              and are not shown without it.
+            </p>
           )}
-        </div>
+        </section>
 
-        <aside className="pulse-roles" aria-labelledby="pulse-roles-title">
-          <h3 id="pulse-roles-title">Roles they hire</h3>
-          {model.roles.length ? (
-            <ul>
-              {model.roles.map((role) => (
+        <section>
+          <h2>Roles they hire</h2>
+          {roles.length ? (
+            <ul className="pulse-roles">
+              {roles.map((role) => (
                 <li key={role.soc}>
-                  <a href={role.href}>
-                    <span className="pulse-role-title">{role.title}</span>
-                    <span className="pulse-role-figures">
-                      <b>{role.pay}</b>
-                      <TrendBadge
-                        trend={role.trend}
-                        positive={role.trendPositive}
-                        label={role.trendLabel}
-                      />
-                    </span>
-                    <small>ONS ASHE · {role.payYear} · median</small>
-                  </a>
-                  {role.employer ? (
-                    <p className="pulse-role-employer">
-                      At BlackRock (UK, self-reported):{" "}
-                      <b>{role.employer.range}</b> · {role.employer.title} ·{" "}
-                      {role.employer.reports} ·{" "}
-                      <a
-                        href={role.employer.href}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Glassdoor UK
-                      </a>
+                  <h3>
+                    <a href={role.href}>{role.title}</a>
+                  </h3>
+                  <div>
+                    <p>
+                      <b>{role.pay}</b> median pay in the UK
                     </p>
-                  ) : null}
+                    <p className="src">{role.payLabel}</p>
+                    {role.trend && (
+                      <>
+                        <p>
+                          {role.trendLabel}: <b>{role.trend}</b>
+                        </p>
+                        <p className="src">{role.trendSource}</p>
+                      </>
+                    )}
+                  </div>
+                  {role.employer && (
+                    <div>
+                      <p>
+                        <b>{role.employer.range}</b> at BlackRock (UK,
+                        self-reported)
+                      </p>
+                      <p className="src">
+                        {role.employer.title}, {role.employer.reports}.{" "}
+                        <Source
+                          link={{
+                            label: "Glassdoor UK",
+                            href: role.employer.href,
+                          }}
+                        />
+                        , {employer?.asOf}
+                      </p>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           ) : (
-            <>
-              <div className="pulse-skeleton pulse-skeleton-list" aria-hidden>
-                <i className="is-wide" />
-                <i className="is-wide" />
-                <i className="is-wide" />
-              </div>
-              <p className="pulse-unavailable">{model.note}</p>
-            </>
+            <p>{note}</p>
           )}
-        </aside>
-      </div>
+        </section>
 
-      <footer className="pulse-footer">
-        <p>{model.footer}</p>
-        <h3>Sources</h3>
-        <ul className="pulse-sources">
-          {model.footerLinks.map((link) => (
-            <li key={link.label}>
-              <Source link={link} />
-            </li>
-          ))}
-        </ul>
-      </footer>
-    </section>
+        {employer && <MoreAbout employer={employer} />}
+
+        <section>
+          <h2>Sources</h2>
+          <p>{footer}</p>
+          <ul className="pulse-sources">
+            {footerLinks.map((link) => (
+              <li key={link.label}>
+                <Source link={link} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
   );
 }

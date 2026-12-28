@@ -55,6 +55,7 @@ test("menu links work from the keyboard, move focus to the page and work with Ba
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("banner")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: "Skip to content" }),
@@ -80,7 +81,9 @@ test("the menu link of the open page goes back to the top", async ({
   page,
 }) => {
   await page.goto("/#/jobs");
-  await expect(page.getByText("412 occupations")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "All 412 jobs" }),
+  ).toBeVisible();
   for (const act of ["click", "Enter"]) {
     await page.evaluate(() => window.scrollTo(0, 1500));
     const link = page
@@ -124,7 +127,9 @@ test("the jobs list says when it cannot load and tries again", async ({
   await page.route("**/api/catalogue", (route) => route.abort(), { times: 1 });
   await page.goto("/#/jobs");
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("412 occupations")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "All 412 jobs" }),
+  ).toBeVisible();
 });
 
 test.describe("job finder", () => {
@@ -149,6 +154,7 @@ test.describe("job finder", () => {
       bundle: true,
       write: false,
       jsx: "automatic",
+      loader: { ".css": "empty" },
       define: { "process.env.NODE_ENV": '"production"' },
     });
     script = result.outputFiles[0].text;
@@ -199,4 +205,23 @@ test.describe("job finder", () => {
     expect(await page.evaluate(() => window.picked)).toBe("5315");
     await expect(page.getByRole("option")).toHaveCount(0);
   });
+});
+
+test("a page whose code does not load can be tried again", async ({ page }) => {
+  let fail = true;
+  await page.route("**/assets/Evidence-*.js", (route) =>
+    fail ? route.abort() : route.continue(),
+  );
+  await page.goto("/#/evidence");
+  await expect(page.getByRole("alert")).toContainText("This page did not load");
+  await page.goto("/#/jobs");
+  await expect(
+    page.getByRole("heading", { name: "All 412 jobs" }),
+  ).toBeVisible();
+  await page.goto("/#/evidence");
+  fail = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Where the numbers come from" }),
+  ).toBeVisible();
 });

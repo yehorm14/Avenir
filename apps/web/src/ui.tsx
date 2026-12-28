@@ -1,21 +1,5 @@
-import type { Career, Page } from "./types";
-import { Icon, careerIcon } from "./icons";
+import type { JobPair } from "./stage/job";
 
-export function CareerMark({
-  career,
-  large = false,
-}: {
-  career: Career;
-  large?: boolean;
-}) {
-  return (
-    <span
-      className={`career-mark ${large ? "large" : ""} tone-${careerIcon(career.soc)}`}
-    >
-      <Icon name={careerIcon(career.soc)} size={large ? 30 : 23} />
-    </span>
-  );
-}
 export function External({
   href,
   children,
@@ -28,30 +12,23 @@ export function External({
   return (
     <a className={className} href={href} target="_blank" rel="noreferrer">
       {children}
-      <Icon name="external" size={14} />
     </a>
   );
 }
-export function PageHeading({
-  label,
-  title,
-  description,
-  action,
-}: {
-  label?: string;
-  title: string;
-  description?: string;
-  action?: React.ReactNode;
-}) {
+/** The names over the crowds, each with a piece in its colour. */
+export function JobNames({ two }: { two: JobPair }) {
   return (
-    <header className="page-heading">
-      <div>
-        {label && <p className="page-context">{label}</p>}
-        <h1>{title}</h1>
-        {description && <p className="page-description">{description}</p>}
-      </div>
-      {action}
-    </header>
+    <div className="job-names">
+      {two.map(
+        (job, side) =>
+          job && (
+            <p key={side}>
+              <i className={`stage-piece ${side ? "blue" : "orange"}`} />
+              {job.name}
+            </p>
+          ),
+      )}
+    </div>
   );
 }
 /** A page with nothing to show yet: what is missing and what to do about it. */
@@ -70,20 +47,5 @@ export function Notice({
       <p className="intro">{text}</p>
       <div className="acts">{children}</div>
     </section>
-  );
-}
-export function NeedChoices({ go }: { go: (p: Page) => void }) {
-  return (
-    <Notice
-      title="No plan yet"
-      text="Open a subject, then press “Build my plan” on a job."
-    >
-      <button className="act" onClick={() => go("computer-science")}>
-        Computer Science
-      </button>
-      <button className="act quiet" onClick={() => go("finance")}>
-        Finance
-      </button>
-    </Notice>
   );
 }

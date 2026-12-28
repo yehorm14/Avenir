@@ -1,4 +1,4 @@
-/* The look of Avenir, loaded last so it wins over the older page styles. See docs/design.md. */
+/* The look of Avenir. Loaded after the page styles, so it wins when two rules weigh the same. See docs/design.md. */
 :root {
   --a: #f4622a;
   --b: #5a9fe6;
@@ -13,18 +13,8 @@
   --head: 64px;
   --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
 
-  /* Names the pages not yet rebuilt still use. */
-  --foreground: var(--ink);
-  --green: var(--ink);
-  --green-dark: var(--ink);
-  --green-light: #17181b14;
-  --muted: var(--soft);
-  --line: var(--rule);
-  --canvas: var(--floor);
-  --white: var(--floor);
-  --surface-soft: #dfdfdc;
-
   color-scheme: light;
+  font-synthesis: none;
 }
 
 /* Plain elements */
@@ -39,7 +29,39 @@ body {
   background: var(--floor);
   color: var(--ink);
   font: 18px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+}
+::selection {
+  background: #17181b3d;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+input,
+select {
+  min-width: 0;
+}
+button {
+  color: inherit;
+  cursor: pointer;
+}
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
 }
 h1,
 h2,
@@ -56,8 +78,7 @@ h1 {
   letter-spacing: -0.045em;
   overflow-wrap: break-word;
 }
-h1.long,
-.page-heading h1 {
+h1.long {
   font-size: clamp(32px, 3.9vw, 60px);
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -79,6 +100,7 @@ a {
   text-underline-offset: 0.18em;
 }
 a:hover {
+  text-decoration-line: underline;
   text-decoration-thickness: 2px;
 }
 :focus-visible,
@@ -93,7 +115,7 @@ h1:focus {
 main {
   min-height: calc(100svh - var(--head) - 120px);
 }
-input:is([type="text"], [type="search"], :not([type])),
+input:is([type="text"], :not([type])),
 select,
 textarea {
   min-height: 48px;
@@ -120,9 +142,11 @@ input:is([type="checkbox"], [type="radio"]) {
 }
 input[type="range"] {
   appearance: none;
+  display: block;
   width: 100%;
   height: 44px;
   margin: 0;
+  border-radius: 6px;
   background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px
     no-repeat;
   cursor: pointer;
@@ -152,7 +176,12 @@ summary {
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 14px;
   text-align: left;
+}
+thead th {
+  color: var(--soft);
+  font-weight: 500;
 }
 th,
 td {
@@ -161,6 +190,7 @@ td {
   vertical-align: top;
 }
 .table-scroll {
+  margin-top: 14px;
   overflow-x: auto;
 }
 dialog {
@@ -173,14 +203,8 @@ dialog {
   color: var(--ink);
   box-shadow: 0 14px 40px #17181b33;
 }
-dialog::backdrop,
-.modal-backdrop {
+dialog::backdrop {
   background: #17181b80;
-}
-.detail-modal {
-  border: 0;
-  border-radius: 8px;
-  box-shadow: 0 14px 40px #17181b33;
 }
 
 /* Page frame */
@@ -250,18 +274,11 @@ dialog::backdrop,
 .padded {
   padding: clamp(28px, 4vw, 60px) var(--edge) 60px;
 }
-.padded > .sub-nav {
-  padding: 0;
-  margin: -16px 0 24px;
-}
 .sub-nav + .padded {
   padding-top: 28px;
 }
 .wait {
   font-size: clamp(18px, 1.4vw, 21px);
-}
-.page-heading {
-  margin-bottom: 32px;
 }
 .site-foot {
   padding: 40px var(--edge) 56px;
@@ -288,10 +305,7 @@ dialog::backdrop,
 }
 
 /* Controls */
-.act,
-.button.primary,
-.button.secondary,
-.mission-cta {
+.act {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -309,21 +323,19 @@ dialog::backdrop,
   text-decoration: none;
   cursor: pointer;
 }
-.act:hover,
-.button.primary:hover:not(:disabled),
-.mission-cta-primary:hover {
+.act:hover {
   background: #3b3d43;
 }
-.act.quiet,
-.button.secondary,
-.mission-cta-secondary {
+.act.quiet {
   background: transparent;
   color: var(--ink);
 }
-.act.quiet:hover,
-.button.secondary:hover:not(:disabled),
-.mission-cta-secondary:hover {
+.act.quiet:hover {
   background: #fff;
+}
+.act:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .acts {
   display: flex;
@@ -331,8 +343,7 @@ dialog::backdrop,
   gap: 12px;
   margin-top: 28px;
 }
-.push,
-.text-button {
+.push {
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -348,28 +359,30 @@ dialog::backdrop,
   display: block;
   margin-top: 28px;
 }
-.opts label {
-  position: relative;
+.opts button {
   display: block;
+  width: 100%;
   padding: 16px 0;
+  border: 0;
   border-top: 1px solid #b9b9b5;
+  background: none;
   line-height: 1.35;
-  cursor: pointer;
+  text-align: left;
 }
-.opts label:hover,
-.opts label:has(:checked) {
+.opts button[aria-pressed="true"] {
   background: #fff;
   box-shadow:
     -16px 0 #fff,
     16px 0 #fff;
 }
-.opts label:has(:focus-visible) {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.opts input {
-  position: absolute;
-  opacity: 0;
+/* A finger leaves no hover behind, or the next question would look answered. */
+@media (hover: hover) {
+  .opts button:hover {
+    background: #fff;
+    box-shadow:
+      -16px 0 #fff,
+      16px 0 #fff;
+  }
 }
 .opts b {
   display: block;
@@ -407,8 +420,7 @@ dialog::backdrop,
 .finder .nothing:not(:empty) {
   position: absolute;
   z-index: 9;
-  inset: 54px 0 auto;
-  max-height: min(340px, 50svh);
+  inset: calc(100% + 6px) 0 auto;
   margin: 0;
   padding: 6px;
   overflow: auto;
@@ -418,6 +430,10 @@ dialog::backdrop,
   font-size: 17px;
   line-height: 1.25;
   list-style: none;
+}
+.finder[data-up] ul,
+.finder[data-up] .nothing:not(:empty) {
+  inset: auto 0 calc(100% + 6px);
 }
 .finder .nothing:not(:empty) {
   padding: 18px;
@@ -439,6 +455,35 @@ dialog::backdrop,
 .finder li[aria-selected="true"] {
   background: var(--ink);
   color: #fff;
+}
+
+/* Choices in one line. The chosen one is underlined, like the page in the menu. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 2vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.choices button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choices button:hover,
+.choices button:is([aria-pressed="true"], [aria-current]) {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+.choices button:is([aria-pressed="true"], [aria-current]) {
+  font-weight: 700;
 }
 
 /* Words and figures */
@@ -511,7 +556,7 @@ dialog::backdrop,
 }
 .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(44px, 5vw, 72px) clamp(28px, 7vw, 110px);
 }
 
@@ -573,7 +618,10 @@ dialog::backdrop,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
     transition: none !important;
   }
 }

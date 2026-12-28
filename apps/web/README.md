@@ -1,6 +1,6 @@
 # Avenir application
 
-The complete React/Vite + FastAPI product lives here. See the [root setup and architecture](../../README.md).
+The complete React/Vite + FastAPI product lives here. See the [root README](../../README.md) for setup and [docs/architecture.md](../../docs/architecture.md) for how the parts fit.
 
 From the repository root after installing dependencies:
 
@@ -11,28 +11,26 @@ node scripts/run-app.mjs --production
 
 Open http://127.0.0.1:4175. One service serves the UI, the experience API and the team's canonical `/api/v1` API using the shared envelope. `/docs`, `/openapi.json` and `/health` are on the same origin. No credentials are required. Use the launcher without `--production` for Vite development; both modes expose the same API format.
 
-The primary menu is Home, Quiz, Jobs, My plan and Chatbot. Home retains the Computer Science and Finance dashboards. Chatbot opens a general career conversation at `#/guides`; career-specific links such as `#/guides/2134` still use that career's evidence context. The current visual design and secondary plan navigation are preserved.
+The menu is Compare, Jobs, Quiz, My plan and Chatbot. The wordmark opens Compare, the home page.
 
-The user journey is known-direction or exploring conversation → three weighted options → three ranked choices → My plan. The plan shows the selected career, key figures, a career chat and a collapsible monthly checklist. Routes, completed actions and saved links persist in this browser; previously saved personal notes remain in the downloadable plan. Plans export as source-linked HTML for sharing or printing. Jobs independently browses 412 supplied evidence profiles; 20 roles have calibrated interest affinities and curated detailed pathways. Broader profiles clearly state missing route/matching coverage.
+- **Compare** (`#/discover`) sets any two of the 412 jobs against each other. Below it are the other ways to start: the quiz, the guided conversation, Amira's example and the BlackRock page.
+- **Jobs** (`#/jobs`, `#/jobs/2134`) lists every job and holds everything Avenir knows about one. Going back returns to the same row, search and order. 20 jobs have interest affinities, a study guide and a pathway; the others say what is missing.
+- **Quiz** (`#/quiz`) asks eight questions. Pressing an answer saves it and opens the next question, and the last one opens the result, or the first question without an answer. The glass goes back. `#/conversation` asks in your own words instead. Both end at `#/matches`, where the visitor weighs interest, pay and growth and picks up to three jobs.
+- **My plan** (`#/overview`) has the first steps, notes, courses, figures, saved opportunities, the chatbot and the download. `#/path`, `#/opportunities` and `#/evidence` belong to it. Answers, choices, ticks, notes and links stay in this browser.
+- **Chatbot** (`#/guides`, `#/guides/2134` for one job) gives prepared answers with sources, and says so when it cannot connect.
+- `#/blackrock` shows careers at BlackRock from its own reports and public websites.
 
-My plan is a single overview with no inner tabs or repeated comparison tables: the chosen career, key figures, chat and monthly checklist. View pathway opens the detailed routes. Saved opportunities and plan download remain available. Comparison tools remain on the Home dashboards; Jobs profiles and the pathway's evidence view retain detailed sources.
-
-Job profile sources and attribution are available in a collapsed Sources disclosure at the bottom of each profile.
-
-The plan uses the same prepared guide as Chatbot, with source links on evidence replies, connection recovery and cancellation when leaving the page. Related pathway exercises are labelled as examples rather than presenting a borrowed career family's skill list as occupation-specific requirements.
-
-The eight-question quiz supports answer review, previous-question navigation, keyboard arrows and direct completion into career results. Question changes restore focus to the heading. Jobs profiles have shareable URLs such as `#/jobs/2134`; Back/Forward and refresh retain the expected career, and returning to the list preserves its current search and sort. Connection failures show a readable message and a retry action.
-
-The focused hackathon entry now opens `#/computer-science` or `#/finance` directly. Each dashboard switches between supported occupations, preserves the chosen role in the URL, and places observed pay/employment charts beside starting-pay guidance and practical next steps. “Build my plan” saves the selected career without claiming the user completed discovery; “Ask career guide” opens that career's guidance without changing the plan. Source details retain the API's publisher registry. The original quiz and full Jobs directory remain available.
+`#/computer-science` and `#/finance` list the jobs of one subject with their figures, order them by how much pay and past growth matter to the visitor, and set the first against other careers (`/api/v1/recommendations`). “Plan this career” saves the job without claiming the user completed discovery. `#/finance/compare` opens at the comparison, and an old address such as `#/finance/2422` opens that job. Everything Avenir knows about one job is on `#/jobs/<soc>`.
 
 `api/main.py` contains the internal experience endpoints; `api/application.py` assembles the served production application and wraps them in the canonical envelope. Low-level API tests preserve the original payload checks; assembled application tests exercise the real served envelope, both API layers, validation, no-key decisions and static UI. `api/product_data.py` excludes unreviewed sample catalogue inputs from ranking and lowers confidence for that absence. It preserves genuine ML observations.
 
-The UI follows [docs/design.md](../../docs/design.md): a pale floor, large plain headings and one self-hosted font, Schibsted Grotesk. No external fonts are loaded.
+The UI follows [docs/design.md](../../docs/design.md): two crowds under a piece of glass, a pale floor, large plain headings and one self-hosted font, Schibsted Grotesk. Nothing is loaded from other sites.
 
 ```sh
 npm --prefix apps/web test
 npm --prefix apps/web run format:check
 npm --prefix apps/web run build
+npm --prefix apps/web run test:browser
 .venv/bin/python -m pytest apps/web/api/tests
 ```
 

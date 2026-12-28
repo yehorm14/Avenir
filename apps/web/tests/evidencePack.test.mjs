@@ -3,9 +3,6 @@ import assert from 'node:assert/strict';
 import { loadSource } from './load-source.mjs';
 const {
   normaliseEvidencePack,
-  fetchEvidencePack,
-  sourcesFor,
-  sourceLine,
   provenanceLine,
   EXCLUDED_CRISIS_LABEL,
   BACKTEST_RULE_LINE,
@@ -52,7 +49,7 @@ test('every section of the panel is built from the fixture, with numbers only fr
   assert.equal(view.hedges.length, 3);
   assert.deepEqual(view.hedges[0], { soc: '2133', title: 'IT business analysts', pay: '£49,000', trend: '+1.2% / year', evidence: 'Jobs rose while this role dipped in 2020.' });
   assert.ok(!view.hedges.some(h => h.title === 'Fourth hedge'));
-  assert.ok(HEDGE_INTRO.includes('historical data'));
+  assert.ok(HEDGE_INTRO.includes('share skills'));
   // Backtest summary and the fixed rule line.
   assert.equal(view.backtest.summary, 'The pay rule ranked this role in the top tier in 3 of 5 years.');
   assert.equal(BACKTEST_RULE_LINE, 'Simple rules evaluated later, not a personalised forecast.');
@@ -79,10 +76,6 @@ test('every section of the panel is built from the fixture, with numbers only fr
   // Every headline number carries source · year · status.
   assert.deepEqual(view.metricLines[0], { label: 'Median pay', display: '£52,000', provenance: 'ONS ASHE · 2024 · observed' });
   assert.equal(provenanceLine([null, '', undefined]), 'Source not supplied');
-  // Section source lines pick the matching sources, falling back to all of them.
-  assert.deepEqual(sourcesFor(view, ['affinity']).map(s => s.key), ['ml_fit_affinity']);
-  assert.equal(sourcesFor(view, ['nothing-matches']).length, 3);
-  assert.equal(sourceLine(sourcesFor(view, ['ashe'])), 'ONS ASHE Table 14 · 2024');
 });
 
 test('missing or malformed fields degrade to empty sections instead of invented numbers', () => {
@@ -98,25 +91,4 @@ test('missing or malformed fields degrade to empty sections instead of invented 
   assert.equal(normaliseEvidencePack(null), null);
   assert.equal(normaliseEvidencePack('text'), null);
   assert.equal(normaliseEvidencePack([1]), null);
-});
-
-test('the panel is hidden on 404, on an error envelope and on a network failure', async () => {
-  const notFound = async () => ({ ok: false, status: 404, json: async () => ({ detail: 'Not Found' }) });
-  assert.equal(await fetchEvidencePack('2134', notFound), null);
-  const errorEnvelope = async () => ({ ok: true, status: 200, json: async () => ({ ok: false, error: { message: 'boom' } }) });
-  assert.equal(await fetchEvidencePack('2134', errorEnvelope), null);
-  const offline = async () => { throw new TypeError('Failed to fetch'); };
-  assert.equal(await fetchEvidencePack('2134', offline), null);
-  const badJson = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('bad'); } });
-  assert.equal(await fetchEvidencePack('2134', badJson), null);
-});
-
-test('a successful reply is unwrapped from the API envelope and requested for the right SOC', async () => {
-  const calls = [];
-  const okEnvelope = async (url) => { calls.push(url); return { ok: true, status: 200, json: async () => ({ ok: true, data: fixture() }) }; };
-  const view = await fetchEvidencePack('21/34', okEnvelope);
-  assert.deepEqual(calls, ['/api/careers/21%2F34/evidence-pack']);
-  assert.equal(view.hedges.length, 3);
-  const bare = async () => ({ ok: true, status: 200, json: async () => fixture() });
-  assert.equal((await fetchEvidencePack('2134', bare)).crises.length, 2);
 });

@@ -1,8 +1,30 @@
 import { useState } from "react";
-import { allOpportunities, getCareerContent } from "./content";
-import { Icon } from "./icons";
+import {
+  allOpportunities,
+  getCareerContent,
+  type CareerOpportunity,
+} from "./content";
 import type { Career, Preferences } from "./types";
-import { External, PageHeading } from "./ui";
+import { External } from "./ui";
+import "./plan.css";
+
+const kinds = {
+  All: "All",
+  Event: "Events",
+  Internship: "Internships",
+  Programme: "Programmes",
+  Community: "Community",
+};
+type Kind = keyof typeof kinds;
+
+export const isNearby = (
+  { nation, location }: CareerOpportunity,
+  prefs: Pick<Preferences, "nation" | "location">,
+) =>
+  nation === prefs.nation ||
+  nation === "UK" ||
+  location.toLowerCase().includes("online") ||
+  location.toLowerCase().includes(prefs.location.toLowerCase());
 
 export default function Opportunities({
   careers,
@@ -12,147 +34,125 @@ export default function Opportunities({
 }: {
   careers: Career[];
   prefs: Preferences;
-  update: (p: Partial<Preferences>) => void;
-  notify: (s: string) => void;
+  update: (change: Partial<Preferences>) => void;
+  notify: (message: string) => void;
 }) {
-  const [kind, setKind] = useState("All");
-  const [scope, setScope] = useState("nearby");
+  const [kind, setKind] = useState<Kind>("All");
+  const [everywhere, setEverywhere] = useState(false);
   const [onlySaved, setOnlySaved] = useState(false);
+  const isSaved = ({ id }: CareerOpportunity) => prefs.saved.includes(id);
   const relevant = careers
-    .flatMap((c) => getCareerContent(c.soc, c.family).opportunities)
-    .filter((o, i, a) => a.findIndex((x) => x.url === o.url) === i);
-  const all = onlySaved ? allOpportunities : relevant;
-  const visible = all.filter(
-    (o) =>
-      (kind === "All" || o.kind === kind) &&
-      (!onlySaved || prefs.saved.includes(o.id)) &&
-      (onlySaved ||
-        scope === "all" ||
-        o.nation === prefs.nation ||
-        o.nation === "UK" ||
-        o.location.toLowerCase().includes("online") ||
-        o.location.toLowerCase().includes(prefs.location.toLowerCase())),
-  );
+    .flatMap(({ soc, family }) => getCareerContent(soc, family).opportunities)
+    .filter(({ url }, i, all) => all.findIndex((o) => o.url === url) === i);
+  const visible = (
+    onlySaved
+      ? allOpportunities.filter(isSaved)
+      : relevant.filter((o) => everywhere || isNearby(o, prefs))
+  ).filter((o) => kind === "All" || o.kind === kind);
+
+  const toggle = (opportunity: CareerOpportunity) => {
+    const { id } = opportunity;
+    const was = isSaved(opportunity);
+    update({
+      saved: was
+        ? prefs.saved.filter((other) => other !== id)
+        : [...prefs.saved, id],
+    });
+    notify(
+      was
+        ? "Removed from saved opportunities."
+        : "Opportunity saved in this browser.",
+    );
+  };
+
   return (
-    <>
-      <PageHeading
-        label="Opportunities"
-        title="Learning and work experience"
-        description={`Links for your selected careers. Showing ${prefs.nation} and online options by default.`}
-      />
-      <div className="opportunities-toolbar">
-        <div className="filter-pills" aria-label="Opportunity type">
-          {["All", "Event", "Internship", "Programme", "Community"].map((k) => (
+    <div className="plan-page">
+      <h1 className="long">Learning and work experience</h1>
+      <p className="intro">
+        Links for the jobs you chose, in {prefs.nation} and online unless you
+        pick all UK locations.
+      </p>
+      <p className="src plan-words">
+        This is a curated directory, not a live list of vacancies. Dates,
+        places, costs, age limits and availability change. Check with each
+        organiser before you make plans.
+      </p>
+      <div className="plan-filters">
+        <div className="choices" role="group" aria-label="Opportunity type">
+          {(Object.keys(kinds) as Kind[]).map((name) => (
             <button
-              key={k}
-              className={kind === k ? "active" : ""}
-              aria-pressed={kind === k}
-              onClick={() => setKind(k)}
+              key={name}
+              aria-pressed={kind === name}
+              onClick={() => setKind(name)}
             >
-              {k === "All"
-                ? "All opportunities"
-                : `${k}${k === "Community" ? "" : "s"}`}
+              {kinds[name]}
             </button>
           ))}
         </div>
-        <label className="inline-select">
-          <Icon name="pin" size={16} />
-          <select
-            aria-label="Opportunity location"
-            value={scope}
-            onChange={(e) => setScope(e.target.value)}
-          >
-            <option value="nearby">{prefs.nation} & online</option>
-            <option value="all">All UK locations</option>
-          </select>
-        </label>
-      </div>
-      <div className="directory-meta">
-        <span>{visible.length} links</span>
-        <label>
+        <select
+          aria-label="Opportunity location"
+          disabled={onlySaved}
+          value={everywhere ? "all" : "nearby"}
+          onChange={(event) => setEverywhere(event.target.value === "all")}
+        >
+          <option value="nearby">{prefs.nation} and online</option>
+          <option value="all">All UK locations</option>
+        </select>
+        <label className="plan-tick">
           <input
             type="checkbox"
             checked={onlySaved}
-            onChange={(e) => setOnlySaved(e.target.checked)}
-          />{" "}
-          Saved only ({prefs.saved.length})
+            onChange={(event) => setOnlySaved(event.target.checked)}
+          />
+          Saved only ({allOpportunities.filter(isSaved).length})
         </label>
       </div>
-      <div className="opportunity-grid">
-        {visible.length ? (
-          visible.map((o) => (
-            <article className="opportunity-card" key={o.id}>
-              <div className="opportunity-card-top">
-                <span
-                  className={`opportunity-kind kind-${o.kind.toLowerCase()}`}
-                >
-                  <Icon
-                    name={
-                      o.kind === "Event"
-                        ? "calendar"
-                        : o.kind === "Community"
-                          ? "chat"
-                          : "book"
-                    }
-                    size={17}
-                  />
-                  {o.kind}
-                </span>
-                <button
-                  className={`icon-button save-button ${prefs.saved.includes(o.id) ? "saved" : ""}`}
-                  aria-label={`${prefs.saved.includes(o.id) ? "Unsave" : "Save"} ${o.title}`}
-                  aria-pressed={prefs.saved.includes(o.id)}
-                  onClick={() => {
-                    update({
-                      saved: prefs.saved.includes(o.id)
-                        ? prefs.saved.filter((id) => id !== o.id)
-                        : [...prefs.saved, o.id],
-                    });
-                    notify(
-                      prefs.saved.includes(o.id)
-                        ? "Removed from saved opportunities."
-                        : "Opportunity saved to this device.",
-                    );
-                  }}
-                >
-                  <Icon name="save" size={18} />
-                </button>
+      <p role="status">
+        {visible.length} {visible.length === 1 ? "link" : "links"}
+      </p>
+      {visible.length ? (
+        <ul className="plan-rows">
+          {visible.map((opportunity) => (
+            <li key={opportunity.id}>
+              <div>
+                <h2>{opportunity.title}</h2>
+                <p className="src">
+                  {opportunity.kind}, {opportunity.location}
+                </p>
+                <p className="plan-words">{opportunity.description}</p>
+                <External className="push" href={opportunity.url}>
+                  Explore with the organiser
+                </External>
               </div>
-              <h3>{o.title}</h3>
-              <p>{o.description}</p>
-              <div className="opportunity-location">
-                <Icon name="pin" size={14} />
-                {o.location}
-              </div>
-              <External href={o.url}>Explore with the organiser</External>
-            </article>
-          ))
-        ) : (
-          <div className="empty-state">
-            <Icon name="calendar" size={35} />
-            <h3>No matching opportunities in this view.</h3>
-            <p>Try all UK locations, another type, or turn off “Saved only”.</p>
+              <button
+                className="act quiet"
+                aria-label={`Save ${opportunity.title}`}
+                aria-pressed={isSaved(opportunity)}
+                onClick={() => toggle(opportunity)}
+              >
+                {isSaved(opportunity) ? "Saved" : "Save"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="plan-none">
+          <h2>Nothing matches here</h2>
+          <p>Try all UK locations, another type, or turn off “Saved only”.</p>
+          <div className="acts">
             <button
-              className="button secondary"
+              className="act"
               onClick={() => {
                 setKind("All");
-                setScope("all");
+                setEverywhere(true);
                 setOnlySaved(false);
               }}
             >
               Show all opportunities
             </button>
           </div>
-        )}
-      </div>
-      <div className="quiet-callout">
-        <Icon name="info" size={20} />
-        <p>
-          This is a curated discovery directory, not a live vacancy feed. Dates,
-          places, costs, age limits, and availability change. Check each
-          organiser before making plans.
-        </p>
-      </div>
-    </>
+        </div>
+      )}
+    </div>
   );
 }

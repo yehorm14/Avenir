@@ -182,7 +182,8 @@ const growth: Question = {
   caption: () => "a year, against the typical job",
   finding: (first, second) =>
     compare(
-      growth.value,
+      // Compared as shown, to one decimal: equal figures must not name a faster job.
+      ({ trend }) => (trend === null ? null : Number((trend * 100).toFixed(1))),
       first,
       second,
       "Both jobs grew at the same speed",

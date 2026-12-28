@@ -18,7 +18,7 @@ export type PaintOptions = {
   /** Leave the floor out, for a piece on its own. */
   transparent?: boolean;
 };
-export type Painter = {
+type Painter = {
   canvas: HTMLCanvasElement;
   paint(scene: Scene, options?: PaintOptions): void;
 };

@@ -1,6 +1,6 @@
 # Avenir visual direction
 
-"Crowds under glass", approved by the owner on 2026-12-28 (issue 78). It replaces the dark charcoal direction. The design source is `prototypes/redesign/final.html` on the branch `claude/avenir-redesigns`. Pages move to it one at a time; until a page is rebuilt it keeps its old layout in the new colours and type.
+"Crowds under glass", approved by the owner on 2026-12-28 (issue 78). Every page follows it.
 
 ## The idea
 
@@ -34,20 +34,24 @@ The font is Schibsted Grotesk (OFL), served by the app itself from `@fontsource-
 
 ## Shared parts
 
-`look.css` is loaded last, so it wins over the older page styles. It styles plain elements first (headings, links, fields, selects, checkboxes, ranges, details, tables, dialog). A new page then needs only these classes:
+`look.css` styles plain elements first (headings, links, fields, selects, checkboxes, ranges, details, tables, dialog), then the classes below. A page adds a small stylesheet of its own only for what no other page has. `look.css` is loaded after the page styles, so between two rules of the same weight it wins.
 
 | Class or component | What it is |
 |---|---|
 | `.act`, `.act.quiet`, `.acts` | Filled button, outlined button, a row of them |
 | `.push` | A button that reads as a link |
-| `.opts` | Radio choices as full-width rows: `label > input + b + text` |
+| `.opts` | Answers as full-width rows: `button[aria-pressed] > b + text`. A press saves the answer and goes on |
 | `.steps` | Checkbox list |
 | `.num`, `.cap`, `.src`, `.intro` | Large figure, its caption, a source line, a lead paragraph |
 | `.all` | A list of jobs with thin rules |
 | `.beside`, `.read`, `.rest`, `.two` | Words next to the floor, the words, full-width sections below, two columns |
-| `Finder` | Search box over the 412 jobs |
+| `Finder` | Search box over the 412 jobs. The list opens to the side with room, up or down |
+| `PayHistory` | The one chart by year, for one to three jobs, with its source, cautions and a table. `withMeasures` adds pay at the time and people, `side` picks the colour of a single job. Get the records with `useCareerDetails` |
 | `Source` with `question.source(jobs)` (in `stage`) | Source, year, status and meaning of the figures shown for one or two jobs. The only way new pages show a source |
 | `jobFigures` | The figures of one job as a `StageJob`. `jobsYear` is set when only an older head count is published; show it next to the number, as `question.caption(job)` does |
+| `JobNames` | The names over the two crowds, each with a piece in its colour |
+| `.choices` | Buttons in one line, such as tabs and filters. The chosen one is bold and underlined, like the page in the menu |
+| `LatePage` | Wraps a page whose code loads when it is opened. Says so while it waits, and offers Try again if it fails |
 | `Notice` | A page with nothing to show yet, or an error |
 
-The menu is Compare, Jobs, Quiz, My plan, Chatbot. The wordmark goes home. Pages and menu sections are listed in `routes.ts`. `paddedPages` in `App.tsx` lists the old pages that still need side padding from the frame; take a page out of it when you rebuild it.
+The menu is Compare, Jobs, Quiz, My plan, Chatbot. The wordmark goes home. Pages and menu sections are listed in `routes.ts`.

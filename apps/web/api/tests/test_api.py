@@ -53,7 +53,7 @@ def test_guide_uses_supplied_tax_year_price_base_and_relative_demand_definition(
     demand = client.post("/api/guide", json={"soc": "2134", "message": "Explain demand"}).json()["text"]
     assert "+2.62%" in demand
     assert "2022-2025" in demand
-    assert "relative to the typical occupation" in demand
+    assert "compared with the typical job" in demand
     assert "indicative, not accurate estimates" in demand
 
 

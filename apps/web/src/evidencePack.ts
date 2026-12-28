@@ -10,27 +10,27 @@ import type {
   EvidencePackSource,
 } from "./types";
 
-export type HedgeView = {
+type HedgeView = {
   soc: string;
   title: string;
   pay: string | null;
   trend: string | null;
   evidence: string | null;
 };
-export type CrisisView = {
+type CrisisView = {
   name: string;
   period: string;
   result: string;
   placeboPassed: boolean | null;
   excluded: boolean;
 };
-export type HistoryRow = {
+type HistoryRow = {
   year: number;
   payReal: string;
   payNominal: string;
   jobs: string;
 };
-export type SourceView = {
+type SourceView = {
   key: string;
   name: string;
   url: string | null;
@@ -55,8 +55,7 @@ export const EXCLUDED_CRISIS_LABEL = "Failed placebo check: excluded";
 export const BACKTEST_RULE_LINE =
   "Simple rules evaluated later, not a personalised forecast.";
 export const FIT_TAGS_LINE = "from the supplied affinity model (20 roles)";
-export const HEDGE_INTRO =
-  "Careers that held up when this one dipped, in the historical data";
+export const HEDGE_INTRO = "Careers that share skills with this one";
 
 const text = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
@@ -83,12 +82,12 @@ const record = (value: unknown): Record<string, unknown> | null =>
     ? (value as Record<string, unknown>)
     : null;
 
-export function gbp(value: unknown): string {
+function gbp(value: unknown): string {
   return typeof value === "number" && Number.isFinite(value)
     ? `£${Math.round(value).toLocaleString("en-GB")}`
     : "Not available";
 }
-export function jobsFromThousands(value: unknown): string {
+function jobsFromThousands(value: unknown): string {
   return typeof value === "number" && Number.isFinite(value)
     ? Math.round(value * 1000).toLocaleString("en-GB")
     : "Not available";
@@ -106,10 +105,7 @@ function hedgeView(raw: EvidencePackHedge, index: number): HedgeView | null {
         ? `${shown((raw as Record<string, unknown>).pay)} median pay`
         : null),
     trend:
-      text(raw.trend_display) ??
-      (shown((raw as Record<string, unknown>).trend)
-        ? `${shown((raw as Record<string, unknown>).trend)} a year vs typical`
-        : null),
+      text(raw.trend_display) ?? shown((raw as Record<string, unknown>).trend),
     evidence: text((raw as Record<string, unknown>).why) ?? text(raw.evidence),
   };
 }
@@ -160,25 +156,6 @@ function sourceView(raw: EvidencePackSource, index: number): SourceView | null {
 export function provenanceLine(parts: (string | null | undefined)[]): string {
   const kept = parts.map((part) => text(part)).filter(Boolean);
   return kept.length ? kept.join(" · ") : "Source not supplied";
-}
-
-/** Sources whose key or name mentions one of the hints, or every source when none match. */
-export function sourcesFor(view: EvidencePackView, hints: string[]) {
-  const matched = view.sources.filter((source) =>
-    hints.some(
-      (hint) =>
-        source.key.toLowerCase().includes(hint) ||
-        source.name.toLowerCase().includes(hint),
-    ),
-  );
-  return matched.length ? matched : view.sources;
-}
-
-export function sourceLine(sources: SourceView[]): string {
-  if (!sources.length) return "Source not supplied";
-  return sources
-    .map((source) => provenanceLine([source.name, source.asOf]))
-    .join(" · ");
 }
 
 export function normaliseEvidencePack(raw: unknown): EvidencePackView | null {
@@ -247,34 +224,4 @@ export function normaliseEvidencePack(raw: unknown): EvidencePackView | null {
     caveats: [...caveats],
     metricLines,
   };
-}
-
-type FetchLike = (
-  input: string,
-  init?: { signal?: AbortSignal },
-) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
-
-/** Null means "hide the panel": 404, any other error status, bad JSON or a network failure. */
-export async function fetchEvidencePack(
-  soc: string,
-  fetchImpl: FetchLike,
-  signal?: AbortSignal,
-): Promise<EvidencePackView | null> {
-  try {
-    const response = await fetchImpl(
-      `/api/careers/${encodeURIComponent(soc)}/evidence-pack`,
-      { signal },
-    );
-    if (!response.ok) return null;
-    const body = (await response.json().catch(() => null)) as unknown;
-    const envelope = record(body);
-    if (envelope && envelope.ok === false) return null;
-    const data =
-      envelope && typeof envelope.ok === "boolean" && "data" in envelope
-        ? envelope.data
-        : body;
-    return normaliseEvidencePack(data);
-  } catch {
-    return null;
-  }
 }

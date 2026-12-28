@@ -186,7 +186,7 @@ def test_absolute_and_relative_trends_match_different_measures(book):
     facts = FactBook("2134").add(pack)
     failure, claims = facts.check(relative)
     assert failure is None and claims[0].metric == "relative_trend"
-    assert "relative to the typical occupation" in render_claim(claims[0])
+    assert "compared with the typical job" in render_claim(claims[0])
     assert facts.check("Employment grew 2.62% over 2022–2025.")[0] is not None
     assert book.check(relative)[0] is not None
 

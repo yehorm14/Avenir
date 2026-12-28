@@ -13,7 +13,7 @@ const { jobFigures, findJobs } = await import(
 
 const metric = (value, extra = {}) => ({ value, low: null, high: null, flags: [], status: 'preliminary', ...extra });
 const job = (extra = {}) => ({
-  soc: '2134', title: 'Software developer', match_supported: true,
+  soc: '2134', title: 'Software developer', sector: 'Technology', match_supported: true,
   pay: metric(56914, { low: 42289, high: 75794 }), jobs: metric(342.6), trend: metric(0.026), exposure: metric(0.544),
   ...extra,
 });
@@ -66,4 +66,14 @@ test('search needs every word, puts guided jobs first, and an empty search lists
   assert.deepEqual(socs('2134'), ['2134']);
   assert.deepEqual(socs('  '), ['2134']);
   assert.deepEqual(socs('zebra'), []);
+});
+
+test('search also reads the sector, after the jobs that carry the word in their title', () => {
+  const jobs = [
+    job({ soc: '6111', title: 'Nursery nurse', sector: 'Caring occupations' }),
+    job({ soc: '1222', title: 'Caring manager', sector: 'Managers', match_supported: false }),
+    job(),
+  ];
+  assert.deepEqual(findJobs(jobs, 'caring').map((found) => found.soc), ['1222', '6111']);
+  assert.deepEqual(findJobs(jobs, 'nurse caring').map((found) => found.soc), ['6111']);
 });

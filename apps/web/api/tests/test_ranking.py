@@ -79,5 +79,5 @@ def test_need_reason_preserves_supplied_period_and_relative_basis():
     ranked = rank_careers([option], [], {"need": 1}, {})
     reasons = " ".join(ranked[0]["reasons"])
     assert "2022-2025" in reasons
-    assert "relative to the typical occupation" in reasons
+    assert "compared with the typical job" in reasons
     assert "2021" not in reasons

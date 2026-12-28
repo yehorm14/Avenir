@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { lazy, useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Bootstrap, Career, Page, Preferences, Weights } from "./types";
 import {
   address,
@@ -14,11 +14,9 @@ import { questions, tagsFromAnswers } from "./quiz";
 import { allOpportunities, getCareerContent } from "./content";
 import { buildPlanDocument, resolvePlanRoute } from "./planDocument";
 import { directPlanSocs } from "./careerValue";
-import { NeedChoices, Notice } from "./ui";
-import CareerDetail from "./CareerDetail";
-import Evidence from "./Evidence";
-import Matches from "./Matches";
-import MyPlan from "./MyPlan";
+import { Notice } from "./ui";
+import Matches, { NoMatches } from "./Matches";
+import MyPlan, { NoPlan } from "./MyPlan";
 import Opportunities from "./Opportunities";
 import Pathway from "./Pathway";
 import QuizPage from "./QuizPage";
@@ -29,26 +27,18 @@ import {
   isExampleProfile,
   stashForExample,
 } from "./exampleProfile";
-import Guides from "./Guides";
-import Landing from "./Landing";
+import WaysIn from "./WaysIn";
+import Compare from "./Compare";
 import Jobs from "./Jobs";
 import Discovery, { type DiscoveryResult } from "./Discovery";
-import CareerDashboard from "./CareerDashboard";
-import EmployerPulse from "./EmployerPulse";
+import { examplePair } from "./comparePair";
+import LatePage from "./LatePage";
 
-// Old pages that are laid out for a padded page. A rebuilt page sets its own edges and leaves this list.
-const paddedPages: Page[] = [
-  "computer-science",
-  "finance",
-  "jobs",
-  "matches",
-  "overview",
-  "path",
-  "opportunities",
-  "guides",
-  "evidence",
-  "blackrock",
-];
+const EmployerPulse = lazy(() => import("./EmployerPulse"));
+const Evidence = lazy(() => import("./Evidence"));
+const Guides = lazy(() => import("./Guides"));
+const SubjectPage = lazy(() => import("./SubjectPage"));
+
 // Changes that start the visitor's own discovery or quiz, which ends the example profile.
 const ownDiscoveryKeys: (keyof Preferences)[] = [
   "discovery",
@@ -97,11 +87,10 @@ export default function App() {
     if (!isExampleProfile(prefsRef.current)) return null;
     const own = stashRef.current ?? structuredClone(initial);
     writeStash(null);
-    return own;
+    return { ...own, compare: prefsRef.current.compare };
   };
   // A pending example request is cancelled once the visitor navigates elsewhere.
   const amiraRequest = useRef<AbortController | null>(null);
-  const [inspect, setInspect] = useState<Career | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const focusMain = () =>
     setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 0);
@@ -203,6 +192,9 @@ export default function App() {
       : null;
     setPrefs((p) => ({ ...(own ?? p), ...change }));
   };
+  // The quiz and the conversation always hold the visitor's own answers, also while the example is open.
+  const isExample = isExampleProfile(prefs);
+  const own = isExample ? (stashRef.current ?? initial) : prefs;
   const careers = data?.careers ?? [];
   const selected = prefs.selected
     .map(
@@ -211,7 +203,6 @@ export default function App() {
     )
     .filter((c): c is Career => !!c);
   const primary = selected[0];
-  const guideCareer = careers.find((career) => career.soc === detail);
   const choose = (c: Career) => {
     if (prefs.selected.includes(c.soc)) {
       update({ selected: prefs.selected.filter((id) => id !== c.soc) });
@@ -244,8 +235,11 @@ export default function App() {
     });
     go("conversation");
   };
-  const finish = () => {
+  const finish = (answers: Preferences["answers"]) => {
+    // After "Start again" the old result must not stand under the new answers.
+    if (!prefs.completed || isExample) setMatches([]);
     update({
+      answers,
       completed: true,
       step: questions.length,
       discovery: undefined,
@@ -253,22 +247,26 @@ export default function App() {
     go("matches");
   };
   const completeDiscovery = (result: DiscoveryResult) => {
-    setPrefs((p) => ({
-      ...p,
-      completed: true,
-      answers: {},
-      weights: result.weights,
-      discovery: {
-        mode: p.discovery?.mode ?? "explore",
-        answers: p.discovery?.answers ?? {},
-        step: p.discovery?.step ?? 0,
-        tags: result.tags,
-        targetSoc: result.target_soc,
-        referenceSoc: result.reference_soc,
-        summary: result.profile_summary,
-        notices: result.notices,
-      },
-    }));
+    const ownPlan = takeOwnPlan();
+    setPrefs((latest) => {
+      const p = ownPlan ?? latest;
+      return {
+        ...p,
+        completed: true,
+        answers: {},
+        weights: result.weights,
+        discovery: {
+          mode: p.discovery?.mode ?? "explore",
+          answers: p.discovery?.answers ?? {},
+          step: p.discovery?.step ?? 0,
+          tags: result.tags,
+          targetSoc: result.target_soc,
+          referenceSoc: result.reference_soc,
+          summary: result.profile_summary,
+          notices: result.notices,
+        },
+      };
+    });
     setMatches(result.results);
     go("matches");
   };
@@ -284,7 +282,7 @@ export default function App() {
         { mode: "known", answers: amiraAnswers },
         controller.signal,
       );
-      // The visitor left the landing page while the sample was loading: keep their plan.
+      // The visitor left the home page while the sample was loading: keep their plan.
       if (controller.signal.aborted || amiraRequest.current !== controller)
         return;
       amiraRequest.current = null;
@@ -294,8 +292,9 @@ export default function App() {
       ].filter((soc): soc is string => !!soc);
       // Keep the visitor's own plan aside and build the sample from a clean state.
       writeStash(stashForExample(prefsRef.current, stashRef.current));
+      const clean = { ...initial, compare: prefsRef.current.compare };
       setPrefs(
-        examplePreferences(initial, {
+        examplePreferences(clean, {
           weights: result.weights,
           selected: socs,
           discovery: {
@@ -348,12 +347,14 @@ export default function App() {
   // Leaving the example restores the visitor's own plan, or starts fresh if there was none.
   const leaveExample = () => {
     const stash = stashRef.current;
+    const { compare } = prefs;
     if (!stash) {
       resetPlan();
+      update({ compare });
       return;
     }
     writeStash(null);
-    setPrefs(stash);
+    setPrefs({ ...stash, compare });
     setMatches([]);
     go("overview");
     setToast("Your own plan is back.");
@@ -379,19 +380,7 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setToast("Plan downloaded. Open it in a browser to share or print.");
   };
-  const empty = (
-    <Notice
-      title={page === "matches" ? "No matches yet" : "No plan yet"}
-      text="Answer a few questions and Avenir finds jobs worth exploring."
-    >
-      <button className="act" onClick={() => start()}>
-        Start your discovery
-      </button>
-      <a className="act quiet" href={address("jobs")}>
-        See all jobs
-      </a>
-    </Notice>
-  );
+  const noPlan = <NoPlan completed={prefs.completed} onTalk={() => start()} />;
   return (
     <>
       <a
@@ -442,6 +431,14 @@ export default function App() {
               ))}
           </nav>
         )}
+        {primary && isExample && planPages.includes(page) && (
+          <GuidedExample
+            page={page}
+            go={go}
+            onLeave={leaveExample}
+            restoresPlan={hasStash}
+          />
+        )}
         {loadError ? (
           <div className="padded" role="alert">
             <Notice title="The figures did not load" text={loadError}>
@@ -455,78 +452,55 @@ export default function App() {
             Loading the figures…
           </p>
         ) : (
-          <div className={paddedPages.includes(page) ? "padded" : undefined}>
-            {primary && isExampleProfile(prefs) && planPages.includes(page) && (
-              <GuidedExample
-                page={page}
-                go={go}
-                onLeave={leaveExample}
-                restoresPlan={hasStash}
-              />
-            )}
-            {["jobs", "computer-science", "finance"].includes(page) && (
-              <JobsTabs page={page} />
-            )}
+          <>
             {page === "discover" && (
-              <Landing
+              <Compare
                 careers={careers}
-                onChoose={start}
-                onAmira={startAmira}
-                amiraBusy={amiraBusy}
-                amiraError={amiraError}
-                onJobs={() => go("jobs")}
-                onPlan={() => go("overview")}
-                nation={prefs.nation}
-                location={prefs.location}
-                onNation={(nation) => update({ nation })}
-                onLocation={(location) => update({ location })}
-                onDashboard={(area, view) =>
-                  go(area === "cs" ? "computer-science" : "finance", view)
-                }
-                resume={
-                  primary
-                    ? { title: primary.title, onResume: () => go("overview") }
-                    : undefined
-                }
-              />
+                pair={prefs.compare ?? examplePair}
+                onPair={(compare) => update({ compare })}
+                onPlan={(career) => useCareer(career, "overview")}
+              >
+                <WaysIn
+                  savedPlan={primary?.title}
+                  isExample={isExample}
+                  onConversation={start}
+                  onAmira={startAmira}
+                  amiraBusy={amiraBusy}
+                  amiraError={amiraError}
+                  nation={prefs.nation}
+                  location={prefs.location}
+                  onPlace={update}
+                />
+              </Compare>
             )}
             {(page === "computer-science" || page === "finance") && (
-              <CareerDashboard
-                key={page}
-                area={page === "computer-science" ? "cs" : "finance"}
-                careers={careers}
-                sourceRegistry={
-                  data.sources as Record<
-                    string,
-                    { name?: string; url?: string }
-                  >
-                }
-                onPlan={(career, weights) => useCareer(career, "path", weights)}
-                onGuide={(career) => go("guides", career.soc)}
-                saved={prefs.saved}
-                onToggleSave={(id) =>
-                  setPrefs((current) => ({
-                    ...current,
-                    saved: current.saved.includes(id)
-                      ? current.saved.filter((savedId) => savedId !== id)
-                      : [...current.saved, id],
-                  }))
-                }
-              />
+              <LatePage>
+                <SubjectPage
+                  key={page}
+                  subject={page}
+                  view={detail}
+                  careers={careers}
+                  tags={prefs.discovery?.tags ?? tagsFromAnswers(prefs.answers)}
+                  nation={prefs.nation}
+                  onPlan={(career, weights) =>
+                    useCareer(career, "overview", weights)
+                  }
+                />
+              </LatePage>
             )}
             {page === "conversation" && (
               <Discovery
-                mode={prefs.discovery?.mode ?? "explore"}
+                mode={own.discovery?.mode ?? "explore"}
                 careers={careers}
                 draft={{
-                  answers: prefs.discovery?.answers ?? {},
-                  step: prefs.discovery?.step ?? 0,
+                  answers: own.discovery?.answers ?? {},
+                  step: own.discovery?.step ?? 0,
                 }}
                 onDraft={(draft) =>
                   update({
                     discovery: {
-                      ...prefs.discovery,
-                      mode: prefs.discovery?.mode ?? "explore",
+                      ...own.discovery,
+                      mode: own.discovery?.mode ?? "explore",
                       ...draft,
                     },
                   })
@@ -536,10 +510,24 @@ export default function App() {
               />
             )}
             {page === "quiz" && (
-              <QuizPage prefs={prefs} update={update} finish={finish} />
+              <QuizPage prefs={own} update={update} finish={finish} />
             )}
             {page === "jobs" && (
-              <Jobs careers={careers} onExplore={exploreCareer} />
+              <Jobs
+                soc={detail}
+                pair={prefs.compare ?? examplePair}
+                onPair={(compare) => update({ compare })}
+                onPlan={(career) => useCareer(career, "overview")}
+                onExplore={exploreCareer}
+                saved={prefs.saved}
+                onToggleSave={(id) =>
+                  update({
+                    saved: prefs.saved.includes(id)
+                      ? prefs.saved.filter((savedId) => savedId !== id)
+                      : [...prefs.saved, id],
+                  })
+                }
+              />
             )}
             {page === "matches" &&
               (prefs.completed ? (
@@ -550,13 +538,12 @@ export default function App() {
                   ranking={ranking}
                   error={matchError}
                   onRetry={() => setReload((r) => r + 1)}
-                  onInspect={setInspect}
                   choose={choose}
                   update={update}
                   go={go}
                 />
               ) : (
-                empty
+                <NoMatches onTalk={() => start()} />
               ))}
             {page === "overview" &&
               (primary ? (
@@ -564,14 +551,12 @@ export default function App() {
                   careers={selected}
                   prefs={prefs}
                   update={update}
-                  go={go}
                   onExport={exportPlan}
-                  onReset={resetPlan}
+                  isExample={isExample}
+                  onReset={isExample ? leaveExample : resetPlan}
                 />
-              ) : prefs.completed ? (
-                <NeedChoices go={go} />
               ) : (
-                empty
+                noPlan
               ))}
             {page === "path" &&
               (primary ? (
@@ -593,11 +578,9 @@ export default function App() {
                     })
                   }
                   onExport={exportPlan}
-                  onOpportunities={() => go("opportunities")}
-                  onGuide={() => go("guides", primary.soc)}
                 />
               ) : (
-                <NeedChoices go={go} />
+                noPlan
               ))}
             {page === "opportunities" &&
               (primary ? (
@@ -608,34 +591,41 @@ export default function App() {
                   notify={setToast}
                 />
               ) : (
-                <NeedChoices go={go} />
+                noPlan
               ))}
             {page === "guides" && careers.length > 0 && (
-              <Guides
-                key={guideCareer?.soc ?? "all"}
-                careers={
-                  guideCareer
-                    ? [guideCareer]
-                    : selected.length
-                      ? selected
-                      : careers
-                }
-              />
+              <LatePage>
+                <Guides
+                  careers={[
+                    ...selected,
+                    ...careers.filter(
+                      ({ soc }) => !prefs.selected.includes(soc),
+                    ),
+                  ]}
+                  chosen={detail}
+                />
+              </LatePage>
             )}
             {page === "evidence" && (
-              <Evidence
-                data={data}
-                selected={
-                  selected.length
-                    ? selected
-                    : careers.filter((c) =>
-                        ["2134", "2121", "2451"].includes(c.soc),
-                      )
-                }
-              />
+              <LatePage>
+                <Evidence
+                  data={data}
+                  selected={
+                    selected.length
+                      ? selected
+                      : careers.filter((c) =>
+                          ["2134", "2121", "2451"].includes(c.soc),
+                        )
+                  }
+                />
+              </LatePage>
             )}
-            {page === "blackrock" && <EmployerPulse careers={careers} />}
-          </div>
+            {page === "blackrock" && (
+              <LatePage>
+                <EmployerPulse careers={careers} />
+              </LatePage>
+            )}
+          </>
         )}
       </main>
       <footer className="site-foot">
@@ -647,38 +637,6 @@ export default function App() {
       <div role="status" className="toast">
         {toast}
       </div>
-      {inspect && (
-        <CareerDetail
-          career={inspect}
-          page={page}
-          selected={prefs.selected}
-          onChoose={choose}
-          onExplore={exploreCareer}
-          onClose={() => setInspect(null)}
-        />
-      )}
     </>
-  );
-}
-
-function JobsTabs({ page }: { page: Page }) {
-  return (
-    <nav className="sub-nav" aria-label="Jobs sections">
-      {(
-        [
-          ["jobs", "All jobs"],
-          ["computer-science", "Computer Science"],
-          ["finance", "Finance"],
-        ] as const
-      ).map(([id, label]) => (
-        <a
-          key={id}
-          href={address(id)}
-          aria-current={page === id ? "page" : undefined}
-        >
-          {label}
-        </a>
-      ))}
-    </nav>
   );
 }

@@ -1,0 +1,100 @@
+.subject h1 + .intro {
+  margin-bottom: 28px;
+}
+.subject-jobs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.subject-jobs li {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px 28px;
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+}
+.subject-jobs h2 {
+  font-size: clamp(22px, 2.1vw, 32px);
+  letter-spacing: -0.02em;
+}
+.subject-jobs h2 a {
+  display: block;
+  padding: 6px 0;
+  text-decoration: none;
+}
+.subject-jobs h2 a:hover {
+  text-decoration: underline;
+}
+.subject-jobs b {
+  font-size: clamp(20px, 1.8vw, 26px);
+  letter-spacing: -0.02em;
+}
+.subject-jobs .cap {
+  display: block;
+}
+.subject-sources {
+  display: grid;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.subject-weights,
+.subject-result {
+  max-width: 760px;
+}
+.subject-weights label {
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 700;
+}
+.subject-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+  margin-bottom: 8px;
+}
+.subject-presets [aria-pressed="true"] {
+  text-decoration-thickness: 3px;
+}
+.subject-result {
+  min-height: 420px;
+  margin: 36px 0 28px;
+}
+.subject-result .all li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.subject-comparison details p {
+  max-width: 44em;
+}
+.subject-comparison details p + p {
+  margin-top: 12px;
+}
+.subject-trade-offs {
+  margin-top: clamp(44px, 5vw, 72px);
+}
+.subject-trade-offs h3 + p {
+  max-width: 44em;
+  margin: 12px 0 20px;
+}
+.subject-trade-offs table {
+  min-width: 820px;
+  margin-bottom: 16px;
+  table-layout: fixed;
+}
+.subject-trade-offs th .src,
+.subject-trade-offs td .src {
+  display: block;
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  .subject-jobs li {
+    grid-template-columns: 1fr 1fr;
+  }
+  .subject-jobs h2 {
+    grid-column: 1 / -1;
+  }
+}

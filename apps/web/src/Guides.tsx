@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { Career, GuideProvenanceFields } from "./types";
-import { Icon } from "./icons";
+import type { Career, GuidePath, GuideProvenanceFields } from "./types";
+import { address } from "./routes";
 import { api } from "./store";
+import { Notice } from "./ui";
+import { useCatalogue } from "./useCatalogue";
 import {
   AI_LABEL,
   guideProvenance,
@@ -17,7 +19,9 @@ import {
 import { normalisePreferences } from "./preferences";
 import { tagsFromAnswers } from "./quiz";
 import "./guides.css";
-import "./evidenceStats.css";
+
+/** What the chatbot needs to know about a career. */
+type Topic = Pick<Career, "soc" | "title">;
 
 type Source = {
   id?: string;
@@ -94,13 +98,60 @@ function sourceLinks(sources: Source[] = []) {
   });
 }
 
-export default function Guides({ careers }: { careers: Career[] }) {
-  const [soc, setSoc] = useState(careers[0]?.soc ?? "");
+/** `chosen` is the SOC code in the address. It may be any catalogue job, also one outside `careers`. */
+export default function Guides({
+  careers,
+  chosen,
+}: {
+  careers: Topic[];
+  chosen: string | null;
+}) {
+  const known = careers.find((item) => item.soc === (chosen ?? careers[0].soc));
+  return known ? (
+    <Conversation careers={careers} career={known} />
+  ) : (
+    <OtherJob careers={careers} soc={chosen!} />
+  );
+}
+
+function OtherJob({ careers, soc }: { careers: Topic[]; soc: string }) {
+  const { jobs, error, retry } = useCatalogue();
+  const job = jobs?.find((item) => item.soc === soc);
+  if (job) return <Conversation careers={[job, ...careers]} career={job} />;
+  if (!jobs && !error)
+    return (
+      <p className="guide-page wait" role="status">
+        Loading the job…
+      </p>
+    );
+  return (
+    <div className="guide-page" role="alert">
+      <Notice
+        title={error ? "The job did not load" : "No such job"}
+        text={error || "The address does not match any job in Avenir."}
+      >
+        {error && (
+          <button type="button" className="act" onClick={retry}>
+            Try again
+          </button>
+        )}
+        <a className="act quiet" href={address("guides")}>
+          Open the chatbot
+        </a>
+      </Notice>
+    </div>
+  );
+}
+
+function Conversation({
+  careers,
+  career,
+}: {
+  careers: Topic[];
+  career: Topic;
+}) {
   const [acceptsProfile, setAcceptsProfile] = useState(false);
   const [quiz] = useState(storedQuizState);
-  const career = careers.find((item) => item.soc === soc) ?? careers[0];
-  const singleCareer = careers.length === 1;
-  const quizState: QuizState | null = quiz ? { ...quiz, acceptsProfile } : null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -117,65 +168,48 @@ export default function Guides({ careers }: { careers: Career[] }) {
   }, []);
 
   return (
-    <section
-      className={`evidence-guide${singleCareer ? " evidence-guide-single" : ""}`}
-      aria-labelledby="guide-page-title"
-    >
-      <header className="page-heading">
-        <div>
-          <h1 id="guide-page-title">Chatbot</h1>
-        </div>
-      </header>
-      {career ? (
-        <div className="evidence-guide-layout">
-          {!singleCareer && (
-            <aside className="evidence-guide-careers">
-              <h2>Choose a career</h2>
-              <nav aria-label="Career for your guide">
-                {careers.map((item) => (
-                  <button
-                    key={item.soc}
-                    type="button"
-                    aria-pressed={career.soc === item.soc}
-                    onClick={() => setSoc(item.soc)}
-                  >
-                    <span>
-                      <strong>{item.title}</strong>
-                      <small>{item.sector}</small>
-                    </span>
-                    <Icon name="chevron" size={16} />
-                  </button>
-                ))}
-              </nav>
-              <p>
-                Conversations last while this guide is open. Switching careers
-                starts a new conversation.
-              </p>
-            </aside>
-          )}
-          {/* A separate instance prevents a late response entering another career's conversation. */}
-          <CareerGuide
-            key={career.soc}
-            career={career}
-            compact={singleCareer}
-            quizState={quizState}
-          />
-        </div>
-      ) : (
-        <div className="empty-state">
-          <Icon name="book" size={32} />
-          <h2>No career profiles are available.</h2>
-          <p>Reload the career collection to open an evidence guide.</p>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => window.location.reload()}
+    <div className="guide-page">
+      <h1>Chatbot</h1>
+      <div className="guide-layout">
+        <div className="guide-careers">
+          <label htmlFor="guide-career">Choose a career</label>
+          <select
+            id="guide-career"
+            value={career.soc}
+            onChange={(event) => {
+              window.location.hash = address("guides", event.target.value);
+            }}
           >
-            Reload career evidence
-          </button>
+            {careers.map((item) => (
+              <option key={item.soc} value={item.soc}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+          <nav aria-label="Choose a career">
+            {careers.map((item) => (
+              <a
+                key={item.soc}
+                href={address("guides", item.soc)}
+                aria-current={career.soc === item.soc ? "page" : undefined}
+              >
+                {item.title}
+              </a>
+            ))}
+          </nav>
+          <p className="src">
+            Conversations last while this page is open. Switching careers starts
+            a new one.
+          </p>
         </div>
-      )}
-    </section>
+        {/* A separate instance prevents a late response entering another career's conversation. */}
+        <CareerGuide
+          key={career.soc}
+          career={career}
+          quizState={quiz && { ...quiz, acceptsProfile }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -189,57 +223,58 @@ function GuideAnchor({ href, label }: { href: string; label: string }) {
       rel="noopener noreferrer"
       aria-label={`${label} (opens in a new tab)`}
     >
-      {label} <Icon name="external" size={13} />
+      {label}
     </a>
   );
 }
 
-function GuidePathCard({ path }: { path: GuideReplyExtras["path"] }) {
-  if (!path) return null;
+function GuidePathSummary({ path }: { path: GuidePath }) {
   return (
-    <section className="evidence-guide-sources" aria-label="Your path">
+    <section className="guide-part" aria-label="Your path">
       <h4>Your path</h4>
-      {path.routes.length > 0 && (
-        <>
-          <strong>Routes</strong>
-          <ul>
-            {path.routes.map((route) => (
-              <li key={route.label}>
-                {route.label}
-                {route.summary && <small> {route.summary}</small>}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {path.courses.length > 0 && (
-        <>
-          <strong>Courses</strong>
-          <ul>
-            {path.courses.map((course) => (
-              <li key={course.label}>
-                {course.href ? (
-                  <GuideAnchor href={course.href} label={course.label} />
-                ) : (
-                  course.label
-                )}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {path.skills.length > 0 && (
-        <>
-          <strong>Skills to build</strong>
-          <ul>
-            {path.skills.map((skill) => (
-              <li key={skill}>{skill}</li>
-            ))}
-          </ul>
-        </>
-      )}
+      <div className="guide-path">
+        {path.routes.length > 0 && (
+          <div>
+            <h5>Routes</h5>
+            <ul>
+              {path.routes.map((route) => (
+                <li key={route.label}>
+                  {route.label}
+                  {route.summary && <small>{route.summary}</small>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {path.courses.length > 0 && (
+          <div>
+            <h5>Courses</h5>
+            <ul>
+              {path.courses.map((course) => (
+                <li key={course.label}>
+                  {course.href ? (
+                    <GuideAnchor href={course.href} label={course.label} />
+                  ) : (
+                    course.label
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {path.skills.length > 0 && (
+          <div>
+            <h5>Skills to build</h5>
+            <ul>
+              {path.skills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
       {path.grades_note && (
-        <p className="evidence-guide-note">
+        <p>
           <strong>About grades.</strong> {path.grades_note}
         </p>
       )}
@@ -252,14 +287,91 @@ function GuidePathCard({ path }: { path: GuideReplyExtras["path"] }) {
   );
 }
 
+function Answer({ message }: { message: Message }) {
+  const sources = sourceLinks(message.sources);
+  const provenance = message.provenance ?? guideProvenance(null);
+  const written = provenance.mode === "llm_grounded";
+  const links = message.extras?.links ?? [];
+  return (
+    <article className="guide-answer">
+      <h3>{written ? "Career guide" : "Prepared guide"}</h3>
+      <p className="guide-text">{message.text}</p>
+      <p className="src">
+        {provenance.badge}.
+        {written &&
+          ` ${AI_LABEL}${provenance.model ? ` · ${provenance.model}` : ""}.`}
+        {message.extras?.profileUsed &&
+          !!message.profileTags?.length &&
+          ` Using your quiz answers: ${tagWords(message.profileTags)}.`}
+      </p>
+      {provenance.checkedFigures.length > 0 && (
+        <div className="guide-part">
+          <h4>Figures matched to evidence</h4>
+          <ul>
+            {provenance.checkedFigures.map((figure) => (
+              <li key={figure}>{figure}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {provenance.validationNote && (
+        <p className="src">{provenance.validationNote}</p>
+      )}
+      {provenance.fallbackNote && (
+        <p className="src">{provenance.fallbackNote}</p>
+      )}
+      {message.extras?.path && <GuidePathSummary path={message.extras.path} />}
+      {links.length > 0 && (
+        <div className="guide-part">
+          <h4>Links for this answer</h4>
+          <ul>
+            {links.map((link) => (
+              <li key={link.href}>
+                <GuideAnchor {...link} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {sources.length > 0 && (
+        <div className="guide-part">
+          <h4>Sources for this answer</h4>
+          <ul>
+            {sources.map((source) => (
+              <li key={source.url}>
+                <GuideAnchor href={source.url} label={source.name} />
+                {source.coverage && <small>{source.coverage}</small>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {!sources.length && !links.length && (
+        <p className="src">
+          No source links are available for this reply. Check details with the
+          relevant course provider or employer.
+        </p>
+      )}
+      {provenance.basedOn.length > 0 && (
+        <details>
+          <summary>Based on ({provenance.basedOn.length})</summary>
+          <ul>
+            {provenance.basedOn.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </article>
+  );
+}
+
 export function CareerGuide({
   career,
-  compact = false,
   embedded = false,
   quizState = null,
 }: {
-  career: Career;
-  compact?: boolean;
+  career: Topic;
   embedded?: boolean;
   quizState?: QuizState | null;
 }) {
@@ -270,10 +382,8 @@ export function CareerGuide({
   const [error, setError] = useState("");
   const request = useRef<AbortController | null>(null);
   const transcript = useRef<HTMLDivElement>(null);
-  const composer = useRef<HTMLTextAreaElement>(null);
+  const lastQuestion = useRef<HTMLElement>(null);
   const inputId = `guide-question-${career.soc}`;
-  const introduction =
-    "Ask about career options, pay, skills, study routes or how technology may shape the work. Replies draw on the career information and sources available here.";
 
   useEffect(() => {
     return () => {
@@ -286,11 +396,14 @@ export function CareerGuide({
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    transcript.current?.scrollTo({
-      top: transcript.current.scrollHeight,
+    lastQuestion.current?.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
     });
   }, [messages, sending]);
+
+  /** For buttons that go away or switch off once pressed, so the keyboard keeps its place. */
+  const focusTranscript = () =>
+    transcript.current?.focus({ preventScroll: true });
 
   async function answerQuestion(question: PendingQuestion) {
     if (request.current) return;
@@ -312,7 +425,7 @@ export function CareerGuide({
         controller.signal,
       );
       if (controller.signal.aborted || request.current !== controller) return;
-      if (typeof response.text !== "string" || !response.text.trim())
+      if (typeof response?.text !== "string" || !response.text.trim())
         throw new Error("The guide returned an empty reply. Please try again.");
       setMessages((previous) => [
         ...previous,
@@ -357,203 +470,89 @@ export function CareerGuide({
 
   return (
     <section
-      className={`evidence-guide-chat${embedded ? " evidence-guide-chat--embedded" : ""}${messages.length ? " has-messages" : ""}`}
+      className="guide"
       aria-labelledby={embedded ? undefined : "guide-career-title"}
       aria-label={embedded ? `Career chat about ${career.title}` : undefined}
     >
       {!embedded && (
-        <header className="evidence-guide-header">
-          <div>
-            <h2 id="guide-career-title">Career chatbot</h2>
-          </div>
+        <header>
+          <h2 id="guide-career-title">{career.title}</h2>
+          <p className="intro">
+            Ask about the work, pay, skills, study routes or how technology may
+            change the job. Answers draw on the career information and sources
+            in Avenir.
+          </p>
+          <p className="src">
+            Use this as a starting point. Check sources and current entry
+            requirements before making a decision.
+          </p>
         </header>
       )}
-      {(!embedded || messages.length > 0 || sending) && (
-        <div
-          className="evidence-guide-transcript"
-          ref={transcript}
-          role="log"
-          aria-label="Chatbot conversation"
-          aria-live="polite"
-          aria-relevant="additions text"
-          aria-busy={sending}
-          tabIndex={0}
-        >
-          {!embedded && (
-            <article className="evidence-guide-message">
-              {!compact && <h3>Explore career options</h3>}
-              <p>{introduction}</p>
-              <p className="evidence-guide-note">
-                Use this as a starting point. Check sources and current entry
-                requirements before making a decision.
-              </p>
+      <div
+        className="guide-transcript"
+        ref={transcript}
+        role="log"
+        aria-label="Chatbot conversation"
+        aria-live="polite"
+        aria-relevant="additions text"
+        aria-busy={sending}
+        tabIndex={-1}
+      >
+        {messages.map((message, index) =>
+          message.role === "user" ? (
+            <article className="guide-asked" key={index} ref={lastQuestion}>
+              <h3>You</h3>
+              <p className="guide-text">{message.text}</p>
             </article>
-          )}
-          {messages.map((message, index) => {
-            const sources = sourceLinks(message.sources);
-            const provenance =
-              message.role === "guide"
-                ? (message.provenance ?? guideProvenance(null))
-                : null;
-            return (
-              <article
-                className={`evidence-guide-message ${message.role === "user" ? "evidence-guide-question" : "evidence-guide-answer"}`}
-                key={index}
-              >
-                <h3>
-                  {message.role === "user"
-                    ? "You"
-                    : provenance?.mode === "llm_grounded"
-                      ? "Career guide"
-                      : "Prepared guide"}
-                </h3>
-                <p>{message.text}</p>
-                {provenance && (
-                  <div className="evidence-guide-provenance">
-                    <span className="subtle-badge">{provenance.badge}</span>
-                    {provenance.mode === "llm_grounded" && (
-                      <small>
-                        {AI_LABEL}
-                        {provenance.model && ` · ${provenance.model}`}
-                      </small>
-                    )}
-                  </div>
-                )}
-                {!!provenance?.checkedFigures.length && (
-                  <div className="evidence-guide-sources">
-                    <h4>Figures matched to evidence</h4>
-                    <ul>
-                      {provenance.checkedFigures.map((figure) => (
-                        <li key={figure}>{figure}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {provenance?.validationNote && (
-                  <p className="evidence-guide-note">
-                    {provenance.validationNote}
-                  </p>
-                )}
-                {provenance?.fallbackNote && (
-                  <p className="evidence-guide-note">
-                    {provenance.fallbackNote}
-                  </p>
-                )}
-                {message.extras?.profileUsed && message.profileTags?.length ? (
-                  <p className="evidence-guide-provenance">
-                    <span className="subtle-badge">
-                      Using your quiz answers: {tagWords(message.profileTags)}
-                    </span>
-                  </p>
-                ) : null}
-                {message.extras?.path && (
-                  <GuidePathCard path={message.extras.path} />
-                )}
-                {message.extras && message.extras.links.length > 0 && (
-                  <div className="evidence-guide-sources">
-                    <h4>Links for this answer</h4>
-                    <ul>
-                      {message.extras.links.map((link) => (
-                        <li key={link.href}>
-                          <GuideAnchor href={link.href} label={link.label} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {provenance && provenance.basedOn.length > 0 && (
-                  <details className="evidence-guide-based-on">
-                    <summary>Based on ({provenance.basedOn.length})</summary>
-                    <ul>
-                      {provenance.basedOn.map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-                {message.role === "guide" &&
-                  (sources.length ? (
-                    <div className="evidence-guide-sources">
-                      <h4>Sources for this answer</h4>
-                      <ul>
-                        {sources.map((source) => (
-                          <li key={source.url}>
-                            <a
-                              href={source.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`${source.name} (opens in a new tab)`}
-                            >
-                              {source.name} <Icon name="external" size={13} />
-                            </a>
-                            {source.coverage && (
-                              <small>{source.coverage}</small>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : !message.extras?.links.length ? (
-                    <p className="evidence-guide-note">
-                      No source links are available for this reply. Check
-                      details with the relevant course provider or employer.
-                    </p>
-                  ) : null)}
-              </article>
-            );
-          })}
-          {sending && (
-            <div className="evidence-guide-loading" role="status">
-              <span className="spinner" aria-hidden="true" />
-              Looking through the career evidence…
-            </div>
-          )}
-        </div>
-      )}
-      {!embedded && messages.length === 0 && (
-        <div
-          className="evidence-guide-suggestions"
-          aria-label="Suggested questions"
-        >
-          {suggestions.map((question) => (
-            <button
-              type="button"
-              disabled={sending}
-              onClick={() => send(question)}
-              key={question}
-            >
-              {question}
-              <Icon name="plus" size={15} />
-            </button>
-          ))}
-        </div>
-      )}
+          ) : (
+            <Answer message={message} key={index} />
+          ),
+        )}
+        {sending && <p role="status">Looking through the career evidence…</p>}
+      </div>
       {failed && (
-        <div className="evidence-guide-error" role="alert">
+        <div className="guide-error" role="alert">
           <p>{error} Your question is kept above.</p>
           <button
             type="button"
-            className="button secondary"
-            onClick={() => void answerQuestion(failed)}
-            disabled={sending}
+            className="act quiet"
+            onClick={() => {
+              void answerQuestion(failed);
+              focusTranscript();
+            }}
           >
-            <Icon name="refresh" size={15} /> Retry question
+            Retry question
           </button>
         </div>
       )}
+      {!embedded && messages.length === 0 && (
+        <ul className="guide-suggestions" aria-label="Suggested questions">
+          {suggestions.map((question) => (
+            <li key={question}>
+              <button
+                type="button"
+                onClick={() => {
+                  send(question);
+                  focusTranscript();
+                }}
+              >
+                {question}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <form
-        className="evidence-guide-composer"
         onSubmit={(event) => {
           event.preventDefault();
           send(input);
-          composer.current?.focus();
+          focusTranscript();
         }}
       >
         <label htmlFor={inputId}>Ask a question</label>
         <div>
           <textarea
             id={inputId}
-            ref={composer}
             value={input}
             maxLength={questionLimit}
             rows={2}
@@ -572,11 +571,11 @@ export function CareerGuide({
           />
           <button
             type="submit"
-            className="button primary"
+            className="act"
             disabled={!input.trim() || sending}
             aria-label="Send question"
           >
-            <span>Send</span> <Icon name="arrow" size={18} />
+            Send
           </button>
         </div>
       </form>

@@ -5,7 +5,7 @@
  * Descriptions and suggested projects are Avenir editorial guidance; labour-market
  * numbers must come from the ML artefacts, never from this file.
  */
-export interface UniversityOption {
+interface UniversityOption {
   name: string;
   course: string;
   url: string;
@@ -33,9 +33,6 @@ export interface CareerContent {
   opportunities: CareerOpportunity[];
   firstSteps: string[];
 }
-
-export const contentDisclaimer =
-  "Explore these course examples and organisers. Check current dates, entry requirements, costs, accessibility and eligibility on the linked website. These are discovery links, not confirmed openings or rankings.";
 
 const courses = {
   glasgowComputing: {
@@ -675,7 +672,7 @@ const teaching: CareerContent = {
 };
 
 /** One entry for every SOC in Arsenii's committed 20-career demo set. */
-export const careerContent: Record<string, CareerContent> = {
+const careerContent: Record<string, CareerContent> = {
   "2134": computing,
   "3544": {
     ...quantitative,

@@ -62,8 +62,8 @@ test('an explicit saved route takes precedence over the career default', () => {
 test('relative employment labels follow metric metadata, including a zero baseline', () => {
   assert.equal(isRelativeDemand?.({ as_of: '2022-2025', extra: {} }), false);
   assert.equal(isRelativeDemand?.({ as_of: '2022-2025', extra: { typical_occupation_trend: 0 } }), true);
-  assert.equal(demandTrendLabel?.({ extra: { typical_occupation_trend: 0.03 } }), 'Employment trend vs typical');
-  assert.equal(demandTrendLabel?.({ as_of: '2021-2025' }), 'Employment trend');
+  assert.equal(demandTrendLabel?.({ extra: { typical_occupation_trend: 0.03 } }), 'Growth against the typical job');
+  assert.equal(demandTrendLabel?.({ as_of: '2021-2025' }), 'Growth');
 });
 
 test('price labels preserve supplied tax-year metadata and legacy fallback', () => {
@@ -86,7 +86,7 @@ test('export keeps relative demand distinct from absolute growth and carries its
     note: 'Yearly job change relative to the typical occupation.',
   };
   const html = buildPlanDocument(plan);
-  for (const text of ['Employment trend vs typical', '2022-2025', '-2.0% / year', 'relative to the typical occupation', '-5.0% / year', '1.0% / year', 'indicative, not accurate estimates']) {
+  for (const text of ['Growth against the typical job', '2022-2025', '-2.0% a year', 'compared with the typical job', '-5.0% a year to +1.0% a year', 'History, not a forecast', 'indicative, not accurate estimates']) {
     assert.ok(html.includes(text), text);
   }
 });
@@ -103,7 +103,7 @@ test('a direct comparison plan exports actual pay and trend weights without inte
   const plan = input();
   plan.preferences.weights = { pay: 75, interest: 0, need: 25 };
   const header = buildPlanDocument(plan).split('<section>')[0];
-  for (const text of ['Pay 75%', 'Historical employment trend 25%', 'No interest profile used']) assert.ok(header.includes(text), text);
+  for (const text of ['Pay 75%', 'Growth 25%', 'No interest profile used']) assert.ok(header.includes(text), text);
   assert.ok(!header.includes('Interest 0%'));
 });
 
@@ -111,6 +111,6 @@ test('a completed discovery plan retains its actual three-priority summary', () 
   const plan = input();
   plan.preferences.completed = true;
   const header = buildPlanDocument(plan).split('<section>')[0];
-  for (const text of ['Pay 30%', 'Interest 45%', 'Historical demand 25%']) assert.ok(header.includes(text), text);
+  for (const text of ['Pay 30%', 'Interest 45%', 'Growth 25%']) assert.ok(header.includes(text), text);
   assert.ok(!header.includes('No interest profile used'));
 });
