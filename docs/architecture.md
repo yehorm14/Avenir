@@ -1,6 +1,6 @@
 # Architecture
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-28_
 
 ## Overview
 Avenir helps UK school leavers compare careers (Computer Science and Finance, 412 occupation profiles, 20 demo careers in the quiz) using sourced pay, employment and automation-exposure evidence, then save a plan in the browser. One FastAPI process serves the React app and two API layers: the canonical `/api/v1` decision API (`services/api`) and the experience API (`apps/web/api`) that the UI calls. All evidence comes from committed JSON snapshots built offline from ONS, ILO, ESCO and other sources; live sources (Adzuna, an LLM, Gemini TTS) are optional and always fall back to snapshots or templates. See ADR-001 to ADR-005.
@@ -52,7 +52,8 @@ flowchart LR
 | Module / path | Responsibility | Depends on | Tests |
 |---|---|---|---|
 | `apps/web/api` | Production ASGI app (`application.py`): mounts `services/api`, adds experience endpoints wrapped in the same `ok()` envelope, the main-journey ranker (`ranking.py`, `discovery.py`), strips mock catalogue and routes data (`product_data.py`), security headers, rate limits (`rate_limit.py`), guide chatbot with evidence-checked claims (`guide_*.py`), TTS, outreach drafts, serves `dist/` | `avenir_api`, contracts, adapters, `pathfinder_ml`, `avenir_pathfinder` | 15 files, about 139 functions (`apps/web/api/tests`) |
-| `apps/web/src` | React SPA: `App.tsx` holds hash routing and shared state, with one file per page (`Matches.tsx`, `Pathway.tsx`, `MyPlan.tsx` and so on); state in `localStorage` (`store.ts`) | `/api/*` same origin | 12 node:test files (pure logic) + 1 Playwright spec |
+| `apps/web/src` | React SPA: `App.tsx` holds hash routing and shared state, with one file per page (`Matches.tsx`, `Pathway.tsx`, `MyPlan.tsx` and so on); state in `localStorage` (`store.ts`) | `/api/*` same origin | 13 node:test files (pure logic) + 1 Playwright spec |
+| `apps/web/src/stage` | The crowds and the glass. `arrangements.ts` turns job figures into spots (pure), `motion.ts` moves the pieces (pure), `painter.ts` draws them with WebGL2 and `flatPainter.ts` without, `crowd.ts` owns the one canvas, `glass.ts` and `row.ts` are the glass over the radio buttons, `questions.ts` holds the four questions with their wording and source lines. Pages use `Floor.tsx`, `GlassRow.tsx` and `Source.tsx` with the plain `StageJob` type from `job.ts`. See [ADR-007](decisions/ADR-007-own-webgl2-code-for-the-crowds.md) | `types.ts`, `metricLabel.ts` | `tests/stage.test.mjs` |
 | `services/api` (`avenir_api`) | Canonical `/api/v1` decision API: 14 routes (careers, history, crises, backtest, routes, profile, recommendations, hedge, demo switch), envelope, error mapping, CORS, `/health` | contracts, decision, adapters | 6 files, 56 functions; `test_openapi.py` keeps `docs/openapi.json` current |
 | `packages/contracts` (`avenir_contracts`) | Pydantic models (strict and loose), `Metric`, envelope, vocab, `load_data()` into `AvenirData`, ports with offline defaults, mock and example generators | `pathfinder_ml` | 4 files, 31 functions |
 | `packages/decision` (`avenir_decision`) | Pure ranking: fit, components (return, market risk, disruption risk), picks, hedge, roadmap, notices, first-idea matching | contracts, `pathfinder_ml` (flag text) | 11 files, about 95 functions |
