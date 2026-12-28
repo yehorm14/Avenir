@@ -120,6 +120,7 @@ export default function Finder({
         ref={list}
         id={`${id}list`}
         role="listbox"
+        tabIndex={-1}
         aria-label="Jobs"
         hidden={!found.length}
         style={{ maxHeight: height }}

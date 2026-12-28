@@ -425,7 +425,7 @@ export function CareerGuide({
         controller.signal,
       );
       if (controller.signal.aborted || request.current !== controller) return;
-      if (typeof response.text !== "string" || !response.text.trim())
+      if (typeof response?.text !== "string" || !response.text.trim())
         throw new Error("The guide returned an empty reply. Please try again.");
       setMessages((previous) => [
         ...previous,

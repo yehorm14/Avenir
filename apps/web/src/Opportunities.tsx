@@ -104,7 +104,7 @@ export default function Opportunities({
             checked={onlySaved}
             onChange={(event) => setOnlySaved(event.target.checked)}
           />
-          Saved only ({prefs.saved.length})
+          Saved only ({allOpportunities.filter(isSaved).length})
         </label>
       </div>
       <p role="status">

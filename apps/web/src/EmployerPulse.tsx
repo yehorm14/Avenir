@@ -254,7 +254,7 @@ export default function EmployerPulse({ careers }: { careers: Career[] }) {
   >(undefined);
   useEffect(() => {
     let live = true;
-    fetch(employerDataUrl)
+    fetch(employerDataUrl, { signal: AbortSignal.timeout(20_000) })
       .then((response) => (response.ok ? response.json() : null))
       .then((raw) => live && setEmployerData(parseEmployerData(raw)))
       .catch(() => live && setEmployerData(null));

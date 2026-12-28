@@ -197,12 +197,12 @@ test("a late example response after leaving the home page is ignored", async ({
   await page.getByRole("link", { name: "Continue my plan" }).click();
   await expect(page).toHaveURL(/#\/overview$/);
   await expect(
-    page.getByRole("heading", { name: "Software developer" }),
+    page.getByRole("heading", { level: 1, name: /^Software developer$/ }),
   ).toBeVisible();
   release();
   await page.waitForTimeout(1000);
   await expect(
-    page.getByRole("heading", { name: "Software developer" }),
+    page.getByRole("heading", { level: 1, name: /^Software developer$/ }),
   ).toBeVisible();
   await expect(
     page.getByRole("complementary", { name: "Example profile" }),
@@ -250,6 +250,17 @@ for (const [name, leave] of [
     async (page) => {
       await page.goto("/#/quiz");
       await page.locator(".opts button").first().click();
+    },
+  ],
+  [
+    "clearing the example",
+    async (page) => {
+      await page.goto("/#/overview");
+      await page.getByRole("button", { name: "Clear saved plan" }).click();
+      await expect(page.getByRole("alert")).toContainText(
+        "your own plan, it comes back",
+      );
+      await page.getByRole("button", { name: "Clear this plan" }).click();
     },
   ],
 ]) {

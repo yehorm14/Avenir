@@ -552,7 +552,8 @@ export default function App() {
                   prefs={prefs}
                   update={update}
                   onExport={exportPlan}
-                  onReset={resetPlan}
+                  isExample={isExample}
+                  onReset={isExample ? leaveExample : resetPlan}
                 />
               ) : (
                 noPlan

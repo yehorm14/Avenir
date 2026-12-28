@@ -36,11 +36,13 @@ export default function MyPlan({
   careers,
   prefs,
   update,
+  isExample,
   onExport,
   onReset,
 }: {
   careers: Career[];
   prefs: Preferences;
+  isExample: boolean;
   update: (change: Partial<Preferences>) => void;
   onExport: () => void;
   onReset: () => void;
@@ -267,16 +269,18 @@ export default function MyPlan({
           </section>
         )}
 
-        <Keeping onExport={onExport} onReset={onReset} />
+        <Keeping isExample={isExample} onExport={onExport} onReset={onReset} />
       </div>
     </>
   );
 }
 
 function Keeping({
+  isExample,
   onExport,
   onReset,
 }: {
+  isExample: boolean;
   onExport: () => void;
   onReset: () => void;
 }) {
@@ -304,8 +308,9 @@ function Keeping({
       {asking && (
         <div className="plan-confirm" role="alert">
           <p className="plan-words">
-            Clear your choices, answers, notes, progress and saved opportunities
-            from this browser?
+            {isExample
+              ? "Clear Amira’s example from this browser? If you made your own plan, it comes back."
+              : "Clear your choices, answers, notes, progress and saved opportunities from this browser?"}
           </p>
           <div className="acts">
             <button
