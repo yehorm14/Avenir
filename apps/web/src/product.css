@@ -1,23 +1,3 @@
-.plan-navigation {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0 0 34px;
-  padding: 8px 0 16px;
-  border-bottom: 1px solid var(--line);
-}
-.plan-navigation button {
-  flex-shrink: 0;
-  padding: 8px 14px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.plan-navigation button[aria-current] {
-  color: var(--foreground);
-  background: var(--surface-soft);
-}
 .resume-plan {
   width: min(100%, 920px);
   display: flex;
@@ -32,7 +12,7 @@
   display: block;
 }
 .resume-plan span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 3px;
 }
@@ -79,7 +59,7 @@
 }
 .decision-evidence span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .decision-evidence strong {
   font-weight: 500;
@@ -88,11 +68,11 @@
 }
 .decision-evidence strong small {
   display: inline;
-  font-size: 13px;
+  font-size: 14px;
 }
 .decision-evidence small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .decision-note {
@@ -129,7 +109,7 @@
 }
 .decision-route p {
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .decision-buttons {
   display: flex;
@@ -145,7 +125,7 @@
   font-size: 25px;
 }
 .decision-actions .section-header > span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .decision-actions > p {
@@ -194,7 +174,7 @@
   margin-top: 20px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .decision-nation select {
   background: var(--white);
@@ -226,7 +206,7 @@
   vertical-align: top;
 }
 .decision-comparison thead th {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--muted);
 }
@@ -244,12 +224,12 @@
   font-weight: 500;
 }
 .decision-comparison .tiny {
-  font-size: 11px;
+  font-size: 14px;
 }
 .decision-comparison small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 6px;
 }
 .decision-alternatives > .text-button {
@@ -282,7 +262,7 @@
   border-top: 1px solid var(--line);
   max-width: 75ch;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .decision-storage summary {
   color: var(--foreground);
@@ -308,20 +288,8 @@ select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
 [tabindex="0"]:focus-visible {
-  outline: 3px solid #9fc1ff;
+  outline: 3px solid var(--foreground);
   outline-offset: 4px;
-}
-.top-links {
-  flex-wrap: nowrap;
-}
-.top-links > button {
-  flex-shrink: 0;
-}
-.main-content.workspace:has(.pathway-focused) {
-  padding-top: 28px;
-}
-.main-content.workspace:has(.pathway-focused) .plan-navigation {
-  margin-bottom: 24px;
 }
 .pathway-focused .page-heading {
   margin-bottom: 18px;
@@ -342,7 +310,7 @@ summary:focus-visible,
 .pathway-focused .path-hero p {
   max-width: 76ch;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
 }
 .pathway-focused .path-pay {
@@ -351,7 +319,7 @@ summary:focus-visible,
   border: 0;
 }
 .pathway-focused .path-pay > small {
-  font-size: 11px;
+  font-size: 14px;
 }
 .pathway-focused .broad-degree {
   padding: 0;
@@ -382,29 +350,6 @@ summary:focus-visible,
   .pathway-focused .path-pay {
     width: 100%;
     text-align: left;
-  }
-  .topbar,
-  .with-top-nav .topbar {
-    margin: 10px 12px 0;
-    padding: 7px 10px;
-    height: auto;
-    min-height: 56px;
-    top: 10px;
-    max-width: calc(100vw - 24px);
-  }
-  .top-links {
-    display: flex;
-    overflow-x: auto;
-    gap: 2px;
-    padding: 5px 2px;
-    width: 100%;
-    scrollbar-width: thin;
-  }
-  .top-links > button {
-    display: block;
-    padding: 8px 12px;
-    font-size: 12px;
-    white-space: nowrap;
   }
   .mission-section {
     padding: 110px 22px 40px;
@@ -439,14 +384,6 @@ summary:focus-visible,
   .resume-plan .mission-cta {
     flex-shrink: 0;
     padding: 10px 16px;
-  }
-  .plan-navigation {
-    margin-bottom: 25px;
-    gap: 0;
-  }
-  .plan-navigation button {
-    padding: 9px 11px;
-    font-size: 12px;
   }
   .decision-grid {
     grid-template-columns: 1fr;
@@ -497,7 +434,7 @@ summary:focus-visible,
 }
 .decision-chat-heading > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .decision-actions.decision-actions--compact {
   padding: 0;
@@ -524,7 +461,7 @@ summary:focus-visible,
 .decision-actions--compact > summary span {
   margin-left: auto;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .decision-actions--compact > summary svg {
   color: var(--muted);
@@ -533,7 +470,7 @@ summary:focus-visible,
   transform: rotate(90deg);
 }
 .decision-actions--compact > summary:focus-visible {
-  outline: 2px solid #6da2f8;
+  outline: 2px solid var(--foreground);
   outline-offset: -3px;
   border-radius: 12px;
 }
@@ -550,9 +487,6 @@ summary:focus-visible,
   border-bottom: 0;
 }
 
-.jobs-sections {
-  margin: 4px 0 22px;
-}
 .guided-example {
   display: flex;
   justify-content: space-between;
@@ -568,7 +502,7 @@ summary:focus-visible,
   margin: 6px 0 10px;
   max-width: 70ch;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .guided-example-steps {
@@ -590,7 +524,7 @@ summary:focus-visible,
   padding: 6px 12px;
   border-radius: 999px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .guided-example-steps button[aria-current] {
   color: var(--foreground);

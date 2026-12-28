@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { fileURLToPath } from 'node:url';
+
+const { outputFiles } = await build({
+  entryPoints: [fileURLToPath(new URL('../src/jobFigures.ts', import.meta.url))],
+  bundle: true, format: 'esm', write: false,
+});
+const { jobFigures, findJobs } = await import(
+  `data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`
+);
+
+const metric = (value, extra = {}) => ({ value, low: null, high: null, flags: [], status: 'preliminary', ...extra });
+const job = (extra = {}) => ({
+  soc: '2134', title: 'Software developer', match_supported: true,
+  pay: metric(56914, { low: 42289, high: 75794 }), jobs: metric(342.6), trend: metric(0.026), exposure: metric(0.544),
+  ...extra,
+});
+
+test('figures are turned into whole people, a score out of 100 and a plain trend', () => {
+  assert.deepEqual(jobFigures(job()), {
+    soc: '2134', title: 'Software developer', pay: 56914, low: 42289, high: 75794,
+    jobs: 342600, trend: 0.026, exposure: 54,
+    borrowed: { pay: false, jobs: false, trend: false, exposure: false },
+  });
+});
+
+for (const [name, change] of [
+  ['missing', { value: null }],
+  ['suppressed', { flags: ['suppressed'] }],
+  ['pending', { status: 'pending' }],
+])
+  test(`a ${name} figure is null, never zero, and hides its range`, () => {
+    const gone = metric(5, { low: 1, high: 9, ...change });
+    const figures = jobFigures(job({ pay: gone, jobs: gone, trend: gone, exposure: gone }));
+    for (const key of ['pay', 'low', 'high', 'jobs', 'trend', 'exposure']) assert.equal(figures[key], null, key);
+  });
+
+test('a real zero stays zero', () => {
+  const zero = metric(0);
+  const { jobs, trend, exposure } = jobFigures(job({ jobs: zero, trend: zero, exposure: zero }));
+  assert.deepEqual([jobs, trend, exposure], [0, 0, 0]);
+});
+
+test('a figure borrowed from a wider group says so, only for that measure', () => {
+  const trend = metric(-0.06, { flags: ['provisional', 'imputed_parent'] });
+  assert.deepEqual(jobFigures(job({ trend })).borrowed, { pay: false, jobs: false, trend: true, exposure: false });
+});
+
+test('search needs every word, puts guided jobs first, and an empty search lists the guided jobs', () => {
+  const jobs = [
+    job({ soc: '1111', title: 'Web and software tester', match_supported: false }),
+    job({ soc: '1112', title: 'Software sales', match_supported: false }),
+    job(),
+  ];
+  const socs = (text) => findJobs(jobs, text).map((found) => found.soc);
+  assert.deepEqual(socs('SOFTWARE'), ['2134', '1112', '1111']);
+  assert.deepEqual(socs('software web'), ['1111']);
+  assert.deepEqual(socs('2134'), ['2134']);
+  assert.deepEqual(socs('  '), ['2134']);
+  assert.deepEqual(socs('zebra'), []);
+});

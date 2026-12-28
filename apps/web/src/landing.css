@@ -47,7 +47,7 @@
 .subject-role small {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .subject-role h3 {
@@ -62,7 +62,6 @@
   line-height: 1.2;
   font-weight: 450;
   letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
 }
 .mission-cta {
   display: inline-flex;
@@ -83,7 +82,7 @@
   border-color: var(--foreground);
 }
 .mission-cta-primary:hover {
-  background: #f0f3f8;
+  background: var(--foreground);
 }
 .mission-cta-secondary {
   color: var(--foreground);
@@ -93,7 +92,7 @@
 }
 .subject-source {
   margin-top: 27px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.7;
   max-width: 90ch;
 }
@@ -105,7 +104,7 @@
   margin-top: 38px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
 }
 .other-directions > span {
   color: var(--muted);
@@ -116,11 +115,7 @@
 }
 .other-directions button {
   padding: 5px 0;
-  color: #9fc1ff;
-}
-.main-content:has(.avenir-landing) {
-  max-width: none;
-  padding: 0;
+  color: var(--foreground);
 }
 .discovery-result-summary {
   display: flex;
@@ -138,16 +133,16 @@
   margin-bottom: 10px;
 }
 .discovery-result-summary p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   max-width: 760px;
 }
 .discovery-result-summary .fine-print {
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 7px;
 }
 .discovery-result-summary > .text-button {
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
 }
 @media (max-width: 700px) {
@@ -195,7 +190,7 @@
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  color: #fff;
+  color: var(--foreground);
 }
 .explain-lead {
   margin-top: 12px;
@@ -203,14 +198,14 @@
   font-size: clamp(15px, 1.2vw, 17px);
   font-weight: 400;
   line-height: 1.6;
-  color: #e6ebf1;
+  color: var(--foreground);
 }
 .explain-note {
   margin-top: 16px;
   max-width: none;
   font-size: clamp(15px, 1.2vw, 17px);
   line-height: 1.6;
-  color: #e6ebf1;
+  color: var(--foreground);
 }
 .explain-steps {
   display: grid;
@@ -227,7 +222,7 @@
 }
 .explain-steps p {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .step-number {
@@ -237,7 +232,7 @@
   height: 30px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .explain-grid {
@@ -253,7 +248,7 @@
 }
 .explain-grid dd {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .explain-list {
@@ -323,7 +318,7 @@
 }
 .role-explainer span {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
@@ -339,7 +334,7 @@
   padding-left: 18px;
   display: grid;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
 }
 .compare-table {
@@ -356,13 +351,13 @@
   align-items: start;
 }
 .compare-head {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   padding: 12px 0;
 }
 .compare-head span:not(:first-child) {
   color: var(--foreground);
-  font-size: 13px;
+  font-size: 14px;
 }
 .compare-label {
   font-size: 14px;
@@ -371,7 +366,7 @@
 .compare-label small {
   display: block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -380,7 +375,6 @@
   font-size: 24px;
   font-weight: 450;
   letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
 }
 .compare-bar {
   display: block;
@@ -389,10 +383,10 @@
   border-radius: 3px;
 }
 .bar-0 {
-  background: #9fc1ff;
+  background: var(--a);
 }
 .bar-1 {
-  background: #7fd8b5;
+  background: var(--b);
 }
 .compare-chart {
   margin-top: 40px;
@@ -403,7 +397,7 @@
 }
 .compare-chart > p {
   margin: 8px 0 18px;
-  font-size: 13px;
+  font-size: 14px;
   max-width: 70ch;
   line-height: 1.7;
 }
@@ -493,7 +487,7 @@
 }
 .hero-kicker {
   margin-top: 34px;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #9fc1ff;
@@ -536,7 +530,7 @@
   margin: 34px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 14px;
 }
 .hero-facts li {
   padding-left: 22px;
@@ -607,7 +601,7 @@
   fill: rgba(159, 193, 255, 0.16);
 }
 .origin-dot {
-  fill: #9fc1ff;
+  fill: var(--foreground);
 }
 @media (prefers-reduced-motion: reduce) {
   .branch-flow {
@@ -658,8 +652,8 @@
 }
 .path-card:hover .card-box,
 .path-card:focus-visible .card-box {
-  fill: #232a36;
-  stroke: #9fc1ff;
+  fill: var(--surface-soft);
+  stroke: var(--foreground);
 }
 .path-card:focus-visible .card-box {
   stroke-width: 2.5;
@@ -673,14 +667,14 @@
 }
 .path-card:hover .card-arrow,
 .path-card:focus-visible .card-arrow {
-  stroke: #9fc1ff;
+  stroke: var(--foreground);
 }
 
 /* Editorial hero */
 .hero.editorial {
-  background: #fff;
+  background: var(--canvas);
   color: #000;
-  padding: 118px var(--gutter) 0;
+  padding: 32px var(--gutter) 0;
   border-bottom: 0;
   overflow: visible;
 }
@@ -693,7 +687,7 @@
   align-items: baseline;
   gap: 0.2em;
   padding-right: 8px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -737,16 +731,13 @@
   line-height: 2.2;
   padding: 8px 14px;
   color: #000;
-  background: #fff;
+  background: var(--canvas);
   text-transform: none;
 }
 .ed-label {
   margin-top: 22px;
   text-align: center;
-  font:
-    600 13px/1 Inter Variable,
-    Inter,
-    sans-serif;
+  font: 600 13px/1 var(--font);
   letter-spacing: 0.02em;
 }
 .hero.editorial .ed-title {
@@ -761,7 +752,7 @@
   color: #000;
 }
 .hero.editorial .ed-title b {
-  font-family: "Inter Variable", Inter, Arial, sans-serif;
+  font-family: var(--font);
   font-weight: 800;
   letter-spacing: -0.045em;
 }
@@ -784,7 +775,7 @@
 .ed-lede {
   max-width: 46ch;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.65;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -802,17 +793,13 @@
   border-bottom: 1px solid #000;
   color: #000;
   text-align: left;
-  font:
-    700 17px/1.2 Inter Variable,
-    Inter,
-    Arial,
-    sans-serif;
+  font: 700 17px/1.2 var(--font);
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 .ed-options button span {
   font-family: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.04em;
 }
@@ -836,7 +823,7 @@
   background: #000;
   color: #fff;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -896,7 +883,7 @@
   margin: 0;
   padding: 12px 0 22px;
   font-family: inherit;
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.5;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -918,7 +905,7 @@
     --gutter: 22px;
   }
   .hero.editorial {
-    padding: 128px var(--gutter) 0;
+    padding: 24px var(--gutter) 0;
   }
   .ed-meta {
     grid-template-columns: repeat(2, auto);
@@ -971,7 +958,7 @@
 .step-line.fill {
   right: auto;
   height: 1px;
-  background: #fff;
+  background: var(--canvas);
   transition: width 0.25s ease;
 }
 .step-dot {
@@ -992,11 +979,11 @@
 }
 .step-dot.done {
   border-color: #fff;
-  background: #fff;
+  background: var(--canvas);
 }
 .step-dot.on {
   border-color: #fff;
-  background: #fff;
+  background: var(--canvas);
   transform: scale(1.35);
 }
 .step-dot:focus-visible {
@@ -1017,11 +1004,11 @@
   max-width: 80ch;
   font-size: 16px;
   line-height: 1.6;
-  color: #e6ebf1;
+  color: var(--foreground);
 }
 
 .explain-section:has(#how-heading) {
-  background: #fff;
+  background: var(--canvas);
   color: #000;
   border-top-color: transparent;
 }
@@ -1039,7 +1026,7 @@
   background: #000;
 }
 .explain-section:has(#how-heading) .step-dot {
-  background: #fff;
+  background: var(--canvas);
   border-color: rgba(0, 0, 0, 0.45);
 }
 .explain-section:has(#how-heading) .step-dot.done,
@@ -1099,7 +1086,7 @@
 
 .amira-kicker {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .amira-journey h2 {
@@ -1116,7 +1103,7 @@
 
 .amira-journey .amira-error {
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .other-journey-heading {
@@ -1171,7 +1158,7 @@
 }
 .ed-journey p {
   margin: 2px 0 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: #333;
 }
 .ed-journey button,
@@ -1200,7 +1187,7 @@
 }
 .ed-secondary {
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: #333;
 }
 .ed-secondary button:disabled {
@@ -1210,7 +1197,7 @@
 .hero-sample {
   padding: 18px 20px 14px;
   border: 1px solid #000;
-  background: #fff;
+  background: var(--canvas);
   color: #000;
   min-width: 0;
 }
@@ -1224,7 +1211,7 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13px;
+  font-size: 14px;
 }
 .hero-sample th,
 .hero-sample td {
@@ -1237,7 +1224,7 @@
 .hero-sample thead th {
   border-top: 0;
   color: #000;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 .hero-sample tbody th {
@@ -1247,19 +1234,18 @@
   display: block;
   font-size: 19px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 .hero-sample td small {
   display: block;
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.4;
   color: #444;
 }
 .hero-sample-note,
 .hero-sample-empty {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   color: #444;
 }
 @media (max-width: 800px) {
@@ -1270,7 +1256,7 @@
     padding: 14px 14px 10px;
   }
   .hero-sample table {
-    font-size: 12px;
+    font-size: 14px;
   }
   .hero-sample td b {
     font-size: 16px;

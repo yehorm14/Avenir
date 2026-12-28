@@ -1,6 +1,6 @@
 .jobs-directory,
 .job-profile {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   padding: 45px 0 80px;
 }
 .jobs-heading {
@@ -11,7 +11,7 @@
   margin-bottom: 38px;
 }
 .jobs-heading h1 {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   font-size: 40px;
   font-weight: 550;
   letter-spacing: -0.045em;
@@ -20,8 +20,8 @@
 }
 .jobs-heading > small,
 .jobs-heading > span {
-  color: var(--muted, #acb6c3);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   font-weight: 400;
 }
 .jobs-controls {
@@ -35,15 +35,15 @@
   display: flex;
   align-items: center;
   width: 340px;
-  color: var(--muted, #acb6c3);
+  color: var(--muted);
 }
 .jobs-controls input[type="search"],
 .jobs-controls select {
   appearance: none;
   font: inherit;
-  color: var(--foreground, #dae0e7);
-  background: #15171b;
-  border: 1px solid var(--line, #303540);
+  color: var(--foreground);
+  background: var(--canvas);
+  border: 1px solid var(--line);
   border-radius: 8px;
   outline: none;
   min-height: 42px;
@@ -52,26 +52,26 @@
 }
 .jobs-controls input[type="search"] {
   width: 100%;
-  font-size: 13px;
+  font-size: 14px;
 }
 .jobs-controls input[type="search"]::placeholder {
-  color: #929eaf;
+  color: var(--muted);
   opacity: 1;
 }
 .jobs-controls select {
   appearance: auto;
   min-width: 190px;
-  font-size: 12px;
+  font-size: 14px;
   padding-right: 16px;
 }
 .jobs-controls input:focus,
 .jobs-controls select:focus {
-  background: #1a1d23;
-  border-color: #6da2f8b3;
-  box-shadow: 0 0 0 3px #6da2f814;
+  background: var(--surface-soft);
+  border-color: #17181bb3;
+  box-shadow: 0 0 0 3px #17181b14;
 }
 .jobs-table {
-  border-top: 1px solid var(--line, #303540);
+  border-top: 1px solid var(--line);
 }
 .jobs-table .table-scroll,
 .jobs-table.table-scroll {
@@ -85,14 +85,14 @@
   table-layout: fixed;
 }
 .jobs-table th {
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.5;
   font-weight: 450;
   letter-spacing: 0;
   text-transform: none;
   padding: 17px 20px;
-  border-bottom: 1px solid var(--line, #303540);
+  border-bottom: 1px solid var(--line);
 }
 .jobs-table th:first-child,
 .jobs-table td:first-child {
@@ -112,15 +112,14 @@
 }
 .jobs-table td {
   padding: 25px 20px;
-  border-bottom: 1px solid #ffffff12;
-  color: var(--foreground, #dae0e7);
+  border-bottom: 1px solid #17181b12;
+  color: var(--foreground);
   font-size: 17px;
-  font-variant-numeric: tabular-nums;
   line-height: 1.45;
   vertical-align: middle;
 }
 .jobs-table tbody tr:hover {
-  background: #ffffff03;
+  background: #17181b03;
 }
 .jobs-table .priority-job .job-name button {
   font-weight: 550;
@@ -130,7 +129,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   font: inherit;
   font-size: 20px;
   font-weight: 450;
@@ -140,38 +139,38 @@
   cursor: pointer;
 }
 .job-name button:hover {
-  color: #a9c8fc;
+  color: var(--foreground);
 }
 .job-name small {
   display: block;
   margin-top: 6px;
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.6;
   font-weight: 400;
 }
 .demand-label {
   display: block;
-  color: var(--foreground, #dae0e7);
-  font-size: 13px;
+  color: var(--foreground);
+  font-size: 14px;
   line-height: 1.55;
   font-weight: 450;
 }
 .demand-label.demand-high {
-  color: #5fd38d;
+  color: var(--good);
 }
 .demand-label.demand-medium {
-  color: #f2a54a;
+  color: var(--warn);
 }
 .demand-label.demand-low {
-  color: #f17c6f;
+  color: var(--bad);
 }
 .demand-label.demand-none {
-  color: var(--muted, #acb6c3);
+  color: var(--muted);
 }
 .jobs-source-note {
-  color: var(--muted, #acb6c3);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.8;
   margin-top: 22px;
   max-width: 95ch;
@@ -181,21 +180,21 @@
 }
 .job-back {
   background: none;
-  color: var(--muted, #acb6c3);
+  color: var(--muted);
   padding: 0;
   border: 0;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
 }
 .job-back:hover {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
 }
 .job-profile-header {
   margin: 34px 0 38px;
 }
 .job-profile-header h1 {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   font-size: 42px;
   font-weight: 550;
   letter-spacing: -0.045em;
@@ -205,22 +204,22 @@
 .job-profile-header > small,
 .job-profile-header > span {
   display: block;
-  color: var(--muted, #acb6c3);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.7;
   margin-top: 12px;
 }
 .job-profile-summary {
   max-width: 72ch;
-  color: var(--muted, #acb6c3);
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.85;
   margin-top: 19px;
 }
 .job-facts {
   padding: 26px 0 30px;
-  border-top: 1px solid var(--line, #303540);
-  border-bottom: 1px solid var(--line, #303540);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .job-facts > dl,
 dl.job-facts {
@@ -234,16 +233,15 @@ dl.job-facts > div {
   min-width: 0;
 }
 .job-facts dt {
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.65;
   margin-bottom: 10px;
 }
 .job-facts dd {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   font-size: 25px;
-  font-variant-numeric: tabular-nums;
   font-weight: 450;
   letter-spacing: -0.035em;
   line-height: 1.35;
@@ -251,8 +249,8 @@ dl.job-facts > div {
 }
 .job-facts small {
   display: block;
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.75;
   margin-top: 9px;
 }
@@ -262,7 +260,7 @@ dl.job-facts > div {
   margin-top: 54px;
 }
 .job-profile h2 {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   font-size: 24px;
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -270,7 +268,7 @@ dl.job-facts > div {
   margin: 0 0 18px;
 }
 .job-profile h3 {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
@@ -279,37 +277,37 @@ dl.job-facts > div {
 .job-demand-section p,
 .job-outlook p {
   max-width: 85ch;
-  color: var(--muted, #acb6c3);
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.85;
   margin: 12px 0;
 }
 .job-profile a,
 .jobs-source-note a {
-  color: #9cbff9;
+  color: var(--foreground);
   text-decoration: underline;
-  text-decoration-color: #6da2f852;
+  text-decoration-color: #17181b52;
   text-underline-offset: 4px;
 }
 .job-profile a:hover,
 .jobs-source-note a:hover {
-  color: #c2d7fb;
+  color: var(--foreground);
   text-decoration-color: currentColor;
 }
 .job-demand-section > small {
   display: block;
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.8;
   margin-top: 16px;
 }
 .job-outlook,
 .job-sources {
   padding-top: 36px;
-  border-top: 1px solid var(--line, #303540);
+  border-top: 1px solid var(--line);
 }
 .job-sources > summary {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   cursor: pointer;
   font-size: 24px;
   font-weight: 500;
@@ -329,8 +327,8 @@ dl.job-facts > div {
   margin-top: 0;
 }
 .outlook-columns ul {
-  color: var(--muted, #acb6c3);
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.85;
   padding-left: 17px;
   margin: 12px 0 0;
@@ -340,19 +338,19 @@ dl.job-facts > div {
   margin-bottom: 11px;
 }
 .outlook-columns li::marker {
-  color: #7e8ba0;
+  color: var(--muted);
 }
 .outlook-period {
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.7;
 }
 .job-sources ol {
   padding-left: 22px;
   margin: 0;
-  color: var(--muted, #acb6c3);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
 }
 .job-sources li {
   padding-left: 8px;
@@ -362,30 +360,30 @@ dl.job-facts > div {
 .job-sources li small {
   display: block;
   margin-top: 3px;
-  color: var(--muted, #acb6c3);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.75;
 }
 .job-profile button:focus-visible,
 .job-name button:focus-visible {
-  outline: 2px solid #6da2f8;
+  outline: 2px solid var(--foreground);
   outline-offset: 5px;
   border-radius: 3px;
 }
 
 .jobs-count {
-  color: var(--muted, #acb6c3);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   margin: 0 0 16px;
 }
 .jobs-message {
   padding: 32px 0;
-  color: var(--muted, #acb6c3);
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.8;
 }
 .jobs-message h2 {
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
   font-size: 21px;
 }
 .jobs-message .button {
@@ -395,12 +393,12 @@ dl.job-facts > div {
   outline: none;
 }
 .jobs-coverage {
-  border-left: 2px solid #6da2f8;
+  border-left: 2px solid var(--foreground);
   padding: 6px 0 6px 18px;
   margin: 34px 0 24px;
   max-width: 75ch;
-  color: var(--muted, #acb6c3);
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.8;
 }
 .job-evidence {
@@ -416,43 +414,42 @@ dl.job-facts > div {
   margin: 24px 0;
 }
 .job-evidence-measure {
-  border-top: 1px solid var(--line, #303540);
+  border-top: 1px solid var(--line);
   padding-top: 20px;
 }
 .job-evidence-measure dt {
   font-size: 14px;
   line-height: 1.6;
-  color: var(--foreground, #dae0e7);
+  color: var(--foreground);
 }
 .job-evidence-measure dt span {
   display: block;
-  font-size: 11px;
-  color: var(--muted, #acb6c3);
+  font-size: 14px;
+  color: var(--muted);
   margin-top: 4px;
 }
 .job-evidence-measure dd {
   font-size: 23px;
   letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
   margin: 13px 0;
 }
 .job-evidence-measure p {
-  color: var(--muted, #acb6c3);
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.75;
   margin: 8px 0;
 }
 .job-evidence-measure .job-evidence-caveat {
-  font-size: 11px;
+  font-size: 14px;
 }
 .job-evidence-details summary {
   cursor: pointer;
-  color: #9cbff9;
-  font-size: 13px;
+  color: var(--foreground);
+  font-size: 14px;
   padding: 14px 0;
 }
 .job-evidence-details summary:focus-visible {
-  outline: 2px solid #6da2f8;
+  outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }
 @media (max-width: 700px) {
@@ -515,14 +512,14 @@ dl.job-facts > div {
   display: none;
 }
 .jobs-table:focus-visible {
-  outline: 2px solid #6da2f8;
+  outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }
 @media (max-width: 700px) {
   .jobs-scroll-hint {
     display: block;
-    color: var(--muted, #acb6c3);
-    font-size: 11px;
+    color: var(--muted);
+    font-size: 14px;
     line-height: 1.6;
   }
 }

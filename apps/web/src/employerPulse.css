@@ -43,13 +43,13 @@
 .pulse-tag-note {
   margin-left: 4px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
 }
 .pulse-brand small,
 .pulse-brand p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-tabs {
@@ -57,7 +57,7 @@
 }
 .pulse-tabs button {
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   padding: 7px 14px;
 }
 .pulse-body {
@@ -74,7 +74,7 @@
 .pulse-role-label {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .pulse-headline {
@@ -89,7 +89,6 @@
   font-weight: 450;
   letter-spacing: -0.04em;
   line-height: 1.15;
-  font-variant-numeric: tabular-nums;
 }
 .pulse-badge {
   display: inline-flex;
@@ -97,9 +96,8 @@
   gap: 5px;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 550;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   background: var(--surface-soft);
   color: var(--muted);
@@ -109,14 +107,14 @@
   color: var(--green);
 }
 .pulse-badge small {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 400;
 }
 .pulse-evidence {
   display: block;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .pulse-chart {
@@ -147,11 +145,11 @@
 .pulse-chart-empty {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .pulse-roles h3 {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 550;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -179,7 +177,7 @@
 }
 .pulse-role-title {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .pulse-role-figures {
@@ -192,13 +190,12 @@
 .pulse-role-figures b {
   font-size: 15px;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 .pulse-roles small {
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-share {
@@ -212,7 +209,7 @@
 }
 .pulse-share-label {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 550;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -226,11 +223,10 @@
 .pulse-share-figures b {
   font-size: 16px;
   font-weight: 550;
-  font-variant-numeric: tabular-nums;
 }
 .pulse-share > small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-facts {
@@ -246,7 +242,7 @@
 }
 .pulse-facts dt {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-facts dd {
@@ -258,11 +254,10 @@
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
 }
 .pulse-facts dd small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .employer-pulse a[target="_blank"] {
@@ -287,7 +282,7 @@
 .pulse-ladder-sub {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .pulse-ladder-chart {
@@ -308,7 +303,7 @@
   gap: 12px;
 }
 .pulse-ladder-level {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
 }
 .pulse-ladder-track {
@@ -325,14 +320,12 @@
   white-space: nowrap;
 }
 .pulse-ladder-figures b {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 550;
-  font-variant-numeric: tabular-nums;
 }
 .pulse-ladder-figures small {
   color: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  font-size: 14px;
 }
 .pulse-ladder-axis {
   margin-top: 4px;
@@ -346,20 +339,19 @@
   top: 0;
   transform: translateX(-50%);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   font-style: normal;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .pulse-ladder figcaption {
   margin-top: 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .pulse-ways h3,
 .pulse-occupation-head h3 {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 550;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -372,7 +364,7 @@
 }
 .pulse-ways li {
   padding: 9px 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .pulse-ways li + li {
@@ -382,7 +374,7 @@
   display: block;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-employer-note {
@@ -407,13 +399,12 @@
   margin: -4px 0 0;
   padding-bottom: 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-role-employer b {
   color: var(--foreground);
   font-weight: 550;
-  font-variant-numeric: tabular-nums;
 }
 .pulse-roles .pulse-role-employer a {
   display: inline;
@@ -422,13 +413,13 @@
 .pulse-footer {
   margin-top: 16px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .pulse-unavailable {
   margin-top: 10px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .pulse-skeleton {
@@ -504,7 +495,7 @@
 .pulse-ways-in h3,
 .pulse-footer h3,
 .pulse-more-section h4 {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 550;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -526,7 +517,7 @@
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .pulse-ways-grid > li > b {
@@ -536,19 +527,19 @@
 .pulse-ways-grid ul {
   margin: 2px 0 0;
   padding-left: 16px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .pulse-tag {
   justify-self: start;
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--line);
-  font-size: 11px;
+  font-size: 14px;
 }
 .pulse-cite {
   display: inline;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-ways-grid .pulse-cite {
@@ -559,7 +550,7 @@
 .pulse-median,
 .pulse-section-sub {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .pulse-degree b,
@@ -568,12 +559,12 @@
 }
 .pulse-median {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .pulse-official-mark {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   font-style: normal;
 }
 .pulse-ladder {
@@ -609,7 +600,7 @@
 }
 .pulse-official-list li {
   padding: 7px 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .pulse-official-list li + li {
@@ -625,25 +616,24 @@
 }
 .pulse-gap-rows dt {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .pulse-gap-rows dd {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 8px;
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .pulse-gap-rows dd b {
   font-weight: 550;
-  font-variant-numeric: tabular-nums;
 }
 .pulse-quartiles {
   margin: 12px 0 0;
 }
 .pulse-quartiles figcaption {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 .pulse-quartiles ul {
   display: grid;
@@ -657,8 +647,7 @@
   grid-template-columns: 90px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  font-size: 14px;
 }
 .pulse-quartile-bar {
   height: 8px;

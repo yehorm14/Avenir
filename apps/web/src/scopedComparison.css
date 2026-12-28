@@ -1,5 +1,5 @@
 .scoped-comparison {
-  color: #dae0e7;
+  color: var(--foreground);
   padding: 4px 0 12px;
 }
 
@@ -21,8 +21,8 @@
 .scoped-comparison-sources,
 .scoped-comparison-exposure-note,
 .scoped-comparison-method p {
-  color: #acb6c3;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -32,8 +32,8 @@
 
 .scoped-comparison-scope {
   padding-top: 6px;
-  color: #acb6c3;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -62,12 +62,11 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-size: 14px;
 }
 
 .scoped-comparison-slider label span {
-  color: #acb6c3;
+  color: var(--muted);
 }
 
 .scoped-comparison-slider input[type="range"] {
@@ -77,7 +76,7 @@
   height: 24px;
   margin: 6px 0 0;
   background: transparent;
-  accent-color: #6da2f8;
+  accent-color: var(--foreground);
   cursor: pointer;
 }
 
@@ -86,8 +85,8 @@
   border-radius: 6px;
   background: linear-gradient(
     to right,
-    #6da2f8 var(--range),
-    #303540 var(--range)
+    var(--foreground) var(--range),
+    var(--line) var(--range)
   );
 }
 
@@ -100,16 +99,16 @@
   border-radius: 6px;
   background: linear-gradient(
     to right,
-    #6da2f8 var(--range),
-    #303540 var(--range)
+    var(--foreground) var(--range),
+    var(--line) var(--range)
   );
 }
 
 .scoped-comparison-slider-labels {
   display: flex;
   justify-content: space-between;
-  color: #acb6c3;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .scoped-comparison-presets {
@@ -119,22 +118,22 @@
 }
 
 .scoped-comparison-presets button {
-  border: 1px solid #303540;
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 7px 11px;
-  color: #acb6c3;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .scoped-comparison-presets button[aria-pressed="true"] {
-  border-color: #6da2f8;
-  color: #dae0e7;
-  background: #6da2f80d;
+  border-color: var(--foreground);
+  color: var(--foreground);
+  background: #17181b0d;
 }
 
 .scoped-comparison-presets button:hover {
-  color: #dae0e7;
+  color: var(--foreground);
 }
 
 .scoped-comparison-priorities > p {
@@ -146,7 +145,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px 28px;
-  border-top: 1px solid #303540;
+  border-top: 1px solid var(--line);
   padding: 18px 0;
   margin-top: 18px;
 }
@@ -156,8 +155,8 @@
 }
 
 .scoped-comparison-recommendation > div > span {
-  color: #9fc1ff;
-  font-size: 12px;
+  color: var(--foreground);
+  font-size: 14px;
 }
 
 .scoped-comparison-recommendation h3 {
@@ -169,8 +168,8 @@
 
 .scoped-comparison-recommendation p {
   margin-top: 6px;
-  color: #acb6c3;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -181,7 +180,7 @@
 .scoped-comparison-table-wrap {
   position: relative;
   overflow-x: auto;
-  scrollbar-color: #647082 #111216;
+  scrollbar-color: var(--line) var(--canvas);
 }
 
 .scoped-comparison-table {
@@ -189,7 +188,7 @@
   min-width: 780px;
   border-collapse: collapse;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -197,15 +196,14 @@
 .scoped-comparison-table td {
   padding: 11px 14px;
   vertical-align: top;
-  border-bottom: 1px solid #303540;
-  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--line);
 }
 
 .scoped-comparison-table thead th {
-  color: #acb6c3;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   font-weight: 400;
-  border-top: 1px solid #303540;
+  border-top: 1px solid var(--line);
 }
 
 .scoped-comparison-table tr > :first-child {
@@ -225,20 +223,20 @@
 .scoped-comparison-table small {
   display: block;
   margin-top: 4px;
-  color: #acb6c3;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
 
 .scoped-comparison-table .is-viewing th small {
-  color: #9fc1ff;
+  color: var(--foreground);
 }
 
 .scoped-comparison-table button {
   padding: 0;
-  color: #9fc1ff;
-  font-size: 12px;
+  color: var(--foreground);
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -262,8 +260,8 @@
 }
 
 .scoped-comparison-method summary {
-  color: #dae0e7;
-  font-size: 12px;
+  color: var(--foreground);
+  font-size: 14px;
   width: fit-content;
 }
 
@@ -277,13 +275,13 @@
   justify-items: start;
   gap: 10px;
   padding: 24px 0;
-  color: #acb6c3;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 14px;
   line-height: 1.65;
 }
 
 .scoped-comparison :is(button, input, summary, [tabindex="0"]):focus-visible {
-  outline: 2px solid #6da2f8;
+  outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }
 

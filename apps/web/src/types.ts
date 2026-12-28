@@ -140,6 +140,8 @@ export type CareerSummary = {
   sector: string;
   pay: Metric;
   jobs: Metric;
+  trend: Metric;
+  exposure: Metric;
   match_supported: boolean;
 };
 export type Weights = { pay: number; interest: number; need: number };
@@ -193,4 +195,5 @@ export type Page =
   | "path"
   | "opportunities"
   | "guides"
-  | "evidence";
+  | "evidence"
+  | "blackrock";

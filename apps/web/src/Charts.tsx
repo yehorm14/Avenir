@@ -12,7 +12,7 @@ export const money = (v: number | null | undefined) =>
       }).format(v);
 export const percent = (v: number | null | undefined) =>
   v == null ? "Not available" : `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}%`;
-const colors = ["#6da2f8", "#b49aeb", "#d3b575"];
+const colors = ["var(--a)", "var(--b)", "var(--ink)"];
 export function SalaryChart({
   careers,
   compact = false,
@@ -166,7 +166,7 @@ export function SalaryChart({
                 x2={W - R}
                 y1={y(min + t * range)}
                 y2={y(min + t * range)}
-                stroke="#292d35"
+                stroke="var(--rule)"
               />
               <text x={L - 12} y={y(min + t * range) + 4} textAnchor="end">
                 {mode === "jobs"
@@ -209,7 +209,7 @@ export function SalaryChart({
                 x2={x(2020.5)}
                 y1={T}
                 y2={H - B}
-                stroke="#5d6675"
+                stroke="var(--soft)"
                 strokeDasharray="3 4"
               />
               <text x={x(2020.5) + 7} y={T + 12}>
@@ -222,7 +222,7 @@ export function SalaryChart({
             x2={x(chosen)}
             y1={T}
             y2={H - B}
-            stroke="#7d899c"
+            stroke="var(--soft)"
             strokeDasharray="3 4"
           />
           {careers.map((c, i) => {
