@@ -1,6 +1,6 @@
 # Avenir visual direction
 
-"Crowds under glass", approved by the owner on 2026-12-28 (issue 78). It replaces the dark charcoal direction. The design source is `prototypes/redesign/final.html` on the branch `claude/avenir-redesigns`.
+"Crowds under glass", approved by the owner on 2026-12-28 (issue 78). Every page follows it.
 
 ## The idea
 
@@ -34,13 +34,13 @@ The font is Schibsted Grotesk (OFL), served by the app itself from `@fontsource-
 
 ## Shared parts
 
-`look.css` is loaded last, so it wins over the older page styles. It styles plain elements first (headings, links, fields, selects, checkboxes, ranges, details, tables, dialog). A new page then needs only these classes:
+`look.css` styles plain elements first (headings, links, fields, selects, checkboxes, ranges, details, tables, dialog), then the classes below. A page adds a small stylesheet of its own only for what no other page has. `look.css` is loaded after the page styles, so between two rules of the same weight it wins.
 
 | Class or component | What it is |
 |---|---|
 | `.act`, `.act.quiet`, `.acts` | Filled button, outlined button, a row of them |
 | `.push` | A button that reads as a link |
-| `.opts` | Radio choices as full-width rows: `label > input + b + text` |
+| `.opts` | Answers as full-width rows: `button[aria-pressed] > b + text`. A press saves the answer and goes on |
 | `.steps` | Checkbox list |
 | `.num`, `.cap`, `.src`, `.intro` | Large figure, its caption, a source line, a lead paragraph |
 | `.all` | A list of jobs with thin rules |

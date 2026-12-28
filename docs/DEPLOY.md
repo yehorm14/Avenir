@@ -10,7 +10,7 @@ The public demo runs at https://avenir-zm41.onrender.com (Render free plan, depl
 
 1. Deploy the Render blueprint ([render.yaml](../render.yaml)); no secrets or API keys are needed. The free plan sleeps when idle, so the first request can take a minute.
 2. Check the deployed URL with `curl -fsS "$DEMO_URL/health"`, then open it signed out in a private window and complete the example: **Use Amira’s example profile**, then the matches, the evidence comparison and **My plan**, then **Start a fresh session**. Set `DEMO_URL` to your own service URL; do not commit placeholders as if they were live.
-3. Only after that works, add the URL to the README "Try the demo" section. The recorded walkthrough in [docs/demo](demo/README.md) was captured against the local production image, not a hosted URL.
+3. Only after that works, add the URL to the README "Try the demo" section. The screenshots in [docs/demo](demo/README.md) come from the local production build, not a hosted URL.
 
 ## Optional environment variables
 
