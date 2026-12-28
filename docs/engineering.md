@@ -2,7 +2,7 @@
 
 ## Branches
 - `main`: releases only. Changed only by the owner merging a pull request.
-- `dev`: integration. The lead merges reviewed task branches here.
+- `dev`: integration. `devteam merge` lands a task here through a pull request, after it passed together with the newest `dev`.
 - `task/<issue>-<slug>`: one branch per task, created from `dev`, one implementer each.
 - CI (`.github/workflows/check.yml`) runs on pushes to `main`, `dev`, `task/**` and `codex/**` and on pull requests into `main` and `dev`.
 
@@ -10,7 +10,7 @@
 A task is done when all of these hold:
 1. Every acceptance criterion is met and has a test that proves it.
 2. The full test suite passes on the task branch and again on `dev` after the merge.
-3. The reviewer approved it (no open blocking issues).
+3. A verifier that did not build it ran the app and recorded a pass. High-risk work also has a second review and the owner's approval.
 4. Docs are updated where behaviour, commands or architecture changed (including `docs/openapi.json` for any `/api/v1` change).
 5. The linked issue is updated (checklist ticked or comment with the evidence).
 

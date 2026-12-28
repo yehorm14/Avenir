@@ -9,6 +9,10 @@
 
 ## Session log (newest first)
 
+### 2026-12-28: dev-team 1.4.0
+- **Done:** moved from dev-team 0.3 to 1.4.0. New map, feature guide and runtime diagrams, which `devteam check` compares with the code.
+- **Next session:** rules for which part may import which are not set up yet.
+
 ### 2026-12-28: Redesign, "crowds under glass" (issue #78)
 - **Done:** the design the owner approved is built for every page. Shared look and one catalogue of all 412 jobs; the crowds and the glass in our own WebGL code with a flat fallback (#80, ADR-007); new Compare, Jobs, Quiz, My plan, Chatbot and BlackRock pages; old addresses and saved plans still work. The last part moves the quiz on when an answer is pressed, removes the two old stylesheets, icons and unused code, gives every API request a time limit, renews the documents and screenshots, and adds a browser test of one whole visit on a phone.
 - **In progress:** none.
