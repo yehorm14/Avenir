@@ -29,21 +29,21 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
   page,
 }) => {
   await page.goto("/");
-  const hero = page.getByRole("region", { name: "Sample evidence comparison" });
-  await expect(hero).toContainText("Employment trend vs typical, per year");
-  await expect(hero).toContainText("ONS ASHE · 2022");
+  await page.getByRole("radio", { name: "Growth" }).press(" ");
+  const lead = page.getByRole("region", { name: "What the figures show" });
+  await expect(lead).toContainText(
+    "Yearly change compared with the typical job",
+  );
+  await expect(lead).toContainText("ONS, 2022 to 2025, provisional.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
 
-  const compare = page.getByRole("button", { name: /Try a sample comparison/ });
-  for (let step = 0; step < 20; step += 1) {
-    if (await compare.evaluate((element) => element === document.activeElement))
-      break;
-    await page.keyboard.press("Tab");
-  }
-  await expect(compare).toBeFocused();
-  await page.keyboard.press("Enter");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Computer Science" })
+    .press("Enter");
+  await page.getByRole("button", { name: "Compare careers" }).click();
   await expect(
     page.getByRole("button", { name: "Compare careers" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -51,15 +51,10 @@ test("a keyboard user can inspect evidence, save a plan and try the warned examp
   await page.getByRole("button", { name: "Build my plan" }).first().click();
   await page.goto("/#/discover");
 
-  const resume = page.getByRole("button", { name: /Review my plan/ });
-  const exampleRequest = page.getByRole("button", {
-    name: /Read about Amira.s example profile/,
-  });
-  await exampleRequest.press("Enter");
-  const card = page.getByRole("article", { name: "Amira, 17, S6 in Glasgow" });
-  await expect(card).toBeFocused();
-  await expect(card).toContainText("This replaces your current career choices");
-  await resume.click();
+  await expect(
+    page.getByRole("article", { name: "Amira, 17, S6 in Glasgow" }),
+  ).toContainText("This replaces your current career choices");
+  await page.getByRole("link", { name: "Continue my plan" }).press("Enter");
   await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /Software develop/ }),
@@ -118,7 +113,7 @@ test("a failed example request raises one alert and allows a retry", async ({
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
-test("missing role data keeps the market available at 320 px", async ({
+test("a job without its study guide keeps the figures and the jobs list at 320 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
@@ -131,18 +126,15 @@ test("missing role data keeps the market available at 320 px", async ({
     await route.fulfill({ response, json: result });
   });
   await page.goto("/");
-  const hero = page.getByRole("region", { name: "Sample evidence comparison" });
-  await expect(hero.getByRole("status")).toContainText(
-    "The sample figures are not available right now.",
-  );
-  await expect(hero.getByRole("table")).toHaveCount(0);
+  await expect(page.getByText("no study guide yet")).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: "Plan this career" }),
+  ).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
   );
-  await hero.getByRole("button", { name: "Analyse the job market" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Jobs", exact: true }).first(),
-  ).toBeVisible();
+  await page.getByRole("link", { name: "See the figures" }).click();
+  await expect(page).toHaveURL(/#\/jobs\/2134$/);
 });
 
 test("the example plan and its download hold none of the visitor's own data, and leaving restores it", async ({
@@ -178,7 +170,7 @@ test("the example plan and its download hold none of the visitor's own data, and
   expect(restored.location).toBe("Cardiff");
 });
 
-test("a late example response after leaving the landing page is ignored", async ({
+test("a late example response after leaving the home page is ignored", async ({
   page,
 }) => {
   await seedOwnPlan(page);
@@ -191,7 +183,7 @@ test("a late example response after leaving the landing page is ignored", async 
   await page
     .getByRole("button", { name: /Use Amira.s example profile/ })
     .click();
-  await page.getByRole("button", { name: /Review my plan/ }).click();
+  await page.getByRole("link", { name: "Continue my plan" }).click();
   await expect(page.getByRole("heading", { name: "My plan" })).toBeVisible();
   release();
   await page.waitForTimeout(1000);
@@ -216,9 +208,7 @@ test("starting the visitor's own quiz from inside the example brings back their 
     page.getByRole("complementary", { name: "Example profile" }),
   ).toContainText("Example profile: Amira");
   await page.goto("/#/discover");
-  await page
-    .getByRole("button", { name: "Not sure yet? Find careers" })
-    .click();
+  await page.getByRole("button", { name: "Find careers" }).click();
   const plan = await storedPlan(page);
   expect(plan.selected).toEqual(ownPlan.selected);
   expect(plan.saved).toEqual(ownPlan.saved);

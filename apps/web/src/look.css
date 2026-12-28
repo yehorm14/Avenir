@@ -92,6 +92,8 @@ h1:focus {
 }
 main {
   min-height: calc(100svh - var(--head) - 120px);
+  /* The shadow of the glass reaches past the page on the last choice. */
+  overflow-x: clip;
 }
 input:is([type="text"], [type="search"], :not([type])),
 select,
@@ -407,8 +409,7 @@ dialog::backdrop,
 .finder .nothing:not(:empty) {
   position: absolute;
   z-index: 9;
-  inset: 54px 0 auto;
-  max-height: min(340px, 50svh);
+  inset: calc(100% + 6px) 0 auto;
   margin: 0;
   padding: 6px;
   overflow: auto;
@@ -418,6 +419,10 @@ dialog::backdrop,
   font-size: 17px;
   line-height: 1.25;
   list-style: none;
+}
+.finder[data-up] ul,
+.finder[data-up] .nothing:not(:empty) {
+  inset: auto 0 calc(100% + 6px);
 }
 .finder .nothing:not(:empty) {
   padding: 18px;

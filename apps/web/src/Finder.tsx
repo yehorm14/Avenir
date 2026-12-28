@@ -1,7 +1,47 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { money } from "./Charts";
 import { findJobs, jobFigures } from "./jobFigures";
 import type { CareerSummary } from "./types";
+
+const LIST_HEIGHT = 340;
+const EDGE = 12;
+
+/** Opens the list upwards when it does not fit below, and keeps it inside the part of the screen
+ *  that a phone's keyboard leaves free. */
+function useRoomFor(open: boolean) {
+  const box = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState({ up: false, height: LIST_HEIGHT });
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const { top, bottom } = box.current!.getBoundingClientRect();
+      const screen = window.visualViewport;
+      const start = screen?.offsetTop ?? 0;
+      const header =
+        document.querySelector(".site-head")?.getBoundingClientRect().bottom ??
+        0;
+      const above = top - Math.max(start, header) - EDGE;
+      const below =
+        start + (screen?.height ?? window.innerHeight) - bottom - EDGE;
+      const up = below < LIST_HEIGHT && above > below;
+      setPlace({ up, height: Math.min(LIST_HEIGHT, up ? above : below) });
+    };
+    measure();
+    const listening = new AbortController();
+    const { signal } = listening;
+    window.addEventListener("scroll", measure, { signal, passive: true });
+    window.addEventListener("resize", measure, { signal });
+    window.visualViewport?.addEventListener("resize", measure, { signal });
+    return () => listening.abort();
+  }, [open]);
+  return { box, ...place };
+}
 
 /** A search box over the catalogue: type or use the arrow keys, Enter picks, Escape closes. */
 export default function Finder({
@@ -18,6 +58,7 @@ export default function Finder({
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const { box, up, height } = useRoomFor(open);
   const found = open ? findJobs(jobs, text) : [];
 
   const show = (typed: string) => {
@@ -47,7 +88,7 @@ export default function Finder({
   };
 
   return (
-    <div className="finder">
+    <div ref={box} className="finder" data-up={up || undefined}>
       <input
         type="text"
         role="combobox"
@@ -74,6 +115,7 @@ export default function Finder({
         role="listbox"
         aria-label="Jobs"
         hidden={!found.length}
+        style={{ maxHeight: height }}
         onMouseDown={(event) => event.preventDefault()}
       >
         {found.map((job, index) => (

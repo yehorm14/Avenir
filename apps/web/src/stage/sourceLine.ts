@@ -14,7 +14,7 @@ export type SourceLine = {
   notes: string[];
 };
 
-const publishers: Record<string, { name: string; url: string }> = {
+export const publishers: Record<string, { name: string; url: string }> = {
   ons_ashe_t14: {
     name: "ONS",
     url: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14",
