@@ -17,7 +17,6 @@ const {
   parseEmployerData,
   payLabel,
   resolveTabCareer,
-  roleHref,
   unavailableNote,
 } = await loadSource("employerPulseModel");
 
@@ -126,17 +125,22 @@ test("the headline formats real API figures with source, year and status", () =>
   assert.equal(payLabel(metric(1, { flags: [] })), "ONS ASHE · 2025");
 });
 
-test("the roles list links every role to its dashboard page", () => {
+test("the roles list links every role to its job page and names the source of both figures", () => {
   const model = buildEmployerPulse(careers, "finance");
   assert.deepEqual(
     model.roles.map((role) => role.soc),
     ["2134", "2422", "3544", "2433", "2133"],
   );
-  assert.equal(model.roles[0].href, "#/computer-science/2134");
-  assert.equal(model.roles[1].href, "#/finance/2422");
+  assert.equal(model.roles[0].href, "#/jobs/2134");
+  assert.equal(model.roles[1].href, "#/jobs/2422");
   assert.equal(model.roles[2].pay, "£38,572");
   assert.equal(model.roles[3].trend, "+23.3% / year");
-  assert.equal(roleHref("2433"), "#/finance/2433");
+  assert.equal(model.roles[3].href, "#/jobs/2433");
+  assert.equal(model.roles[3].payLabel, "ONS ASHE · 2025 · provisional");
+  assert.equal(
+    model.roles[3].trendSource,
+    "ONS ASHE · 2022-2025 · provisional",
+  );
 });
 
 const employerRaw = JSON.parse(
@@ -209,7 +213,7 @@ test("the career ladder is ordered by pay and formatted in £k with report count
   assert.equal(ladder.rows[5].highPct, 89.6);
   assert.deepEqual(
     ladder.ticks.map((tick) => tick.label),
-    ["£0k", "£100k", "£200k", "£300k", "£400k", "£500k"],
+    ["£0", "£100k", "£200k", "£300k", "£400k", "£500k"],
   );
   assert.equal(
     ladder.source.label,
@@ -251,6 +255,10 @@ test("facts and share tile carry their values, notes and sources", () => {
     "https://www.glassdoor.co.uk/Jobs/BlackRock-Jobs-E9331.htm",
   );
   assert.equal(facts[4].note, "London: 2,428 reports · Edinburgh: 744 reports");
+  assert.deepEqual(
+    facts.map((fact) => fact.readOn),
+    [null, "18 Oct 2026", "18 Oct 2026", "18 Oct 2026", "18 Oct 2026"],
+  );
   const share = buildShare(employerData);
   assert.equal(share.headline, "BLK $1,134.38 · +23.98% over five years");
   assert.equal(share.changeUsd, "+$219.41");
@@ -359,13 +367,7 @@ test("official BlackRock facts parse, and each names a known source with page or
   );
 });
 
-test("Ways in for you comes first, with the official routes and the degree rule", () => {
-  assert.equal(view.sections[0].id, "ways-in");
-  assert.equal(view.sections[0].title, "Ways in for you");
-  assert.equal(view.sections[0].more, false);
-  assert.ok(view.sections.filter((section) => section.more).length >= 3);
-  assert.equal(Object.keys(view)[0], "sections");
-  assert.equal(Object.keys(view)[1], "waysIn");
+test("the ways in hold the official routes and the degree rule", () => {
   const [smartStart, analyst, later] = view.official.waysIn;
   assert.equal(smartStart.label, "Smart Start");
   assert.match(smartStart.value, /school leavers aged 16 to 24/);
@@ -442,7 +444,7 @@ test("UK pay gap quarters add up to 100% and match the 2023 report", () => {
   assert.equal(parseEmployerData(uneven), null);
 });
 
-test('no "Illustrative" text and no "you should" in the employer card', async () => {
+test('no "Illustrative" text and no "you should" on the BlackRock page', async () => {
   const files = [
     "../src/EmployerPulse.tsx",
     "../src/employerPulseModel.ts",

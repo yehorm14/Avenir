@@ -38,8 +38,6 @@ import SubjectPage from "./SubjectPage";
 import { examplePair } from "./comparePair";
 import EmployerPulse from "./EmployerPulse";
 
-// Old pages that are laid out for a padded page. A rebuilt page sets its own edges and leaves this list.
-const paddedPages: Page[] = ["guides", "blackrock"];
 // Changes that start the visitor's own discovery or quiz, which ends the example profile.
 const ownDiscoveryKeys: (keyof Preferences)[] = [
   "discovery",
@@ -202,7 +200,6 @@ export default function App() {
     )
     .filter((c): c is Career => !!c);
   const primary = selected[0];
-  const guideCareer = careers.find((career) => career.soc === detail);
   const choose = (c: Career) => {
     if (prefs.selected.includes(c.soc)) {
       update({ selected: prefs.selected.filter((id) => id !== c.soc) });
@@ -447,7 +444,7 @@ export default function App() {
             Loading the figures…
           </p>
         ) : (
-          <div className={paddedPages.includes(page) ? "padded" : undefined}>
+          <>
             {page === "discover" && (
               <Compare
                 careers={careers}
@@ -587,14 +584,11 @@ export default function App() {
               ))}
             {page === "guides" && careers.length > 0 && (
               <Guides
-                key={guideCareer?.soc ?? "all"}
-                careers={
-                  guideCareer
-                    ? [guideCareer]
-                    : selected.length
-                      ? selected
-                      : careers
-                }
+                careers={[
+                  ...selected,
+                  ...careers.filter(({ soc }) => !prefs.selected.includes(soc)),
+                ]}
+                chosen={detail}
               />
             )}
             {page === "evidence" && (
@@ -610,7 +604,7 @@ export default function App() {
               />
             )}
             {page === "blackrock" && <EmployerPulse careers={careers} />}
-          </div>
+          </>
         )}
       </main>
       <footer className="site-foot">

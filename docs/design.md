@@ -1,6 +1,6 @@
 # Avenir visual direction
 
-"Crowds under glass", approved by the owner on 2026-12-28 (issue 78). It replaces the dark charcoal direction. The design source is `prototypes/redesign/final.html` on the branch `claude/avenir-redesigns`. Pages move to it one at a time; until a page is rebuilt it keeps its old layout in the new colours and type.
+"Crowds under glass", approved by the owner on 2026-12-28 (issue 78). It replaces the dark charcoal direction. The design source is `prototypes/redesign/final.html` on the branch `claude/avenir-redesigns`.
 
 ## The idea
 
@@ -54,4 +54,4 @@ The font is Schibsted Grotesk (OFL), served by the app itself from `@fontsource-
 | `SalaryChart` | Pay after inflation, pay at the time or people by year for up to three jobs, with its source and a table |
 | `Notice` | A page with nothing to show yet, or an error |
 
-The menu is Compare, Jobs, Quiz, My plan, Chatbot. The wordmark goes home. Pages and menu sections are listed in `routes.ts`. `paddedPages` in `App.tsx` lists the old pages that still need side padding from the frame; take a page out of it when you rebuild it.
+The menu is Compare, Jobs, Quiz, My plan, Chatbot. The wordmark goes home. Pages and menu sections are listed in `routes.ts`.
