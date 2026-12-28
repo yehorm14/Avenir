@@ -182,6 +182,8 @@ export type Preferences = {
   nation: string;
   checked: string[];
   saved: string[];
+  /** The two jobs on the Compare page: orange side, blue side. */
+  compare?: [string, string];
 };
 export type Page =
   | "discover"
