@@ -369,6 +369,23 @@ test("the reasons close when the page changes", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
+test("the own quiz goes on where it was while the example is open", async ({
+  page,
+}) => {
+  const own = { curiosity: 1, challenge: 2, impact: 0 };
+  await open(page, "discover", { answers: own, step: 3 });
+  await page.getByRole("button", { name: /Use Amira.s example/ }).click();
+  await expect(page).toHaveURL(/#\/matches$/);
+  await page.goto("/#/quiz");
+  await expect(page.getByText("Question 4 of 8.")).toBeVisible();
+  expect((await saved(page)).selected.length).toBeGreaterThan(0);
+  await answers(page).getByRole("radio").nth(1).click();
+  await expect(page.getByText("Question 4 of 8.")).toBeVisible();
+  const plan = await saved(page);
+  expect(plan.answers).toEqual({ ...own, team: 1 });
+  expect(plan.selected).toEqual([]);
+});
+
 test("starting again clears the answers and keeps the choices", async ({
   page,
 }) => {

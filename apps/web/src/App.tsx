@@ -190,6 +190,9 @@ export default function App() {
       : null;
     setPrefs((p) => ({ ...(own ?? p), ...change }));
   };
+  // The quiz and the conversation always hold the visitor's own answers, also while the example is open.
+  const isExample = isExampleProfile(prefs);
+  const own = isExample ? (stashRef.current ?? initial) : prefs;
   const careers = data?.careers ?? [];
   const selected = prefs.selected
     .map(
@@ -232,7 +235,7 @@ export default function App() {
   };
   const finish = () => {
     // After "Start again" the old result must not stand under the new answers.
-    if (!prefs.completed) setMatches([]);
+    if (!prefs.completed || isExample) setMatches([]);
     update({
       completed: true,
       step: questions.length,
@@ -241,22 +244,26 @@ export default function App() {
     go("matches");
   };
   const completeDiscovery = (result: DiscoveryResult) => {
-    setPrefs((p) => ({
-      ...p,
-      completed: true,
-      answers: {},
-      weights: result.weights,
-      discovery: {
-        mode: p.discovery?.mode ?? "explore",
-        answers: p.discovery?.answers ?? {},
-        step: p.discovery?.step ?? 0,
-        tags: result.tags,
-        targetSoc: result.target_soc,
-        referenceSoc: result.reference_soc,
-        summary: result.profile_summary,
-        notices: result.notices,
-      },
-    }));
+    const ownPlan = takeOwnPlan();
+    setPrefs((latest) => {
+      const p = ownPlan ?? latest;
+      return {
+        ...p,
+        completed: true,
+        answers: {},
+        weights: result.weights,
+        discovery: {
+          mode: p.discovery?.mode ?? "explore",
+          answers: p.discovery?.answers ?? {},
+          step: p.discovery?.step ?? 0,
+          tags: result.tags,
+          targetSoc: result.target_soc,
+          referenceSoc: result.reference_soc,
+          summary: result.profile_summary,
+          notices: result.notices,
+        },
+      };
+    });
     setMatches(result.results);
     go("matches");
   };
@@ -421,7 +428,7 @@ export default function App() {
               ))}
           </nav>
         )}
-        {primary && isExampleProfile(prefs) && planPages.includes(page) && (
+        {primary && isExample && planPages.includes(page) && (
           <GuidedExample
             page={page}
             go={go}
@@ -477,17 +484,17 @@ export default function App() {
             )}
             {page === "conversation" && (
               <Discovery
-                mode={prefs.discovery?.mode ?? "explore"}
+                mode={own.discovery?.mode ?? "explore"}
                 careers={careers}
                 draft={{
-                  answers: prefs.discovery?.answers ?? {},
-                  step: prefs.discovery?.step ?? 0,
+                  answers: own.discovery?.answers ?? {},
+                  step: own.discovery?.step ?? 0,
                 }}
                 onDraft={(draft) =>
                   update({
                     discovery: {
-                      ...prefs.discovery,
-                      mode: prefs.discovery?.mode ?? "explore",
+                      ...own.discovery,
+                      mode: own.discovery?.mode ?? "explore",
                       ...draft,
                     },
                   })
@@ -497,7 +504,7 @@ export default function App() {
               />
             )}
             {page === "quiz" && (
-              <QuizPage prefs={prefs} update={update} finish={finish} />
+              <QuizPage prefs={own} update={update} finish={finish} />
             )}
             {page === "jobs" && (
               <Jobs
