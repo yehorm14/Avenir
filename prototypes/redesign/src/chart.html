@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Avenir: one chart</title>
+<meta name="claude:search" content="Design preview of Avenir, a UK careers comparison site. Every job is a circle on one large teal chart that stays on screen while a white panel shows the job page, comparison, quiz and plan. Also a bubble chart of UK pay.">
+<style>
+{{style}}
+</style>
+</head>
+<body>
+<a class="skip" href="#jobs">Skip to the list of jobs</a>
+<header>
+  <a class="brand" href="#home">Avenir</a>
+  <nav aria-label="Main">
+    <a href="#home" data-nav="home job">Chart</a>
+    <a href="#jobs" data-nav="jobs">Jobs</a>
+    <a href="#compare" data-nav="compare">Compare</a>
+    <a href="#quiz" data-nav="quiz">Quiz</a>
+    <a href="#plan" data-nav="plan">My plan</a>
+  </nav>
+</header>
+<div class="stage">
+  <section class="field" aria-label="Chart of UK jobs">
+    <div class="intro">
+      <h1></h1>
+      <p></p>
+      <span class="finder" data-label="Find a job"></span>
+    </div>
+    <div class="axis" role="group" aria-label="Arrange the circles by">
+      <button data-by="pay">Pay</button>
+      <button data-by="trend">Growth</button>
+      <button data-by="ai">AI exposure</button>
+    </div>
+    <canvas role="img"></canvas>
+    <div class="tip" hidden></div>
+  </section>
+  <main tabindex="-1"></main>
+</div>
+<script>
+{{script}}
+</script>
+</body>
+</html>
