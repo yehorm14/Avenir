@@ -1,0 +1,23 @@
+{
+  "base_branch": "dev",
+  "release_branch": "main",
+  "land": "pr",
+  "setup": "bash scripts/setup.sh",
+  "checks": [
+    { "name": "python lint", "run": ". .venv/bin/activate && make lint" },
+    { "name": "web tests, format and build", "run": ". .venv/bin/activate && make web-check" },
+    { "name": "secrets", "run": ". .venv/bin/activate && make secrets" },
+    { "name": "python tests", "run": ". .venv/bin/activate && make test" }
+  ],
+  "timeout_seconds": 900,
+  "source_dirs": ["apps/web/src", "apps/web/src/stage", "apps/web/api", "packages", "services/api", "prototypes/pathfinder-game/backend", "scripts"],
+  "high_risk_paths": [
+    "apps/web/api/rate_limit.py",
+    "apps/web/api/budget.py",
+    "apps/web/api/guide_llm.py",
+    "apps/web/api/guide_claims.py",
+    "packages/decision/avenir_decision/**",
+    "snapshots/**"
+  ],
+  "comments": "few"
+}

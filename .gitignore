@@ -39,3 +39,8 @@ Thumbs.db
 
 # dev-team onboarding: private security notes, never commit
 docs/onboarding/SECURITY-PRIVATE.md
+
+# dev-team
+.claude/worktrees/
+.claude/autopilot/
+.claude/settings.local.json

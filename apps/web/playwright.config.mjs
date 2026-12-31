@@ -9,10 +9,12 @@ if (!existsSync(new URL("./dist/index.html", import.meta.url))) {
 }
 
 const baseURL = "http://127.0.0.1:4275";
+const enoughWithoutGraphicsCardMs = 15_000;
 
 export default defineConfig({
   testDir: "./browser",
   workers: 1,
+  expect: { timeout: enoughWithoutGraphicsCardMs },
   use: { baseURL },
   webServer: {
     command: "node ../../scripts/run-app.mjs --production",

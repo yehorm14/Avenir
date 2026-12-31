@@ -61,6 +61,7 @@ export default function App() {
   const [matches, setMatches] = useState<Career[]>([]);
   const [ranking, setRanking] = useState(false);
   const [matchError, setMatchError] = useState("");
+  const [rankAgain, setRankAgain] = useState(0);
   const [toast, setToast] = useState("");
   const [amiraBusy, setAmiraBusy] = useState(false);
   const [amiraError, setAmiraError] = useState("");
@@ -178,7 +179,7 @@ export default function App() {
     prefs.discovery?.referenceSoc,
     prefs.weights,
     data,
-    reload,
+    rankAgain,
   ]);
   useEffect(() => {
     if (!toast) return;
@@ -537,7 +538,7 @@ export default function App() {
                   selected={selected}
                   ranking={ranking}
                   error={matchError}
-                  onRetry={() => setReload((r) => r + 1)}
+                  onRetry={() => setRankAgain((n) => n + 1)}
                   choose={choose}
                   update={update}
                   go={go}

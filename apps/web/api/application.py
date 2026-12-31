@@ -78,6 +78,9 @@ def create_application(web_dir: Path | None = None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["X-Frame-Options"] = "DENY"
+        name_changes_with_each_release = request.url.path.startswith("/assets/")
+        if not name_changes_with_each_release:
+            response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
     built_web = web_dir if web_dir is not None else Path(__file__).resolve().parents[1] / "dist"
