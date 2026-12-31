@@ -111,6 +111,20 @@ def test_production_static_ui_is_served_after_api_routes(tmp_path):
     assert client.get("/health").json()["data"]["status"] == "ok"
 
 
+def test_browsers_look_for_a_new_page_on_every_visit(tmp_path):
+    from api.application import create_application
+
+    (tmp_path / "index.html").write_text("<title>Avenir</title>")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "index-abc123.js").write_text("")
+    client = TestClient(create_application(web_dir=tmp_path))
+    page = client.get("/")
+    assert page.headers["Cache-Control"] == "no-cache"
+    again = client.get("/", headers={"If-None-Match": page.headers["ETag"]})
+    assert (again.status_code, again.headers["Cache-Control"]) == (304, "no-cache")
+    assert "Cache-Control" not in client.get("/assets/index-abc123.js").headers
+
+
 def test_excluded_sample_inputs_lower_decision_confidence_without_changing_real_metrics(client):
     from pathfinder_ml import ML
 
