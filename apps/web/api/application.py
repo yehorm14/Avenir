@@ -78,8 +78,8 @@ def create_application(web_dir: Path | None = None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["X-Frame-Options"] = "DENY"
-        # Without this, browsers keep an old page for hours after a release. Files in /assets/ change name instead.
-        if not request.url.path.startswith("/assets/"):
+        name_changes_with_each_release = request.url.path.startswith("/assets/")
+        if not name_changes_with_each_release:
             response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
